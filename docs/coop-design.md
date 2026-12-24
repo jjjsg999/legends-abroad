@@ -1,25 +1,36 @@
 # Co-op design: chapter 1, Hong Kong
 
-**Draft for the owner to review.** Only the setting of stage 1 is agreed: Central, Hong Kong, in front of IFC. See `art/reference/coop-central.png`, or open `/concept`.
+**Draft for the owner to review.** Agreed on 24 December 2026: the places for all three stages, and that stage 3 is a narrow fight against an easy, high-health first boss. The rest is still a proposal.
+
+Pictures: `art/reference/coop-central.png`, `coop-pier.png` and `coop-ferry.png`, or open `/concept?s=1`, `2` or `3`. They are drawn by `public/js/stages.js`.
 
 ## Story
 On the opening night of the tournament, the Legends Cup is stolen by the Magpies, a gang of masked thieves who love anything shiny. The four rivals team up to get it back. The story is told in one or two lines before and after each stage. No long scenes.
 
 ## Stages
-Each stage is about four minutes, moves from left to right, and has one twist that no other stage has.
+Stages 1 and 2 move from left to right and last about four minutes each. Stage 3 is one room and one fight.
 
 | | Place | Twist | Ends with |
 |---|---|---|---|
-| 1 | **Central crossing, dusk.** The glass bridge building, the yellow box junction, taxis, minibuses and an open-top bus | **Traffic lights.** On green, a vehicle drives across. It bounces away anyone in its lane, friend or foe, so lure the Magpies in | A Bruiser arrives by minibus |
-| 2 | **Harbour ferry, night.** City lights across the water | **The deck tilts** with the waves. People and crates slide. Thrown Magpies splash overboard and swim off | Two Bruisers |
-| 3 | **Temple above the clouds, dawn.** Reached by a stone stairway | **Drifting cloud hides one side.** Ringing the temple bell clears it and stuns everyone nearby | The boss, Madam Magpie |
+| 1 | **Central crossing, dusk.** The glass bridge building in front of IFC, the yellow box junction, taxis, minibuses and an open-top bus | **Traffic lights.** On green, a vehicle drives across. It bounces away anyone in its lane, friend or foe | A big Magpie arrives by minibus. Once he is beaten, the gang escapes in it through the harbour tunnel |
+| 2 | **Star Ferry pier, Tsim Sha Tsui, evening.** The cream and green pier building, the clock tower, a ferry alongside, Hong Kong Island across the water | **The water's edge.** Knock or throw a Magpie off the pier and he is out at once. A player who falls in climbs back with a little less health | Two big Magpies guard the gangway. Beat them and jump aboard as the ferry leaves |
+| 3 | **On board the Star Ferry, night.** Dark timber windows, life rings, wooden benches, city lights outside | **A narrow aisle** between two rows of benches, about half the usual depth. There is little room to step aside | **First boss: the Strongbox** |
+
+The pier photos were taken on the Kowloon side, looking back at Hong Kong Island. The escape through the harbour tunnel explains how everyone gets there from Central.
+
+### The Strongbox
+A huge, slow Magpie with the gang's safe strapped to his back. He is a first boss, so he should feel big but be easy to beat.
+- **Lots of health, and single light hits do not stagger him.** His health grows with the number of players.
+- **Three slow attacks, each with a wind-up of about a second:** a swinging arm, a stomp that shakes the deck, and a charge along the aisle.
+- **How to beat him:** roll or jump clear of the charge. He crashes into the end wall and stands dizzy for a few seconds, open to everything.
+- **Hits from behind clang off the safe,** so the best place is in front of him.
+- **When he falls,** the safe bursts open and coins fly out. The cup is not inside, only a clue that leads to the next chapter.
 
 ## The Magpies
 Black and white clothes and a beaked mask, so nobody mistakes them for a player.
 - **Runner:** quick and weak, comes in groups.
 - **Slinger:** keeps away and throws firecrackers. They bang and stun.
 - **Bruiser:** big, and shrugs off single hits. Best taken by two players together.
-- **Madam Magpie:** steals one player's special move and uses it herself. Hit her to win it back.
 
 ## Rules
 - 1 to 4 players on one team. Team-mates cannot hurt each other. The fight's rules already support this.
@@ -31,7 +42,9 @@ Black and white clothes and a beaked mask, so nobody mistakes them for a player.
 ## Kept out of this chapter
 Pick-up weapons, levelling up, shops, saved progress, computer team-mates, voices.
 
+## Next chapter, not in this build
+The mystical place moves here. Proposal: a temple above the clouds at dawn, where drifting cloud hides part of the fight until someone rings the bell. The boss there would be Madam Magpie, the gang's leader, who steals one player's special move and uses it herself.
+
 ## To settle
-1. Is the temple above the clouds the right mystical place?
-2. Should the chapter also be playable alone on a phone, or on the PC only at first?
-3. Are the story and the Magpies right?
+1. Does chapter 1 end with the ferry boss, with the mystical place opening chapter 2?
+2. Should the chapter also be playable alone on a phone? Proposal: PC first, phone after the next playtest.

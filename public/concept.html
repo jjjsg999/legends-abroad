@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Stage concept: Central</title><style>body{margin:0;background:#111}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}</style></head>
-<body><canvas id="c"></canvas><script src="/js/rules.js"></script><script src="/js/figure.js"></script><script src="/js/stage-central.js"></script>
+<html lang="en"><head><meta charset="utf-8"><title>Stage concepts</title><style>body{margin:0;background:#111}canvas{display:block;width:100%;height:auto;image-rendering:pixelated}</style></head>
+<body><canvas id="c"></canvas><script src="/js/rules.js"></script><script src="/js/figure.js"></script><script src="/js/stages.js"></script>
 <script>
-// A still of the first co-op stage: the four fighters and three of the Magpie gang. For looking at, not for playing.
-const K = 1.78, c = document.getElementById('c'), x = c.getContext('2d'), F = FIGURE, S = F.SHEET; c.width = 1080 * K; c.height = 607 * K; x.scale(K, K); x.imageSmoothingEnabled = false; STAGE_CENTRAL.draw(x, 1080);
+// Stills of the co-op stages, for looking at, not for playing. /concept?s=1 to 3
+const K = 1.78, c = document.getElementById('c'), x = c.getContext('2d'), F = FIGURE, S = F.SHEET; c.width = 1080 * K; c.height = 607 * K; x.scale(K, K); x.imageSmoothingEnabled = false;
 const dark = { top: '#35324a', low: '#26243a', trim: '#e9e6f2', cuff: '#e9e6f2', boot: '#e9e6f2', hand: '#2f2c42', skin: '#2f2c42', hair: '#211f33' }, keep = {};
 function shadow(X, Y, w) { x.fillStyle = 'rgba(16,14,34,.5)'; x.beginPath(); x.ellipse(X, Y, w, 6.5, 0, 0, 7); x.fill(); }
 function hero(cls, X, Y, y, face, pose, o) { shadow(X, Y, 24 * RULES.CLASSES[cls].size); x.save(); x.translate(X, Y - y); const h = F.figure(x, cls, pose, Object.assign({ face, size: RULES.CLASSES[cls].size, air: y > 2 }, o)); x.restore(); return h; }
@@ -14,9 +14,36 @@ function magpie(X, Y, y, face, pose, size, mood) { // thief in black and white w
   if (mood === 'x') { x.strokeStyle = '#211f33'; x.lineWidth = 1.8; x.beginPath(); x.moveTo(2, -4); x.lineTo(8, 2); x.moveTo(8, -4); x.lineTo(2, 2); x.stroke(); } else { P([[1, -4], [9, -1.6], [8, 2], [2, 1.4]], '#211f33'); P([[4, -2], [7, -1], [6.6, 1], [4.4, .6]], '#ff6b5e'); } x.restore(); x.restore(); Object.assign(F.LOOK.striker, keep); return h;
 }
 function star(X, Y, r) { for (const [k, col] of [[1, '#ffd23f'], [.62, '#fff2b8'], [.3, '#ffffff']]) { x.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + .2, q = i % 2 ? r * k * .4 : r * k * (i % 4 ? .75 : 1); x.lineTo(X + Math.cos(a) * q, Y + Math.sin(a) * q); } x.closePath(); x.fillStyle = col; x.fill(); } }
-hero('archer', 238, 520, 0, 1, S.archer['Full draw'], { draw: 1 }); magpie(858, 470, 0, -1, S.striker.Guard, .98);
-hero('boxer', 640, 486, 0, 1, S.boxer.Haymaker, { mood: '!' }); magpie(742, 482, 26, -1, [0, -14, -20, 60, 100, 90, 120, 34, 0, 60, 20, -52], 1.02, 'x'); star(704, 414, 26);
-hero('striker', 440, 512, 30, 1, S.striker['Flying side kick'], { mood: '!' }); magpie(538, 520, 0, -1, S.striker.Hurt, 1, 'x'); star(496, 452, 24);
-const d = hero('wizard', 345, 548, 0, 1, S.wizard.Cast, { mood: '!' }); for (const [r, col] of [[13, 'rgba(120,205,250,.45)'], [8, '#aee6ff'], [4, '#ffffff']]) { x.fillStyle = col; x.beginPath(); x.arc(345 + d.tip[0], 548 + d.tip[1], r, 0, 7); x.fill(); }
-magpie(968, 540, 0, -1, S.striker.Ready, 1.02); window.ready = true;
+const LYING = [0, -14, -20, 60, 100, 90, 120, 34, 0, 60, 20, -52], stage = new URLSearchParams(location.search).get('s') || '1';
+function bolt(X, Y, d) { for (const [r, col] of [[13, 'rgba(120,205,250,.45)'], [8, '#aee6ff'], [4, '#ffffff']]) { x.fillStyle = col; x.beginPath(); x.arc(X + d.tip[0], Y + d.tip[1], r, 0, 7); x.fill(); } }
+if (stage === '1') {
+  STAGES.central(x, 1080);
+  hero('archer', 238, 520, 0, 1, S.archer['Full draw'], { draw: 1 }); magpie(858, 470, 0, -1, S.striker.Guard, .98);
+  hero('boxer', 640, 486, 0, 1, S.boxer.Haymaker, { mood: '!' }); magpie(742, 482, 26, -1, [0, -14, -20, 60, 100, 90, 120, 34, 0, 60, 20, -52], 1.02, 'x'); star(704, 414, 26);
+  hero('striker', 440, 512, 30, 1, S.striker['Flying side kick'], { mood: '!' }); magpie(538, 520, 0, -1, S.striker.Hurt, 1, 'x'); star(496, 452, 24);
+  bolt(345, 548, hero('wizard', 345, 548, 0, 1, S.wizard.Cast, { mood: '!' }));
+  magpie(968, 540, 0, -1, S.striker.Ready, 1.02);
+} else if (stage === '2') {
+  STAGES.pier(x, 1080);
+  magpie(1006, 474, 0, -1, S.boxer.Guard, 1.42); magpie(912, 496, 0, -1, S.striker.Ready, 1.42);
+  hero('archer', 150, 496, 0, 1, S.archer['Full draw'], { draw: 1 }); bolt(262, 536, hero('wizard', 262, 536, 0, 1, S.wizard.Cast, { mood: '!' }));
+  hero('striker', 402, 500, 0, 1, S.striker['High kick'], { mood: '!' }); magpie(498, 492, 30, -1, LYING, 1, 'x'); star(452, 438, 24);
+  hero('boxer', 604, 526, 0, 1, S.boxer.Haymaker, { mood: '!' });
+  { const X = 742, Y = 566; for (const [a, h, w] of [[-34, 26, 7], [-20, 44, 8], [-6, 30, 6], [10, 50, 8], [24, 34, 7], [38, 20, 6]]) { x.fillStyle = '#cfeae6'; x.beginPath(); x.moveTo(X + a - w, Y + 14); x.quadraticCurveTo(X + a * 1.3, Y - h * 1.3, X + a * 1.5 + w * .3, Y - h); x.quadraticCurveTo(X + a * 1.2 + w, Y - h * .4, X + a + w, Y + 14); x.fill(); } magpie(X, Y + 8, 18, 1, [0, 10, 0, 160, 176, 150, 190, 10, -20, 30, 0, 24], .98, 'x'); for (const [a, h, w] of [[-26, 14, 10], [4, 18, 12], [30, 12, 9]]) { x.fillStyle = '#f2fbf8'; x.beginPath(); x.ellipse(X + a, Y + 8, w * 1.5, h * .62, 0, 0, 7); x.fill(); } } // one overboard
+} else {
+  STAGES.cabin(x, 1080);
+  hero('archer', 128, 492, 0, 1, S.archer['Full draw'], { draw: 1 }); bolt(236, 508, hero('wizard', 236, 508, 0, 1, S.wizard.Cast, { mood: '!' }));
+  boss(640, 494, -1); hero('boxer', 432, 500, 0, 1, S.boxer.Haymaker, { mood: '!' }); star(520, 416, 22); hero('striker', 846, 500, 40, -1, S.striker['Flying side kick'], { mood: '!' }); star(764, 412, 26);
+  STAGES.cabinFront(x, 1080);
+}
+function boss(X, Y, face) { // the Strongbox: a huge Magpie with the gang's safe on his back
+  const s = 1.86, old = Object.assign({}, F.LOOK.boxer); Object.assign(F.LOOK.boxer, { top: '#d8d3e2', low: '#2a2740', trim: '#8f8aa6', boot: '#e9e6f2', hand: '#3a3654', skin: '#3a3654', hair: '#211f33', chest: 25, hip: 23, arm: 9.4, leg: 9.4 }); shadow(X, Y, 62); x.save(); x.translate(X, Y); x.scale(face, 1);
+  const Q = (pts, f) => { x.beginPath(); pts.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.closePath(); x.fillStyle = f; x.fill(); };
+  x.save(); x.translate(-62, -104); x.rotate(-.1); const box = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(a, b, w, h); }; box(-46, -58, 92, 112, '#120c1c'); box(-44, -56, 88, 108, '#7c8aa0'); box(-44, -56, 22, 108, '#55617a'); box(30, -56, 14, 108, '#a9b6c8'); box(-34, -46, 66, 88, '#5f6d86'); box(-31, -43, 60, 82, '#8896ac'); for (const [r2, c] of [[15, '#3a4258'], [12, '#cfa24a'], [5, '#8a6424']]) { x.fillStyle = c; x.beginPath(); x.arc(0, -4, r2, 0, 7); x.fill(); } x.strokeStyle = '#8a6424'; x.lineWidth = 2.6; for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(Math.cos(i * 1.05) * 12, -4 + Math.sin(i * 1.05) * 12); x.lineTo(-Math.cos(i * 1.05) * 12, -4 - Math.sin(i * 1.05) * 12); x.stroke(); } for (const [a, b] of [[-40, -52], [36, -52], [-40, 44], [36, 44]]) box(a, b, 5, 5, '#d8e0ea'); box(-30, -64, 14, 8, '#ffd23f'); box(-12, -68, 9, 12, '#ffe58a'); box(8, -63, 18, 7, '#ffd23f'); x.restore();
+  const h = F.figure(x, 'boxer', [0, 4, 0, -34, 34, 52, 96, -26, -20, 28, 2, 0], { face: 1, size: s, mood: '' });
+  Q([[-32, -168], [-20, -172], [26, -78], [14, -74]], '#7a4a2c'); Q([[-28, -168], [-22, -170], [22, -78], [17, -76]], '#a9713e'); // strap
+  x.translate(h.head[0], h.head[1]); x.scale(s * .98, s * .98); const hood = [[-13, 13], [-17, 0], [-15, -11], [-10, -14], [-13, -20], [-5, -17], [-3, -24], [3, -18], [9, -22], [10, -14], [14, -8], [14, 2], [12, 10], [6, 15], [-6, 16]];
+  Q(hood.map(q => [q[0] * 1.07, q[1] * 1.06]), '#120c1c'); Q(hood, '#211f33'); Q(hood.map(q => [q[0] * .8 + 2, q[1] * .8 - 2]), '#35324a'); Q([[-3, -8], [11, -9], [14, -2], [31, 6], [14, 9], [9, 12], [0, 10], [-5, 1]].map(q => [q[0] * 1.05, q[1] * 1.06]), '#120c1c'); Q([[-3, -8], [11, -9], [14, -2], [9, 12], [0, 10], [-5, 1]], '#f1eef6'); Q([[13, -2], [30, 6], [13, 9]], '#f0b13c'); Q([[13, 4], [30, 6], [13, 9]], '#b9782a'); Q([[0, -5], [10, -1.4], [9, 2.4], [2, 2]], '#211f33'); Q([[4, -2.6], [8, -1], [7.4, 1.4], [4.6, 1]], '#ff6b5e'); x.restore(); Object.assign(F.LOOK.boxer, old);
+}
+window.ready = true;
 </script></body></html>
