@@ -29,7 +29,7 @@ Agreed order:
 
 It ends at a second playtest.
 
-**Status, 24 December 2026:** all four are built, on the branch `coop`. They go live when the owner says so.
+**Status, 24 December 2026:** all four are built and live, published to `main` with the owner's approval. The version before co-op is commit `7e4cac3`.
 
 ## Frozen requirement
 **A PC is always present.** Decided by the owner on 24 December 2026. Design for the big screen with phones as controllers. The solo phone game that is already live stays as it is, and gets no new features.
