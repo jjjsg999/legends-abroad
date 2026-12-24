@@ -473,7 +473,8 @@ function create(opt) {
     let best = null, bd = 1e9; for (const o of foes(f)) { const d = Math.abs(o.x - f.x) + Math.abs(o.z - f.z); if (d < bd) { bd = d; best = o; } } A.tgt = best; if (!best) return;
     const dx = best.x - f.x, ax = Math.abs(dx), az = Math.abs(best.z - f.z); if (ax > 20) f.face = sgn(dx); if (A.rest > 0) { A.rest--; return; }
     const go = k => { begin(f, f.c.moves[k], k); say('windup', { x: f.x, z: f.z, key: k }); };
-    if (A.charge <= 0 && ax > 130) { A.charge = S.level === 'hard' ? 330 : 460; go('charge'); return; }
+    if (A.charge <= 0 && ax > 130 || A.charge < -150) { // from close up too, if nobody backs off
+      A.charge = 640; go('charge'); return; }
     if (ax < 112 && az < 30) { go(rnd() < 0.6 ? 'swing' : 'stomp'); return; }
     I.mx = ax > 90 ? sgn(dx) : 0; I.mz = clamp((best.z - f.z) / 14, -1, 1);
   }

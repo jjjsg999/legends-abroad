@@ -29,6 +29,8 @@ Agreed order:
 
 It ends at a second playtest.
 
+**Status, 24 December 2026:** all four are built, on the branch `coop`. They go live when the owner says so.
+
 ## Frozen requirement
 **A PC is always present.** Decided by the owner on 24 December 2026. Design for the big screen with phones as controllers. The solo phone game that is already live stays as it is, and gets no new features.
 
@@ -40,8 +42,8 @@ It ends at a second playtest.
 All fighters are our own: original faces, names and outfits. No real person's likeness, and no names, characters or signature costumes from films or other games.
 No code or art from Little Fighter 2 or from projects based on it.
 
-## Status, 24 December 2026
-The first build is finished and waiting for a playtest. It is live at https://legends-abroad.jjjsg999.workers.dev.
+## Status of the first build, 24 December 2026
+Finished, played by the owner on a phone, and live at https://legends-abroad.jjjsg999.workers.dev.
 
 How it differs from the first idea: phones talk to the PC through the Cloudflare room only. A direct phone-to-PC link over home Wi-Fi was planned as well, and is left out until a playtest shows that it is needed. The lobby shows each phone's delay.
 
@@ -49,6 +51,10 @@ How it differs from the first idea: phones talk to the PC through the Cloudflare
 1. Open the address on the PC and press J to play alone on the keyboard. Try one cup on Easy and one on Normal.
 2. Add phones by scanning the code. Look at the delay on each card in the lobby.
 3. Worth noting down: does a press feel instant, can thumbs find the buttons without looking, is any fighter too strong or no fun, can everyone follow their own fighter, is a cup the right length?
+
+### Second playtest: co-op
+1. Choose Co-op, stage 1, Easy. Play once alone, then with a second player.
+2. Worth noting down: is it clear where to go, can everyone find their fighter in a crowd, are the traffic warning and the boss's wind-ups easy to read, does helping a friend up feel good, which stage is too long or too short?
 
 ## Known limits
 - In computer-only duels the Boxer beats the Striker about 86% of the time. With four fighters they are even.

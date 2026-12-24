@@ -5,7 +5,7 @@ require('fs').mkdirSync(out, { recursive: true });
 const wait = ms => new Promise(r => setTimeout(r, ms)), until = async (f, what, ms = 15000) => { const t = Date.now(); for (;;) { if (await f()) return; if (Date.now() - t > ms) throw Error('Waited too long for: ' + what); await wait(60); } };
 (async () => {
   const b = await chromium.launch(), errs = [], watch = (p, n) => { p.on('pageerror', e => errs.push(n + ': ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push(n + ': ' + m.text())); };
-  const pc = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); watch(pc, 'screen'); await pc.goto(at + '/screen'); await wait(900);
+  const pc = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); watch(pc, 'screen'); await pc.goto(at + '/screen'); await wait(900); await pc.click('#mode button[data-v="cup"]');
   const code = await pc.evaluate(() => __screen.room.code), pads = []; await pc.screenshot({ path: out + 'p1_lobby_empty.png' });
   for (let i = 0; i < N; i++) { const c = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }), p = await c.newPage(); watch(p, 'phone' + (i + 1)); await p.goto(at + '/pad?c=' + code); pads.push(p); await until(() => p.evaluate(() => !!__pad.st), 'phone state'); if (!i) await p.screenshot({ path: out + 'p2_pad_join.png' }); await p.tap('#s-go'); await until(() => p.evaluate(() => __pad.st && __pad.st.seat >= 0), 'a seat'); }
   for (let i = 0; i < N; i++) for (let k = 0; k < i; k++) { await pads[i].tap('#nextf'); await wait(60); }

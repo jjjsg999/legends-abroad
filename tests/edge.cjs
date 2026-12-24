@@ -4,7 +4,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms)), until = async (f, what, 
 (async () => {
   const b = await chromium.launch(), errs = [], watch = p => { p.on('pageerror', e => errs.push(e.message)); return p; };
   // routing: a PC gets the big screen, a phone gets the solo game
-  const pcx = await b.newContext({ viewport: { width: 1920, height: 1080 } }), pc = watch(await pcx.newPage()); await pc.goto(at + '/'); await wait(900); assert(pc.url().endsWith('/screen'), pc.url());
+  const pcx = await b.newContext({ viewport: { width: 1920, height: 1080 } }), pc = watch(await pcx.newPage()); await pc.goto(at + '/'); await wait(900); assert(pc.url().endsWith('/screen'), pc.url()); await pc.click('#mode button[data-v="cup"]');
   const phone = o => b.newContext(Object.assign({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, o)); const solo = watch(await (await phone()).newPage()); await solo.goto(at + '/'); await wait(600); assert(solo.url().endsWith('/solo'), solo.url()); await solo.close(); console.log('ok routing');
   // keyboard alone, whole fight against computers, real time for a while
   await pc.keyboard.press('j'); await pc.keyboard.press('d'); await pc.keyboard.press('Enter'); await until(() => pc.evaluate(() => __screen.phase === 'fight' && __screen.S.t > 3), 'solo keyboard fight'); const n = await pc.evaluate(() => [__screen.S.f.length, __screen.S.f.filter(f => f.human).length]); assert.deepEqual(n, [4, 1]);

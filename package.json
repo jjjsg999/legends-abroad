@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "wrangler dev",
     "check": "wrangler deploy --dry-run",
-    "test": "node tests/rules.test.cjs",
-    "test:play": "node tests/play.cjs"
+    "test": "node tests/rules.test.cjs && node tests/coop.test.cjs",
+    "test:play": "node tests/play.cjs",
+    "test:coop": "node tests/coop-play.cjs"
   },
   "devDependencies": {
     "qrcode-generator": "^2.0.4",

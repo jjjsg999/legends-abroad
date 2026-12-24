@@ -69,7 +69,7 @@ function step(S) {
   if (C.phase === 'fight') {
     if (!C.queue.length && C.squads.length && foes.length <= (n > 2 ? 2 : n > 1 ? 1 : 0)) { C.queue = C.squads.shift(); if (d.van && C.queue.includes('bruiser')) { C.van = { x: S.hi + 300, stop: S.hi - 170, z: -6 }; say(S, 'horn', { z: 0, x: S.hi }); } }
     if (C.queue.length && --C.next <= 0 && foes.length < CROWD[n - 1] && !(C.van && C.van.x !== C.van.stop)) {
-      const cls = C.queue.shift(), boss = R.CLASSES[cls].boss, right = boss || S.lo < 10 || C.side++ % 3 !== 2, f = S.add({ cls, team: 1, x: right ? S.hi + 60 : S.lo - 60, z: d.d * (.15 + rnd(C) * .7), face: right ? -1 : 1, enter: !boss, hp: boss ? BOSS_HP[n - 1] : 0 });
+      const cls = C.queue.shift(), boss = R.CLASSES[cls].boss, right = boss || S.lo < 10 || C.side++ % 3 !== 2, f = S.add({ cls, team: 1, x: right ? S.hi + 60 : S.lo - 60, z: d.d * (.15 + rnd(C) * .7), face: right ? -1 : 1, enter: !boss, hp: boss ? BOSS_HP[n - 1] * (level(S) === 'hard' ? 1.3 : 1) : 0 });
       if (C.van && cls === 'bruiser') { f.x = C.van.x - 70; f.z = 12; f.enter = false; } // out of the minibus
       if (n === 1 && level(S) === 'hard') f.lv = { think: 16, block: .35, spec: .55, hit: .8 };
       if (boss) { f.x = S.hi - 150; f.z = d.d / 2; f.ai.rest = 90; C.boss = f; } C.next = boss ? 60 : 34 - n * 3;
