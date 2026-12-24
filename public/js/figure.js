@@ -1,6 +1,6 @@
 // figure.js: the fighters' bodies. A body is a skeleton of joints, a pose is 12 numbers,
 // and each body part is either drawn by code (the stand-in look) or painted (public/art/<fighter>/).
-// Painted parts are optional and can arrive one at a time. See docs/art-handoff.md.
+// Painted parts are optional and can arrive one at a time. See docs/art-parts-guide.md.
 (function (root) {
 'use strict';
 const INK = '#221a33', RAD = Math.PI / 180, S2 = Math.sin;

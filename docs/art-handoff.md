@@ -1,24 +1,80 @@
-# Artwork handoff
+# Artwork handoff: plan first
 
-For a Claude chat that makes the fighters' artwork while another chat builds the game. Read this whole file first.
+For a Claude chat that plans the artwork with the owner, while another chat builds the game. Read this whole file first.
 
-## The job
-Legends Abroad is a living-room fighting game for the browser, inspired by the feel of Little Fighter 2, with original fighters. The fighters are playable now with a simple look drawn by code. Your job is to replace that look with painted artwork, one fighter at a time.
+**Your job is to agree a plan with the owner, not to start painting.** Finish with `art/plan.md`: what gets painted, in what order, with which tool, for how much, and what "good enough" looks like. Only then move on to making it.
 
-**Start with one test: the Kung fu striker.** Get him painted, moving in the game and approved by the owner before touching the other three. If the test shows the method is wrong, say so early.
+## The game
+Legends Abroad is a living-room fighting game for the browser, inspired by the feel of Little Fighter 2. A PC shows the fight and phones are the controllers. One person can also play alone on a phone. The first build is finished: four fighters, one rooftop arena, a three-fight cup.
 
-## What is decided
-The owner rejected the first simple look (thick black outlines, round cartoon faces) as not like Little Fighter. The current one follows these rules, and so must the artwork:
+See `art/reference/scene.png` (one moment from a fight, with all four fighters) and `art/reference/screens.png` (menu, fight, podium, phone menu).
+
+## Do we need new artwork at all?
+**No. The game is complete and playable as it is.** Everything on screen is drawn by code: Claude writes instructions for shapes, and the browser draws them. Claude cannot paint a picture.
+
+| | Drawn by code (now) | Painted with an image tool |
+|---|---|---|
+| Good at | Clean shapes, instant changes, no cost, always fits the skeleton | Faces with character, cloth, muscle, light, rich backgrounds |
+| Weak at | Expression, texture, depth. It reaches a limit however long Claude works on it | Staying consistent from piece to piece. Each change means another try |
+
+So new artwork is an upgrade the owner can choose, piece by piece. Painted and code-drawn pieces work side by side.
+
+**The clearest gap today:** the fighters now look like 90s sprites, but the rooftop and the hit effects are still flat cartoon shapes with thick outlines. They do not match. New artwork can fix that, and the build chat could also narrow the gap in code for free.
+
+**Fighters are shown small.** A fighter is about 180 to 270 pixels tall on a full HD screen, and the game draws them at sprite resolution. Paint clear shapes, because fine detail disappears. Large pictures such as the arena and portraits show much more of the extra quality.
+
+## The full range
+| Artwork | How much | Seen | Can the game use it today? |
+|---|---|---|---|
+| **A. Four fighters** | 50 body parts, painted as 4 sheets, after 1 approved look each | All the time, small | Yes. Parts replace the code-drawn ones by themselves |
+| **B. Second colours,** for two players with the same fighter | 4 more sheets, or a simple recolour | Sometimes | No, small change needed. Until then, two painted twins would look the same |
+| **C. Rooftop arena, PC** | 3 layers: far sky and skyline, near buildings, rooftop with props | All the time, fills the screen | No, small change needed |
+| **D. Rooftop arena, phone** | The same 3 layers, wider and lower. May be cut from C if planned for | Solo game | No, same change as C |
+| **E. Portraits** | 4 pictures, head to waist | Fighter select, podium, name plates | No, small change needed |
+| **F. Title** | 1 logo, 1 key picture | Opening screen | No, small change needed |
+| **G. Effects** | About 8: hit star, dust, sparks, arrow, ice bolt, ice spikes, ice wall, snow | In flashes | No, small change needed |
+
+Menus and buttons can stay as they are.
+
+**Later, not now:** each new fighter is one look and one sheet. Each new arena is three layers. Co-op stages will also need enemies, bosses and story pictures. The co-op stages have not been designed, so do not plan their art yet.
+
+## Suggested order
+A starting point to discuss, not a decision.
+
+0. **Play the game first.** If a fighter or the arena changes after a playtest, art made before it is wasted.
+1. **One picture to set the direction.** Ask the image tool to repaint `scene.png` in 3 or 4 styles. It costs well under a dollar and shows how much better painted art would look, for fighters and arena together. The owner picks one, or decides the current look is good enough and stops here.
+2. **Rooftop arena, PC.** The biggest area on the screen, no joints, and only three pictures.
+3. **Sing, as the test fighter.** Joined-up body parts are the hard bit. If he works, the method works.
+4. **The other three fighters.**
+5. **Portraits, then title.** Easy once the looks are fixed.
+6. **Effects, phone arena and second colours.**
+
+It can stop after any step and the game still looks whole.
+
+**Prompt for step 1, with `scene.png` attached:**
+> Repaint this fighting game scene as 1990s Japanese arcade sprite art. Keep the same camera, layout, four fighters, poses and clothes. Rooftop basketball court at sunset in an Asian city, water towers, laundry lines and shop signs behind. Hand-painted pixel-art background with depth and warm evening light, muted natural colours. Fighters with small serious faces, spiky hair, broad shoulders, three-tone shading and one thin dark outline. The hit flash is a bright spark, no blood. No text or logos except simple shop signs.
+
+## To settle with the owner
+1. **How far to go:** only the arena, arena and fighters, or everything?
+2. **Look:** visible pixels like the 90s games, or smooth and painted like a remaster?
+3. **Who makes it:** an AI image tool, a human artist, or a mix? An artist usually costs far more, but is better at keeping 50 parts consistent.
+4. **Tool and budget:** see below.
+5. **Time:** how many evenings, and must anything be ready by a date?
+
+## Image tool
+The suggestion so far is Qwen-Image-Edit on Replicate. It takes several input pictures, is general purpose, and cost about US$0.04 a picture when last checked. At 100 tries for each fighter, that is about US$16 for all four. The owner has not confirmed it. Check today's version, price and commercial-use terms first, and compare one or two others on the step 1 picture.
+- **For steps 1 to 3, no API key is needed.** The owner runs the prompts on the tool's own web page and attaches the results to the chat.
+- **For larger batches,** a script is worth having. The key belongs in the settings of Claude Code on the owner's own computer.
+
+## The style
+The owner's words: 90s anime sprites, like Little Fighter 2 Remastered, with oversized fists and big expressions. An early version with thick black outlines and round cartoon faces was rejected. The fighters now follow these rules:
 
 - **Style:** 90s sprite art, like Little Fighter 2 and its Remastered version. Serious, sharp, a little tough. Not a children's cartoon, not a sticker, not chibi.
 - **Body:** about 2.6 heads tall including hair. Broad shoulders, arms hanging clear of the body, loose clothes, big solid shoes.
 - **Head:** a small, narrow face under a big shape of spiky hair. Eyes are dark slanted slits under strong brows, never big and round. Tiny nose and mouth.
 - **Colour:** natural and slightly muted. Three flat tones per colour: shadow, base, light. Folds and muscles are drawn in a darker tone of the same colour.
-- **Outlines: none on the parts.** The game adds one thin dark line around the whole body. Black lines around each part would show every joint.
 - **Light:** from the upper front, so the back edge (the left side when facing right) is in shadow.
 - **View:** everyone faces right, in three-quarter view. The game mirrors them to face left.
-- **Method:** each fighter is about a dozen painted body parts on a skeleton. The game moves the parts, so there are no frame-by-frame drawings to make. It draws them small and enlarges them, so they look like sprites, and fine detail is lost. Paint clear shapes, not texture.
-- **Sizes, joints and poses are fixed.** The fight is tuned to them. If one has to change, ask the owner to raise it in the build chat.
 
 ## Hard rules
 - No NSFW content, blood, gore or explicit violence, in pictures or in prompts.
@@ -47,57 +103,12 @@ The clothes for Sing, Frank and Kai come from photos the owner supplied. The own
 - Below the grip: a long black rod pointing forward with a pink tip, and a shorter one angled back towards the archer with a silver weight.
 - No wheels or cables (that would be a compound bow) and no maker's name.
 
-## What is in the repo
-| Where | What |
-|---|---|
-| `art/reference/<fighter>-poses.png` | The fighter in 10 key poses, in the simple look. The right proportions and feel to build on |
-| `art/reference/<fighter>-joints.png` | The same, with the joints shown |
-| `art/reference/<fighter>-sheet.png` | Every body part laid out on a flat background: pink, or green for the archer because his bow is pink. **This is what gets painted over** |
-| `art/reference/<fighter>-sheet.json` | Where each part and its two joints are on that sheet |
-| `tools/cut_sheet.py` | Cuts a painted sheet into parts and installs them |
-| `public/art/<fighter>/` | Where finished parts go. The game picks them up by itself |
-| `/artcheck?f=striker` | Page showing the painted fighter in every pose. Add `&bones=1` for joints, `&plain=1` for the simple look |
-
-## Steps for the striker
-1. **Agree the look.** Make 3 or 4 versions of one full-body picture in the Ready pose, using `striker-poses.png` as the guide. The owner picks one. Save it as `art/style/striker.png`.
-2. **Paint the parts sheet.** Give the image tool two pictures: `striker-sheet.png` for layout and the chosen picture for style. Ask it to keep every part's place, size and angle, and the flat pink background.
-3. **Install it.** `python3 tools/cut_sheet.py striker painted.png`
-4. **Check it.** `npm install`, `npm run dev`, then open `/artcheck?f=striker`. Look for gaps at elbows, knees and neck, parts at the wrong size, and pink edges. Then play a solo fight at `/solo`.
-5. **Repair single parts.** Repaint only what is wrong. One part can be replaced on its own: put the file in the folder and set its two points in `parts.json`.
-6. **Show the owner** the pose page and a fight, side by side with the simple look.
-
-If the tool will not keep the sheet's layout, make the parts one at a time instead. For each, `parts.json` needs the file name and two points in pixels: `from` (the joint it hangs from) and `to` (its other end). The game does the sizing and turning, so parts can be any size.
-
-```json
-{ "foreArm": { "file": "foreArm.png", "from": [84, 20], "to": [84, 104] } }
-```
-
-### Parts
-Needed: `head`, `headHurt`, `headOut` (knocked out), `headShout`, `torso`, `upperArm`, `foreArm`, `hand`, `thigh`, `shin`, `foot`.
-Archer also: `back` (quiver), `prop` (bow, without its string), `farForeArm` (arm guard). Wizard also: `skirt` (coat tail), `prop` (wand), `back` (doctor's bag).
-- Any missing part falls back to the simple look, so parts can arrive one by one.
-- The far arm and leg reuse the near ones, shaded darker. For a different far limb, add `farUpperArm`, `farForeArm`, `farHand`, `farThigh`, `farShin` or `farFoot`.
-- Limbs need rounded ends that run past each joint, or gaps show when they bend.
-
-### First prompts to try
-**Look (step 1), with `striker-poses.png` attached:**
-> 1990s arcade fighting game sprite art, one full-body character, three-quarter view facing right, relaxed kung fu guard with one hand forward, like the first figure in the reference. Keep the reference's proportions: about two and a half heads tall, broad shoulders, small narrow face, big shoes. Lean young man, original face, dark slanted eyes under strong brows, serious. Thick black hair swept back in spikes. White traditional Chinese jacket, hip length, with a high collar, four knotted cloth buttons, two square hip pockets and wide sleeves with turned-back cuffs. Very loose black trousers ending above the ankle, white socks, black slip-on cloth shoes. Three flat tones per colour, folds in a darker tone of the same colour, light from the upper right, one thin dark outline around the figure only. Natural, slightly muted colours. Plain light background, no text.
-
-**Parts sheet (step 2), with `striker-sheet.png` and the chosen look attached:**
-> Repaint the first image in the art style and outfit of the second image. Keep every body part in exactly the same position, size and angle, separate from the others, on the same flat solid pink background. Four heads in the top row, in order: calm, in pain, knocked out with crossed eyes, shouting. Three flat tones per colour, light from the upper right. No black outlines around the parts. Do not join the parts together. No shadows on the background, no text.
-
-## Image tool
-The suggestion so far is Qwen-Image-Edit on Replicate: it takes several input pictures, is general purpose and costs a few US cents a picture. The owner has not confirmed it. Check today's version, price and commercial-use terms before recommending it.
-- **For the striker test, no API key is needed.** The owner runs the prompts on the tool's own web page and attaches the results to the chat.
-- **For all four fighters,** a script is worth having. The key belongs in the settings of Claude Code on the owner's own computer.
+## When the plan is agreed
+- Write `art/plan.md` and show it to the owner.
+- Fighters: follow `docs/art-parts-guide.md`. Sheets, joints and the cutting script are ready and tested, though not yet with real AI artwork.
+- Anything the game cannot load yet (B to G): ask the owner to pass the request to the build chat, which will supply exact sizes and add the loading. The walking area of an arena must stay where it is, so do not paint a final arena before you have its template.
 
 ## Working beside the build chat
 - Use a branch called `art`. Change only `public/art/`, `art/` and `tools/cut_sheet.py`.
 - Leave `public/js/`, `src/` and the pages alone. The build chat is changing them. If one needs to change for the art, write down what and why for the owner to pass on.
 - Pull `main` into `art` before each session. Merge to `main` only when the owner approves a fighter, because `main` publishes to the live game.
-
-## The test is done when
-- The striker is fully painted, with no simple-look parts left.
-- All 10 poses look right on `/artcheck`, and a solo fight runs without gaps or pink edges.
-- The owner has said yes to the look.
-- `art/notes.md` records the tool, the prompts that worked, the number of tries and the cost, so the other three go faster.
