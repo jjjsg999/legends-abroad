@@ -37,21 +37,33 @@ function ferry(x, K, a, b, s, night) {
   if (night) { G(...q(260, 60), 250 * s, '#ffb95a', .3); G(...q(228, 178), 26 * s, '#fff0c0', .8); }
 }
 
-function central(x, W) {
-  const { r, R, P, L, O, G } = kit(x, 41);
+function minibus(x, K) { const { R, P, O, G } = K, wheel = (a, b, s) => { O(a, b, s, s, '#17172a'); O(a, b, s * .55, s * .55, '#8d92a6'); O(a, b, s * .22, s * .22, '#3a3c52'); }; const a = 0, b = 0; R(a + 4, b - 2, 100, 4, 'rgba(12,10,28,.5)'); R(a, b - 48, 104, 44, '#efe6cc'); R(a, b - 48, 104, 10, '#2f9a63'); P([[a, b - 48], [a + 104, b - 48], [a + 98, b - 53], [a + 6, b - 53]], '#4fbf80'); R(a, b - 12, 104, 8, '#c9bfa4'); for (let i = 0; i < 4; i++) { R(a + 6 + i * 19, b - 35, 16, 13, '#3a4a68'); R(a + 6 + i * 19, b - 35, 16, 4, '#6d86ad'); } R(a + 84, b - 35, 18, 15, '#5d78a5'); R(a + 88, b - 34, 5, 12, '#9db8dc'); R(a + 100, b - 16, 5, 5, '#fff3c0'); G(a + 104, b - 14, 30, '#ffe9a8', .6); R(a, b - 17, 4, 6, '#ff5a4a'); wheel(a + 20, b - 4, 7); wheel(a + 82, b - 4, 7); }
+function taxi(x, K) { const { R, P, O, G } = K, wheel = (a, b, s) => { O(a, b, s, s, '#17172a'); O(a, b, s * .55, s * .55, '#8d92a6'); O(a, b, s * .22, s * .22, '#3a3c52'); }; const a = 0, b = 0, c = '#cf2f35'; R(a + 4, b - 2, 92, 4, 'rgba(12,10,28,.5)'); P([[a, b - 8], [a + 2, b - 21], [a + 20, b - 24], [a + 30, b - 37], [a + 62, b - 37], [a + 75, b - 23], [a + 93, b - 20], [a + 95, b - 8]], c); P([[a + 30, b - 37], [a + 62, b - 37], [a + 65, b - 34], [a + 27, b - 34]], '#f3efe6'); P([[a + 24, b - 24], [a + 31, b - 33.4], [a + 45, b - 33.4], [a + 45, b - 24]], '#36425f'); P([[a + 48, b - 24], [a + 48, b - 33.4], [a + 61, b - 33.4], [a + 70, b - 24]], '#4b5c82'); R(a + 1, b - 13, 94, 2, '#e8e2d4'); R(a + 40, b - 41, 12, 4, '#ffe9a0'); G(a + 46, b - 39, 18, '#ffd76a', .7); R(a + 91, b - 19, 5, 4, '#fff3c0'); G(a + 95, b - 17, 30, '#ffe9a8', .6); R(a, b - 19, 3, 5, '#ff7a5a'); R(a + 46, b - 23, 1, 13, '#8a1c26'); wheel(a + 21, b - 7, 7.4); wheel(a + 74, b - 7, 7.4); }
+const SIZE = { taxi: 96, minibus: 104 };
+function vehicle(x, kind, X, Y, dir, s) { // X, Y = middle of the vehicle, on the ground
+  x.save(); x.translate(X, Y); x.scale(s * dir, s); x.translate(-SIZE[kind] / 2, 0); (kind === 'taxi' ? taxi : minibus)(x, kit(x, 3)); x.restore();
+}
+
+function centralSky(x, W) {
+  const { r, R, P, L, O, G } = kit(x, 41); x.save(); const extra = W - 1080; if (extra > 0) { x.translate(extra, 0); W = 1080; }
 
   /* sky and towers */
-  { const g = x.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, '#22335f'); g.addColorStop(.45, '#54619a'); g.addColorStop(.8, '#c58296'); g.addColorStop(1, '#f2ad82'); x.fillStyle = g; x.fillRect(0, 0, W, 320); }
+  { const g = x.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, '#22335f'); g.addColorStop(.45, '#54619a'); g.addColorStop(.8, '#c58296'); g.addColorStop(1, '#f2ad82'); x.fillStyle = g; x.fillRect(-extra, 0, W + extra, 320); }
   for (const [a, b, w, h] of [[230, 52, 60, 5], [262, 46, 40, 5], [820, 84, 70, 6], [860, 77, 36, 5], [640, 30, 44, 4], [120, 120, 60, 5]]) { O(a, b, w, h, '#d99aa6'); O(a + 6, b - 2, w * .7, h * .6, '#f0b9ac'); }
   const tower = (a, top, w, c, o) => { // glass office tower with lit floors
     R(a, top, w, 330 - top, c); R(a, top, w * .22, 330 - top, dk(c, .28)); R(a + w * .82, top, w * .18, 330 - top, lt(c, .22)); for (let y = top + 6; y < 320; y += 6) { R(a + 2, y, w - 4, 1, dk(c, .22)); for (let i = 3; i < w - 6; i += 6) if (r() < (o && o.lit || .22)) R(a + i, y + 1.6, 4, 3, r() < .7 ? '#ffe2a0' : '#bfe0ff'); }
   };
+  if (extra > 0) for (const [a, t, w, c] of [[-60, 84, 58, '#4f5f92'], [-128, 30, 60, '#546b9b'], [-196, 110, 60, '#5b5a8a'], [-262, 66, 56, '#46618a'], [-330, 122, 62, '#5d5788'], [-400, 48, 60, '#48628f'], [-470, 100, 60, '#4d608e'], [20, 128, 60, '#48628f'], [84, 104, 56, '#5d5788']]) tower(a, t, w, c);
   tower(150, 92, 62, '#4d608e'); tower(248, 60, 54, '#5b5a8a'); tower(316, 112, 70, '#46618a'); tower(640, 96, 58, '#4f5f92'); tower(712, 38, 66, '#546b9b'); tower(792, 118, 60, '#5d5788'); tower(868, 70, 58, '#48628f');
   { const a = 432, w = 104, c = '#6d86b8'; // the tallest tower, stepping in towards a crown of fins
     for (const [i, t] of [[0, 118], [5, 74], [10, 44], [16, 24]]) { R(a + i, t, w - i * 2, 330 - t, c); R(a + i, t, 16, 330 - t, dk(c, .28)); R(a + w - i - 12, t, 12, 330 - t, lt(c, .28)); }
     for (let i = 18; i < w - 18; i += 5) R(a + i, 24, 1.2, 300, dk(c, .16)); for (let y = 34; y < 320; y += 7) for (let i = 20; i < w - 24; i += 7) if (r() < .3) R(a + i, y, 4.6, 3.4, r() < .75 ? '#ffe7ae' : '#d4ecff');
     for (let i = 16; i <= w - 18; i += 6) { const k = Math.abs(i - w / 2) / (w / 2); P([[a + i, 26], [a + i + 3, 26], [a + i + 2.4, 6 + k * 14], [a + i + .8, 6 + k * 14]], lt(c, .5)); } G(a + w / 2, 20, 60, '#cfe2ff', .35); }
 
+  x.restore();
+}
+function centralNear(x, W) { // the junction: 1080 wide
+  const { r, R, P, L, O, G } = kit(x, 57);
   /* stone blocks at each side */
   const stone = (a, top, w, c, flip) => { R(a, top, w, 440 - top, c); for (let y = top, j = 0; y < 440; y += 9, j++) { R(a, y, w, 1, dk(c, .2)); for (let i = (j % 2) * 10; i < w; i += 20) R(a + i, y, 1, 9, dk(c, .16)); } R(flip ? a : a + w - 18, top, 18, 440 - top, 'rgba(20,18,48,.28)'); R(a, top, w, 5, lt(c, .3)); };
   stone(0, 150, 126, '#7d7c90'); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) R(12 + j * 34, 176 + i * 18, 24, 6, '#343550');
@@ -88,40 +100,43 @@ function central(x, W) {
 
   /* things along the back kerb */
   const lamp = (a, top, d) => { R(a, top, 3, 430 - top, '#6a6f86'); R(a, top, 1, 430 - top, '#8f94aa'); L(a + 1.5, top + 1, a + d * 26, top - 5, 2.4, '#6a6f86'); O(a + d * 28, top - 4, 7, 2.4, '#fff4cf'); G(a + d * 28, top - 2, 46, '#ffdf9a', .5); };
-  const light = (a, c) => { R(a, 372, 3, 58, '#33364c'); R(a - 5, 350, 12, 28, '#1f2135'); [['#ff5a4a', 0], ['#ffc24a', 1], ['#5fe08a', 2]].forEach(([q, i]) => { O(a + 1, 355 + i * 9, 3, 3, c === i ? q : dk(q, .7)); if (c === i) G(a + 1, 355 + i * 9, 18, q, .8); }); };
+  const light = (a, c) => { R(a, 372, 3, 58, '#33364c'); R(a - 5, 350, 12, 28, '#1f2135'); [['#ff5a4a', 0], ['#ffc24a', 1], ['#5fe08a', 2]].forEach(([q, i]) => { O(a + 1, 355 + i * 9, 3, 3, dk(q, .7)); }); };
   const rail = (a, b) => { R(a, 410, b - a, 2, '#9ea3b8'); R(a, 424, b - a, 2, '#7d829a'); for (let q = a; q <= b; q += 5) R(q, 411, 1.2, 16, '#7d829a'); };
   const tree = (a, b, s) => { P([[a - 4 * s, 428], [a + 5 * s, 428], [a + 3 * s, b], [a - 2 * s, b]], '#4a3a3a'); L(a, b + 30 * s, a - 22 * s, b - 6 * s, 4 * s, '#4a3a3a'); L(a, b + 24 * s, a + 24 * s, b - 8 * s, 4 * s, '#4a3a3a'); for (const [c, n, dx, dy, k] of [['#1f4a3c', 26, 0, 6, 1], ['#33704a', 24, 3, -2, .86], ['#5d9a52', 16, 9, -9, .66], ['#93bf62', 8, 15, -14, .5]]) for (let i = 0; i < n; i++) { const t = r() * 6.3, q = Math.sqrt(r()) * 46 * s * k; O(a + dx * s + Math.cos(t) * q * 1.25, b - 16 * s + dy * s + Math.sin(t) * q * .72, (7 + r() * 7) * s, (5 + r() * 4) * s, c); } };
   lamp(330, 268, 1); lamp(792, 262, -1); rail(0, 190); rail(930, 1080); tree(70, 330, 1.25); tree(176, 352, .85); tree(1050, 366, .8);
   const wheel = (a, b, s) => { O(a, b, s, s, '#17172a'); O(a, b, s * .55, s * .55, '#8d92a6'); O(a, b, s * .22, s * .22, '#3a3c52'); };
-  { const a = 214, b = 434; R(a + 4, b - 2, 100, 4, 'rgba(12,10,28,.5)'); R(a, b - 48, 104, 44, '#efe6cc'); R(a, b - 48, 104, 10, '#2f9a63'); P([[a, b - 48], [a + 104, b - 48], [a + 98, b - 53], [a + 6, b - 53]], '#4fbf80'); R(a, b - 12, 104, 8, '#c9bfa4'); for (let i = 0; i < 4; i++) { R(a + 6 + i * 19, b - 35, 16, 13, '#3a4a68'); R(a + 6 + i * 19, b - 35, 16, 4, '#6d86ad'); } R(a + 84, b - 35, 18, 15, '#5d78a5'); R(a + 88, b - 34, 5, 12, '#9db8dc'); R(a + 100, b - 16, 5, 5, '#fff3c0'); G(a + 104, b - 14, 30, '#ffe9a8', .6); R(a, b - 17, 4, 6, '#ff5a4a'); wheel(a + 20, b - 4, 7); wheel(a + 82, b - 4, 7); } // green-topped minibus
+  x.save(); x.translate(214, 434); minibus(x, kit(x, 3)); x.restore();
   { const a = 640, b = 436, c = '#7a3fa6'; R(a + 4, b - 2, 186, 4, 'rgba(12,10,28,.5)'); R(a, b - 84, 190, 78, c); R(a, b - 84, 190, 4, lt(c, .35)); R(a, b - 34, 190, 28, '#efeaf4'); R(a, b - 34, 190, 3, '#cfc4dc'); P([[a + 40, b - 84], [a + 96, b - 84], [a + 70, b - 34], [a + 18, b - 34]], lt(c, .18)); P([[a + 104, b - 84], [a + 116, b - 84], [a + 90, b - 34], [a + 78, b - 34]], '#ffc64a'); // open-top sightseeing bus, plain livery
     for (let i = 0; i < 5; i++) { R(a + 12 + i * 28, b - 60, 24, 18, '#2c3550'); R(a + 12 + i * 28, b - 60, 24, 5, '#5f78a4'); } R(a + 158, b - 60, 30, 26, '#43557c'); R(a + 164, b - 58, 8, 22, '#8fa9d0'); P([[a + 152, b - 84], [a + 190, b - 84], [a + 184, b - 100], [a + 152, b - 100]], 'rgba(150,190,220,.6)'); R(a, b - 92, 150, 2, '#d8d2e2'); for (let i = 0; i < 8; i++) { R(a + 4 + i * 19, b - 92, 1.4, 8, '#d8d2e2'); if (i % 3) { O(a + 12 + i * 18, b - 95, 3, 3.4, '#7a5240'); R(a + 8.6 + i * 18, b - 92, 7, 8, ['#d9606b', '#6fc3cf', '#ffd23f'][i % 3]); } } R(a + 186, b - 20, 5, 6, '#fff3c0'); G(a + 190, b - 17, 34, '#ffe9a8', .6); wheel(a + 30, b - 6, 10); wheel(a + 118, b - 6, 10); wheel(a + 156, b - 6, 10); }
-  { const a = 384, b = 438, c = '#cf2f35'; R(a + 4, b - 2, 92, 4, 'rgba(12,10,28,.5)'); P([[a, b - 8], [a + 2, b - 21], [a + 20, b - 24], [a + 30, b - 37], [a + 62, b - 37], [a + 75, b - 23], [a + 93, b - 20], [a + 95, b - 8]], c); P([[a + 30, b - 37], [a + 62, b - 37], [a + 65, b - 34], [a + 27, b - 34]], '#f3efe6'); P([[a + 24, b - 24], [a + 31, b - 33.4], [a + 45, b - 33.4], [a + 45, b - 24]], '#36425f'); P([[a + 48, b - 24], [a + 48, b - 33.4], [a + 61, b - 33.4], [a + 70, b - 24]], '#4b5c82'); R(a + 1, b - 13, 94, 2, '#e8e2d4'); R(a + 40, b - 41, 12, 4, '#ffe9a0'); G(a + 46, b - 39, 18, '#ffd76a', .7); R(a + 91, b - 19, 5, 4, '#fff3c0'); G(a + 95, b - 17, 30, '#ffe9a8', .6); R(a, b - 19, 3, 5, '#ff7a5a'); R(a + 46, b - 23, 1, 13, '#8a1c26'); wheel(a + 21, b - 7, 7.4); wheel(a + 74, b - 7, 7.4); } // red taxi, white roof
-  light(612, 0); light(868, 0);
+  x.save(); x.translate(384, 438); taxi(x, kit(x, 3)); x.restore();
+  light(612, -1); light(868, -1); // which lamp is lit is drawn live
   /* front kerb */
   R(0, 562, W, 5, '#c9c4bc'); R(0, 567, W, 5, '#8d8992'); R(0, 572, W, 40, '#4d4a60'); for (let a = 0; a < W; a += 30) R(a, 572, 1.4, 40, '#3f3c52'); R(0, 578, W, 9, '#c99a3a'); for (let a = 2; a < W; a += 6) for (const b of [580, 583.4]) R(a, b, 2.6, 1.8, '#e6bd5a');
 }
 
 // Stage 2: the ferry pier at Tsim Sha Tsui, looking across to Hong Kong Island. Walking area y 432 to 562, water in front.
-function pier(x, W) {
-  const K = kit(x, 97), { r, R, P, L, O, G, V, ring } = K, cream = '#e8e2d0', green = '#2c8556';
+function pierSky(x, W) {
+  const K = kit(x, 97), { r, R, P, O, V } = K;
   // big evening clouds
   V(0, 0, W, 270, [[0, '#1f3566'], [.45, '#3f659c'], [.8, '#8fa9c4'], [1, '#e2c7ae']]);
   const cloud = (a, b, s, n) => { const puff = []; for (let i = 0; i < n; i++) { const t = i / (n - 1) - .5; puff.push([a + t * 190 * s + (r() - .5) * 20 * s, b - Math.cos(t * 3) * 20 * s * (0.6 + r() * .7), (17 + r() * 19) * s]); } for (const [c, dx, dy, k] of [['#50658f', 0, 9, 1.05], ['#8c9cba', -2, 2, .98], ['#cfd0d6', -5, -5, .8], ['#fbeedd', -8, -10, .52]]) for (const [px, py, q] of puff) O(px + dx * s, py + dy * s, q * k, q * k * .62, c); };
-  cloud(150, 86, 1.25, 11); cloud(520, 60, 1.1, 10); cloud(840, 104, 1.35, 12); cloud(660, 146, .8, 8); cloud(1040, 52, .9, 8); cloud(360, 150, .7, 7);
+  cloud(150, 86, 1.25, 11); cloud(520, 60, 1.1, 10); cloud(840, 104, 1.35, 12); cloud(660, 146, .8, 8); cloud(1040, 52, .9, 8); cloud(360, 150, .7, 7); if (W > 1100) { cloud(1240, 96, 1.2, 11); cloud(1430, 140, .9, 8); }
   for (const [a, b, w] of [[60, 30, 120], [700, 26, 160], [300, 24, 90]]) O(a, b, w, 5, 'rgba(160,140,190,.35)');
-  island(x, K, 380, W + 10, 268, .16, 1.02);
+  if (W > 1100) { island(x, K, -300, W - 690, 268, .16, .82); } island(x, K, W - 700, W + 10, 268, .16, 1.02);
   sea(K, 0, 268, W, 180, '#3f7480', '#1f4d57', '#8fc0b8'); P([[560, 268], [760, 268], [820, 300], [520, 300]], 'rgba(250,225,190,.16)');
-  { P([[470, 291], [512, 291], [507, 297], [474, 297]], '#e9e6dc'); R(480, 285, 18, 6, '#cfd6dc'); R(483, 286, 12, 3, '#3c5068'); for (let i = 0; i < 9; i++) O(466 - i * 9, 297 + i * .5, 8, 1.2, 'rgba(235,245,240,' + (.8 - i * .08) + ')'); } // small launch
+  x.save(); x.translate(W > 1100 ? W - 1080 : 0, 0); { P([[470, 291], [512, 291], [507, 297], [474, 297]], '#e9e6dc'); R(480, 285, 18, 6, '#cfd6dc'); R(483, 286, 12, 3, '#3c5068'); for (let i = 0; i < 9; i++) O(466 - i * 9, 297 + i * .5, 8, 1.2, 'rgba(235,245,240,' + (.8 - i * .08) + ')'); } x.restore(); // small launch
+}
+function pierNear(x, W) { // the pier building, the clock tower and the ferry: 1080 wide
+  const K = kit(x, 131), { r, R, P, L, O, G, V, ring } = K, cream = '#e8e2d0', green = '#2c8556';
   ferry(x, K, 566, 424, 1.02, .5); for (let i = 0; i < 26; i++) O(566 + r() * 520, 424 + r() * 6, 8 + r() * 12, 1.4, 'rgba(225,240,232,.5)');
   { const a = 404, w = 40, b = 432; R(a - 5, b - 62, w + 10, 62, '#c9bfa8'); R(a, 142, w, b - 142, '#a5543c'); R(a, 142, w * .26, b - 142, dk('#a5543c', .26)); for (let y = 150; y < b - 62; y += 5) R(a, y, w, .8, '#8b4431'); for (const y of [142, 204, 268, 332]) { R(a - 3, y, w + 6, 6, '#ddd3bd'); R(a - 3, y + 5, w + 6, 2, '#a99e86'); } for (const q of [0, w - 5]) R(a + q, 142, 5, b - 142, '#d6ccb6'); // clock tower: red brick, pale stone, dome
     for (const y of [222, 286, 346]) { R(a + 15, y, 10, 26, '#3a2f3c'); R(a + 15, y, 10, 4, '#d6ccb6'); } O(a + w / 2, 178, 13, 13, '#d6ccb6'); O(a + w / 2, 178, 10.5, 10.5, '#fff6dc'); L(a + w / 2, 178, a + w / 2, 170, 1.6, '#2a2436'); L(a + w / 2, 178, a + w / 2 + 6, 181, 1.6, '#2a2436'); G(a + w / 2, 178, 34, '#ffe6a8', .5);
     R(a + 3, 112, w - 6, 30, '#ddd3bd'); for (const q of [7, 17, 27]) R(a + q, 118, 6, 22, '#4b4353'); R(a, 108, w, 5, '#efe7d3'); R(a + 9, 88, w - 18, 20, '#d6ccb6'); for (const q of [12, 20]) R(a + q, 92, 5, 14, '#4b4353'); O(a + w / 2, 88, 12, 9, '#efe7d3'); R(a + w / 2 - 12, 88, 24, 2, '#c4b99f'); L(a + w / 2, 80, a + w / 2, 58, 1.6, '#efe7d3'); }
   // the pier building, along the quay
-  { const b = 432, w = 392; R(-4, 172, 128, 60, cream); R(-4, 172, 128, 60 * .16, lt(cream, .5)); R(104, 172, 20, 60, dk(cream, .2)); P([[-4, 166], [138, 166], [132, 175], [-4, 175]], '#c9c1ac'); R(16, 188, 26, 22, '#5a6a72'); R(56, 188, 26, 22, '#5a6a72'); R(150, 196, 74, 36, dk(cream, .08)); P([[144, 191], [234, 191], [230, 198], [148, 198]], '#c9c1ac'); L(262, 230, 262, 150, 2, '#d9d3c2'); L(250, 164, 274, 164, 1.4, '#d9d3c2');
-    P([[-4, 226], [w + 16, 226], [w + 4, 240], [-4, 240]], '#f3eedf'); P([[-4, 236], [w + 8, 236], [w + 4, 242], [-4, 242]], '#b7ae98'); R(-4, 242, w, b - 242, '#3a3342'); // roof edge, then the open front
-    for (let i = 0; i < 9; i++) { const q = -4 + i * 44; R(q + 10, 250, 34, 74, '#5b4f58'); R(q + 10, 250, 34, 10, '#ffe0a0'); G(q + 27, 258, 34, '#ffca7a', .4); R(q + 12, 268, 30, 40, '#7a6758'); R(q + 12, 300, 30, 3, '#4a3f48'); if (i % 3 !== 1) { R(q + 17, 278, 8, 24, '#3d4a66'); O(q + 21, 275, 3.4, 3.8, '#8a5f48'); } R(q + 10, 324, 34, 12, cream); R(q + 10, 333, 34, 3, dk(cream, .25)); R(q + 10, 336, 34, 34, '#4a4150'); R(q + 10, 338, 34, 5, '#ffe6b0'); R(q + 10, 370, 34, 62, green); R(q + 10, 370, 34, 4, lt(green, .35)); for (let k = 0; k < 4; k++) R(q + 13 + k * 8, 378, 5, 48, dk(green, .2)); R(q + 10, 424, 34, 8, dk(green, .45)); }
-    for (let i = 0; i <= 9; i++) { const q = -4 + i * 44 - 3; R(q, 240, 14, 192, cream); R(q, 240, 4, 192, dk(cream, .24)); R(q + 10, 240, 4, 192, lt(cream, .6)); R(q, 366, 14, 66, green); R(q, 366, 4, 66, dk(green, .3)); R(q + 10, 366, 4, 66, lt(green, .3)); R(q - 1.5, 240, 17, 5, '#f6f1e4'); } R(228, 340, 34, 26, '#1f5a86'); R(230, 342, 30, 22, '#2c79ae'); P([[238, 358], [252, 358], [249, 362], [241, 362]], '#fff'); L(245, 346, 245, 357, 1.6, '#fff'); P([[246, 346], [252, 355], [246, 355]], '#fff'); } // a plain blue boat sign
+  { const b = 432, w = 392, bays = W > 1080 ? -8 : 0, from = -4 + bays * 44; R(-4, 172, 128, 60, cream); R(-4, 172, 128, 60 * .16, lt(cream, .5)); R(104, 172, 20, 60, dk(cream, .2)); P([[-4, 166], [138, 166], [132, 175], [-4, 175]], '#c9c1ac'); R(16, 188, 26, 22, '#5a6a72'); R(56, 188, 26, 22, '#5a6a72'); R(150, 196, 74, 36, dk(cream, .08)); P([[144, 191], [234, 191], [230, 198], [148, 198]], '#c9c1ac'); L(262, 230, 262, 150, 2, '#d9d3c2'); L(250, 164, 274, 164, 1.4, '#d9d3c2');
+    P([[from, 226], [w + 16, 226], [w + 4, 240], [from, 240]], '#f3eedf'); P([[from, 236], [w + 8, 236], [w + 4, 242], [from, 242]], '#b7ae98'); R(from, 242, w - from - 4, b - 242, '#3a3342'); // roof edge, then the open front
+    for (let i = bays; i < 9; i++) { const q = -4 + i * 44; R(q + 10, 250, 34, 74, '#5b4f58'); R(q + 10, 250, 34, 10, '#ffe0a0'); G(q + 27, 258, 34, '#ffca7a', .4); R(q + 12, 268, 30, 40, '#7a6758'); R(q + 12, 300, 30, 3, '#4a3f48'); if ((i + 9) % 3 !== 1) { R(q + 17, 278, 8, 24, '#3d4a66'); O(q + 21, 275, 3.4, 3.8, '#8a5f48'); } R(q + 10, 324, 34, 12, cream); R(q + 10, 333, 34, 3, dk(cream, .25)); R(q + 10, 336, 34, 34, '#4a4150'); R(q + 10, 338, 34, 5, '#ffe6b0'); R(q + 10, 370, 34, 62, green); R(q + 10, 370, 34, 4, lt(green, .35)); for (let k = 0; k < 4; k++) R(q + 13 + k * 8, 378, 5, 48, dk(green, .2)); R(q + 10, 424, 34, 8, dk(green, .45)); }
+    for (let i = bays; i <= 9; i++) { const q = -4 + i * 44 - 3; R(q, 240, 14, 192, cream); R(q, 240, 4, 192, dk(cream, .24)); R(q + 10, 240, 4, 192, lt(cream, .6)); R(q, 366, 14, 66, green); R(q, 366, 4, 66, dk(green, .3)); R(q + 10, 366, 4, 66, lt(green, .3)); R(q - 1.5, 240, 17, 5, '#f6f1e4'); } R(228, 340, 34, 26, '#1f5a86'); R(230, 342, 30, 22, '#2c79ae'); P([[238, 358], [252, 358], [249, 362], [241, 362]], '#fff'); L(245, 346, 245, 357, 1.6, '#fff'); P([[246, 346], [252, 355], [246, 355]], '#fff'); } // a plain blue boat sign
   // quay edge
   R(0, 426, W, 7, '#8d8a86'); R(0, 426, W, 2, '#c9c4b8'); R(0, 432, W, 3, '#e0b23c');
   V(0, 435, W, 122, [[0, '#6b5f5c'], [1, '#8b7a6d']]); for (let i = 0; i < 9; i++) { const y = 435 + Math.pow(i / 9, 1.15) * 122; R(0, y, W, 1.3, '#51464a'); R(0, y + 1.3, W, .8, 'rgba(255,235,205,.16)'); } for (let i = 0; i < 9; i++) { const y0 = 435 + Math.pow(i / 9, 1.15) * 122, y1 = 435 + Math.pow((i + 1) / 9, 1.15) * 122; for (let q = (i * 67) % 130; q < W; q += 130) { R(q, y0, 1.3, y1 - y0, '#51464a'); O(q - 5, (y0 + y1) / 2, 1, .8, '#41383f'); O(q + 6, (y0 + y1) / 2, 1, .8, '#41383f'); } } // timber planks
@@ -135,11 +150,14 @@ function pier(x, W) {
 }
 
 // Stage 3: inside the ferry at night. A narrow aisle between two rows of benches: walking area y 446 to 516 only.
-function cabin(x, W) {
-  const K = kit(x, 23), { r, R, P, L, O, G, V, ring } = K, wood = '#7a4a2c', dark = '#3f2620', cream = '#e6dcc4';
+function cabinSky(x, W) {
+  const K = kit(x, 23), { r, R, V } = K;
   // outside: the harbour at night
-  V(0, 96, W, 190, [[0, '#101a3c'], [.7, '#2c3a72'], [1, '#6a5a8a']]); island(x, K, -20, W + 20, 272, .5, .98); sea(K, 0, 272, W, 130, '#1c3a5c', '#0f2440', '#6d8fb8'); for (let i = 0; i < 150; i++) { const q = r() * W; R(q, 276 + r() * 90, 1.6 + r() * 2, 5 + r() * 14, ['rgba(255,214,130,.38)', 'rgba(255,150,130,.3)', 'rgba(150,200,255,.32)'][i % 3]); }
-  ferry(x, K, 300, 372, .86, 1);
+  V(0, 96, W, 190, [[0, '#101a3c'], [.7, '#2c3a72'], [1, '#6a5a8a']]); island(x, K, -20, W > 1100 ? W * .52 : W + 20, 272, .5, .98); if (W > 1100) island(x, K, W * .5, W + 20, 272, .5, .9); sea(K, 0, 272, W, 130, '#1c3a5c', '#0f2440', '#6d8fb8'); for (let i = 0; i < 150; i++) { const q = r() * W; R(q, 276 + r() * 90, 1.6 + r() * 2, 5 + r() * 14, ['rgba(255,214,130,.38)', 'rgba(255,150,130,.3)', 'rgba(150,200,255,.32)'][i % 3]); }
+  ferry(x, K, W > 1100 ? 760 : 300, 372, .86, 1);
+}
+function cabinNear(x, W) {
+  const K = kit(x, 29), { r, R, P, L, O, G, V, ring } = K, wood = '#7a4a2c', dark = '#3f2620', cream = '#e6dcc4';
   // ceiling: painted panels, battens and strip lights, running away from us
   const vx = 540, vy = 250, at = (q, y) => vx + (q - vx) * (vy - y) / vy; V(0, 0, W, 104, [[0, '#cfc3a6'], [1, '#efe6cd']]); for (let i = -9; i <= 9; i++) { const q = vx + i * 120; L(q, 0, at(q, 104), 104, 3.4, '#5a3a2c'); L(q + 2.6, 0, at(q + 2.6, 104), 104, 1, '#fff4d6'); } for (const y of [22, 58, 86]) { R(0, y, W, 2.6 - y / 60, '#5a3a2c'); }
   for (const q of [120, 420, 660, 960]) { const a = at(q - 46, 30), b2 = at(q + 46, 30), c = at(q + 46, 46), d = at(q - 46, 46); P([[a - 5, 27], [b2 + 5, 27], [c + 4, 49], [d - 4, 49]], '#8a7a62'); P([[a, 30], [b2, 30], [c, 46], [d, 46]], '#fffbe6'); G((a + b2) / 2, 40, 130, '#ffe7b0', .4); } for (const q of [270, 810]) { const a = at(q - 34, 66), b2 = at(q + 34, 66); P([[a, 64], [b2, 64], [b2 - 3, 80], [a + 3, 80]], '#2c2430'); for (let i = 0; i < 4; i++) R(a + 5, 67 + i * 3.4, b2 - a - 10, 1.2, '#8a7a62'); }
@@ -164,5 +182,50 @@ function bench(x, K, a, b, s, flip) { // slatted pier-to-pier bench: timber rim,
 function cabinFront(x, W) { // the row nearest to us, drawn over the fighters' feet
   const K = kit(x, 5), { R } = K; for (let i = -1; i < 6; i++) bench(x, K, 34 + i * 205, 604, 1.24, i > 2); R(0, 600, W, 7, '#1d0f14');
 }
-root.STAGES = { central, pier, cabin, cabinFront };
+function street(x) { // Central, one block before the junction: 1240 wide. An elevated walkway over lit shops, a tram, a taxi stand
+  const K = kit(x, 71), { r, R, P, L, O, G, V } = K, W = 1240, conc = '#a7abbb';
+  const front = (a, top, w, c, win) => { R(a, top, w, 440 - top, c); R(a, top, 14, 440 - top, dk(c, .26)); R(a + w - 10, top, 10, 440 - top, lt(c, .16)); R(a, top, w, 5, lt(c, .35)); R(a, top + 5, w, 3, dk(c, .3)); for (let y = top + 18; y < 246; y += 26) for (let q = a + 22; q < a + w - 24; q += 24) { const on = r() < win; R(q, y, 15, 17, on ? '#ffdf9a' : '#3a4166'); R(q, y, 15, 5, on ? '#fff3cf' : '#5b6690'); R(q - 1, y + 17, 17, 2, lt(c, .25)); if (r() < .18) R(q + 1, y + 11, 13, 6, '#b9bccb'); } };
+  front(0, 96, 214, '#8b7f8c', .5); front(214, 40, 188, '#6d6f94', .4); front(402, 128, 236, '#9a8478', .55); front(638, 66, 196, '#647a96', .42); front(834, 112, 210, '#87768e', .5); front(1044, 54, 200, '#6f7392', .4);
+  const neon = (a, b, w, h, c, t, up) => { R(a - 2, b - 2, w + 4, h + 4, '#1c1b33'); R(a, b, w, h, dk(c, .55)); x.strokeStyle = c; x.lineWidth = 1.6; x.strokeRect(a + 2.5, b + 2.5, w - 5, h - 5); x.fillStyle = lt(c, .55); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '14px "Dela Gothic One", Impact, sans-serif'; if (up) [...t].forEach((q, i) => x.fillText(q, a + w / 2, b + 13 + i * 15)); else x.fillText(t, a + w / 2, b + h / 2 + 1); G(a + w / 2, b + h / 2, Math.max(w, h) * .9, c, .32); };
+  neon(196, 150, 22, 84, '#ff5f7a', 'TAILOR', 1); neon(300, 118, 74, 24, '#5fe0d0', 'JADE'); neon(624, 142, 22, 68, '#ffc64a', 'TEAS', 1); neon(700, 156, 92, 24, '#ff8a4a', 'DIM SUM'); neon(1030, 130, 22, 84, '#7fb8ff', 'WATCH', 1); neon(1100, 164, 88, 24, '#ff6fb0', 'OPTICS');
+  // shops at street level, under the walkway
+  R(0, 336, W, 96, '#2a2740'); for (let i = 0; i < 11; i++) { const a = 8 + i * 113, c = ['#d9606b', '#3f9fb0', '#e0a83a', '#7a5fc0', '#4fae78'][i % 5]; R(a, 352, 98, 74, '#ffe2a4'); R(a, 352, 98, 12, '#fff6da'); G(a + 49, 386, 70, '#ffcf80', .3); for (let k = 0; k < 4; k++) { R(a + 6 + k * 23, 376 + (k % 2) * 6, 17, 40, ['#8a5a7a', '#4a6a8c', '#b5744a', '#5a8a72'][(i + k) % 4]); R(a + 6 + k * 23, 376 + (k % 2) * 6, 17, 6, '#fff2cc'); } R(a, 416, 98, 10, '#7a5a48'); R(a - 3, 352, 4, 76, '#4a4663'); R(a + 48, 364, 2, 62, '#6a6480'); P([[a - 4, 340], [a + 102, 340], [a + 108, 356], [a - 10, 356]], c); for (let k = 0; k < 7; k += 2) P([[a - 4 + k * 15.2, 340], [a + 11 + k * 15.2, 340], [a + 7 + k * 16.9, 356], [a - 10 + k * 16.9, 356]], lt(c, .5)); if (i % 2) { O(a + 60, 398, 4, 4.6, '#6d4a3a'); R(a + 55, 402, 10, 26, ['#3b3f5c', '#7a3f4e'][i % 4 > 1 ? 1 : 0]); } }
+  // elevated walkway
+  R(0, 268, W, 9, '#8c93aa'); R(0, 268, W, 2, '#dfe4ee'); P([[0, 262], [W, 262], [W, 268], [0, 268]], '#5d637c'); R(0, 277, W, 32, 'rgba(255,214,150,.20)'); for (let a = 20; a < W; a += 80) { R(a, 277, 4, 34, '#7b8098'); R(a + 26, 278, 26, 2.6, '#fff1c4'); G(a + 39, 282, 30, '#ffdf9a', .4); } for (let i = 0; i < 22; i++) { const q = r() * W, c = ['#3b3f5c', '#7a3f4e', '#2f5a63', '#c98a4a', '#54456e'][i % 5]; O(q, 288, 2.8, 3.2, '#6d4a3a'); R(q - 3.2, 291, 6.4, 18, c); }
+  R(0, 297, W, 13, 'rgba(130,190,200,.55)'); R(0, 296, W, 2, '#d8f2ee'); R(0, 310, W, 14, conc); R(0, 310, W, 3, lt(conc, .5)); R(0, 321, W, 3, dk(conc, .4)); for (let a = 54; a < W; a += 226) { R(a, 324, 22, 108, '#7f849c'); R(a, 324, 6, 108, '#5a5f78'); R(a + 17, 324, 5, 108, '#a9aec2'); }
+  // road
+  V(0, 428, W, 140, [[0, '#3d4056'], [1, '#5c6076']]); R(0, 426, W, 5, '#9a9cab'); R(0, 430, W, 2, '#2b2c42'); for (let i = 0; i < 480; i++) R(r() * W, 434 + r() * 126, 1 + r() * 3, 1, r() < .5 ? '#4a4d64' : '#686c84'); for (let i = 0; i < 10; i++) O(r() * W, 444 + r() * 108, 20 + r() * 44, 2 + r() * 3, 'rgba(38,40,60,.35)');
+  for (const y of [438, 446]) { R(0, y, W, 1.6, '#23243a'); R(0, y + 1.6, W, 1, '#8a8fa6'); } for (let a = 30; a < W; a += 118) P([[a + 14, 498], [a + 66, 498], [a + 58, 503], [a + 2, 503]], '#cfcfcd'); for (let i = 0; i < 12; i++) G(60 + i * 113, 440, 60, '#d99a4e', .22);
+  // tram: double-decker, plain green and cream
+  { const a = 470, b = 440, g = '#2c7f5b', c = '#efe6cc'; for (const y of [18]) L(0, y + 232, W, y + 232, 1, '#23243a'); L(a + 90, b - 128, a + 120, 250, 2, '#3a3c52'); R(a + 6, b - 2, 182, 4, 'rgba(12,10,28,.5)'); R(a, b - 122, 188, 114, g); P([[a + 4, b - 128], [a + 184, b - 128], [a + 190, b - 121], [a - 2, b - 121]], lt(g, .3)); R(a, b - 70, 188, 9, c); R(a, b - 18, 188, 10, dk(g, .35)); R(a, b - 122, 5, 104, dk(g, .3)); R(a + 183, b - 122, 5, 104, lt(g, .3)); for (let k = 0; k < 7; k++) { R(a + 9 + k * 25, b - 114, 20, 26, '#ffe2a0'); R(a + 9 + k * 25, b - 114, 20, 6, '#fff6d8'); if (k % 3 !== 1) { O(a + 19 + k * 25, b - 97, 4, 4.6, '#6d4a3a'); R(a + 14 + k * 25, b - 93, 10, 5, ['#3b3f5c', '#7a3f4e', '#2f5a63'][k % 3]); } if (k !== 0 && k !== 6) { R(a + 9 + k * 25, b - 56, 20, 28, '#ffe2a0'); R(a + 9 + k * 25, b - 56, 20, 6, '#fff6d8'); } } for (const q of [6, 158]) { R(a + q, b - 58, 24, 46, '#1f5a42'); R(a + q + 3, b - 54, 18, 24, '#ffe2a0'); } R(a + 44, b - 86, 100, 13, '#e0a83a'); R(a + 44, b - 86, 100, 3, '#f4cf7a'); G(a + 94, b - 80, 130, '#ffcf80', .28); for (const q of [52, 74, 116, 138]) { O(a + q, b - 5, 6, 6, '#17172a'); O(a + q, b - 5, 3, 3, '#8d92a6'); } }
+  for (const a of [150, 262]) { x.save(); x.translate(a, 438); taxi(x, kit(x, 3)); x.restore(); } R(136, 352, 3, 80, '#6a6f86'); R(128, 340, 19, 18, '#cf2f35'); x.fillStyle = '#fff'; x.font = '9px "Dela Gothic One", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('TAXI', 137.5, 349.6);
+  for (const [a, d] of [[430, 1], [880, -1], [1190, -1]]) { R(a, 296, 3, 134, '#6a6f86'); L(a + 1.5, 297, a + d * 24, 292, 2.4, '#6a6f86'); O(a + d * 26, 293, 7, 2.4, '#fff4cf'); G(a + d * 26, 296, 46, '#ffdf9a', .5); }
+  for (const [a, b] of [[700, 860], [930, 1130]]) { R(a, 410, b - a, 2, '#9ea3b8'); R(a, 424, b - a, 2, '#7d829a'); for (let q = a; q <= b; q += 5) R(q, 411, 1.2, 16, '#7d829a'); }
+  R(0, 562, W, 5, '#c9c4bc'); R(0, 567, W, 5, '#8d8992'); R(0, 572, W, 40, '#4d4a60'); for (let a = 0; a < W; a += 30) R(a, 572, 1.4, 40, '#3f3c52'); R(0, 578, W, 9, '#c99a3a'); for (let a = 2; a < W; a += 6) for (const b of [580, 583.4]) R(a, b, 2.6, 1.8, '#e6bd5a');
+}
+function promenade(x) { // the waterfront before the pier: 1240 wide, open to the harbour
+  const K = kit(x, 83), { r, R, P, L, O, G, V, ring } = K, W = 1240, cream = '#e8e2d0';
+  // kiosk
+  { const a = 60, b = 432; R(a, 330, 210, b - 330, '#c9563f'); R(a, 330, 210 * .2, b - 330, dk('#c9563f', .26)); R(a + 14, 346, 182, 46, '#ffe2a4'); R(a + 14, 346, 182, 10, '#fff8e0'); G(a + 105, 372, 110, '#ffcf80', .4); for (let i = 0; i < 6; i++) { R(a + 22 + i * 29, 364, 16, 20, ['#d98a3a', '#8a5a7a', '#5a8a72'][i % 3]); R(a + 22 + i * 29, 364, 16, 5, '#fff2cc'); } O(a + 120, 366, 5, 6, '#6d4a3a'); R(a + 112, 372, 16, 20, '#f4f1e8'); R(a + 6, 392, 198, 9, '#8a5a3a'); R(a + 6, 392, 198, 3, '#c98f5d'); for (let k = 0; k < 9; k++) P([[a - 8 + k * 25, 312], [a + 17 + k * 25, 312], [a + 18 + k * 25.6, 340], [a - 10 + k * 25.6, 340]], k % 2 ? '#f5efe2' : '#d2503c'); R(a - 10, 338, 230, 3, '#8a2f28'); R(a + 34, 284, 142, 26, '#1c1b33'); x.strokeStyle = '#ffc64a'; x.lineWidth = 1.6; x.strokeRect(a + 37, 287, 136, 20); x.fillStyle = '#ffe9b0'; x.font = '14px "Dela Gothic One", Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('FISH BALLS', a + 105, 298); G(a + 105, 298, 100, '#ffc64a', .35); }
+  const palm = (a, h, s) => { for (let i = 0; i < 12; i++) { const k = i / 12; R(a + Math.sin(k * 1.4) * 8 * s - (5 - k * 2.4) * s * .5, 430 - h * k - h / 12, (6 - k * 2.6) * s, h / 12 + 1, i % 2 ? '#7a6250' : '#8f7560'); } const tx = a + Math.sin(1.4) * 8 * s, ty = 430 - h; for (const [c, n, q, o] of [['#1f4a3c', 9, 58, 0], ['#33704a', 8, 50, .22], ['#6fae56', 6, 38, .4]]) for (let i = 0; i < n; i++) { const t = o + i * 6.28 / n, ex = tx + Math.cos(t) * q * s, ey = ty + Math.sin(t) * q * .5 * s + 16 * s; x.fillStyle = c; x.beginPath(); x.moveTo(tx, ty); x.quadraticCurveTo(tx + Math.cos(t) * q * .55 * s, ty + Math.sin(t) * q * .3 * s - 16 * s, ex, ey); x.quadraticCurveTo(tx + Math.cos(t) * q * .5 * s, ty + Math.sin(t) * q * .3 * s - 5 * s, tx, ty + 4); x.fill(); } };
+  // railing along the water
+  for (let a = 290; a < 900; a += 54) { R(a, 384, 6, 48, '#4f6f7a'); R(a, 384, 2, 48, '#36505a'); O(a + 3, 383, 5, 4, '#6d8f9a'); } for (const y of [392, 404, 416]) { R(290, y, 600, 2.6, '#7fa0aa'); R(290, y + 2, 600, 1, '#4f6f7a'); }
+  for (const [a, h, s] of [[330, 196, 1.1], [520, 168, 1], [716, 204, 1.12]]) palm(a, h, s); for (const a of [426, 632, 836]) { R(a, 300, 4, 132, '#4d5568'); R(a, 300, 1.4, 132, '#7d86a0'); O(a + 2, 292, 10, 11, '#fff4cf'); O(a + 2, 292, 7, 8, '#ffffff'); R(a - 6, 301, 16, 4, '#3a4154'); G(a + 2, 292, 60, '#ffdf9a', .55); }
+  for (const a of [474, 770]) { R(a, 392, 5, 40, '#5d6b80'); O(a + 2, 432, 9, 2.6, '#3a4154'); P([[a - 12, 372], [a + 14, 366], [a + 18, 378], [a - 8, 386]], '#c94f3c'); P([[a - 12, 372], [a + 14, 366], [a + 15, 370], [a - 11, 376]], '#ee8a6a'); O(a + 16, 372, 4, 6, '#26293a'); } // coin telescopes
+  { const a = 566; R(a, 412, 54, 5, '#8f5a34'); R(a, 400, 54, 4, '#a9713e'); for (const q of [6, 46]) { R(a + q, 402, 3, 30, '#3a4154'); } }
+  // paving
+  R(0, 426, W, 7, '#8d8a86'); R(0, 426, W, 2, '#c9c4b8'); R(0, 432, W, 3, '#e0b23c'); V(0, 435, W, 122, [[0, '#7a6d6c'], [1, '#97877a']]); for (let i = 0; i < 7; i++) { const y0 = 435 + Math.pow(i / 7, 1.2) * 122, y1 = 435 + Math.pow((i + 1) / 7, 1.2) * 122; R(0, y0, W, 1.2, '#5d5255'); for (let q = (i % 2) * 34; q < W; q += 68) { R(q, y0, 1.2, y1 - y0, '#5d5255'); if (r() < .16) R(q + 1.2, y0 + 1.2, 66, y1 - y0 - 1.2, r() < .5 ? 'rgba(60,46,56,.18)' : 'rgba(255,232,205,.14)'); } }
+  for (const [a, b, w, h] of [[250, 520, 86, 6], [640, 474, 70, 5], [980, 536, 90, 6]]) { O(a, b, w, h, '#5d7484'); O(a - 8, b - 1, w * .7, h * .5, '#93adb8'); } G(160, 442, 150, '#d08a4a', .3); for (const a of [426, 632, 836]) G(a, 446, 80, '#c98b45', .24);
+  R(0, 556, W, 7, '#4a3f42'); R(0, 556, W, 2, '#e0b23c'); sea(K, 0, 563, W, 44, '#1d4a56', '#123540', '#6fa9a6'); for (let q = 12; q < W; q += 46) { R(q, 560, 13, 47, '#3a2f33'); R(q, 560, 4, 47, '#241d24'); R(q + 9, 560, 3, 47, '#5a4a48'); O(q + 6.5, 560, 7, 2.4, '#6a5852'); }
+}
+const shift = (x, a, f) => { x.save(); x.translate(a, 0); f(); x.restore(); };
+/* What picture.js needs for each stage. top = where the walking area starts, under = what shows below it, par = how far the background lags,
+   far, near and front draw the layers. Layers are in screen units: world x plus 40. */
+const STAGES = {
+  central: { top: 432, under: 34, par: .3, sky: '#22335f', far: centralSky, near: x => { shift(x, 1240, () => centralNear(x, 1080)); street(x); }, lamps: [1812, 2068] },
+  pier: { top: 432, under: 34, par: .34, sky: '#1f3566', far: pierSky, near: x => { promenade(x); shift(x, 1240, () => pierNear(x, 1090)); } },
+  ferry: { top: 446, under: 80, par: 0, sky: '#cfc3a6', far: cabinSky, near: x => cabinNear(x, 1080), front: x => cabinFront(x, 1080), drift: 2100 }
+};
+root.STAGES = STAGES; root.STAGE_ART = { vehicle, kit };
+
 })(globalThis);

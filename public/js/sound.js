@@ -15,7 +15,7 @@ S.event = e => {
     case 'block': tone('triangle', 620, 420, .08, .4); hiss('highpass', 3000, 2000, .05, .3); break;
     case 'armour': tone('triangle', 330, 240, .08, .4); break;
     case 'break': hiss('lowpass', 4000, 400, .25, .7); tone('square', 420, 90, .25, .25); break;
-    case 'shoot': if (e.kind === 'frost') { tone('sine', 1500, 700, .25, .2); hiss('highpass', 4000, 6000, .2, .14); } else if (e.kind === 'wave') { tone('sawtooth', 200, 520, .14, .25); hiss('bandpass', 700, 2200, .14, .35); } else { hiss('bandpass', 2600, 900, .1, .4); tone('triangle', 520, 170, .07, .35); } break;
+    case 'shoot': if (e.kind === 'frost') { tone('sine', 1500, 700, .25, .2); hiss('highpass', 4000, 6000, .2, .14); } else if (e.kind === 'cracker') { hiss('highpass', 3000, 5000, .3, .16); } else if (e.kind === 'wave') { tone('sawtooth', 200, 520, .14, .25); hiss('bandpass', 700, 2200, .14, .35); } else { hiss('bandpass', 2600, 900, .1, .4); tone('triangle', 520, 170, .07, .35); } break;
     case 'jump': tone('sine', 220, 420, .1, .14); break;
     case 'land': tone('sine', e.big ? 120 : 90, 40, .14, e.big ? .7 : .35); break;
     case 'grab': tone('triangle', 260, 190, .07, .4); break; case 'throw': hiss('bandpass', 400, 1800, .2, .4); break;
@@ -29,6 +29,17 @@ S.event = e => {
     case 'bell': tone('triangle', 1050, 1040, .7, .35); tone('sine', 2110, 2090, .4, .14); break;
     case 'won': [523, 659, 784, 1047].forEach((q, i) => tone('triangle', q, q, .3, .3, i * .12)); break;
     case 'lost': [392, 330, 262].forEach((q, i) => tone('triangle', q, q * .98, .34, .28, i * .17)); break;
+    case 'bang': hiss('lowpass', 5000, 300, .22, .9); tone('square', 300, 60, .12, .4); [0.05, 0.1, 0.16].forEach(w => hiss('highpass', 4000, 2000, .05, .35, w)); break;
+    case 'horn': tone('sawtooth', 392, 388, .28, .22); tone('sawtooth', 494, 490, .28, .18); tone('sawtooth', 392, 388, .3, .22, .36); tone('sawtooth', 494, 490, .3, .18, .36); break;
+    case 'car': hiss('bandpass', 260, 900, 1.1, .5); tone('sawtooth', 70, 120, 1, .2); break;
+    case 'splash': hiss('lowpass', 3200, 500, .5, .8); hiss('bandpass', 1400, 400, .3, .5, .08); break;
+    case 'clang': [1180, 1710, 2430].forEach(q => tone('triangle', q, q * .99, .3, .16)); break;
+    case 'crash': tone('sine', 90, 24, .6, 1); hiss('lowpass', 2400, 120, .5, 1); [900, 1340].forEach(q => tone('triangle', q, q * .98, .5, .2)); break;
+    case 'windup': tone('sine', 130, e.key === 'charge' ? 260 : 190, .8, .3); break;
+    case 'revive': [523, 659, 880].forEach((q, i) => tone('triangle', q, q, .2, .26, i * .08)); break;
+    case 'go': [784, 1047].forEach((q, i) => tone('triangle', q, q, .16, .26, i * .12)); break;
+    case 'clear': [523, 659, 784, 1047, 1319].forEach((q, i) => tone('triangle', q, q, .3, .3, i * .12)); break;
+    case 'wipe': [330, 262, 196].forEach((q, i) => tone('triangle', q, q * .97, .4, .3, i * .2)); break;
     case 'tap': tone('triangle', 620, 760, .05, .2); break;
   }
 };
