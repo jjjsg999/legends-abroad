@@ -24,3 +24,17 @@ Out, for now: co-op, story, special enemies, bosses, pick-up items, more arenas,
 ## Rules for original art
 All fighters are our own: original faces, names and outfits. No real person's likeness, and no names, characters or signature costumes from films or other games.
 No code or art from Little Fighter 2 or from projects based on it.
+
+## Status, 24 December 2026
+The first build is finished and waiting for a playtest. Artwork is separate: see `docs/art-handoff.md`.
+
+How it differs from the first idea: phones talk to the PC through the Cloudflare room only. A direct phone-to-PC link over home Wi-Fi was planned as well, and is left out until a playtest shows that it is needed. The lobby shows each phone's delay.
+
+## Playtest
+1. Open the address on the PC and press J to play alone on the keyboard. Try one cup on Easy and one on Normal.
+2. Add phones by scanning the code. Look at the delay on each card in the lobby.
+3. Worth noting down: does a press feel instant, can thumbs find the buttons without looking, is any fighter too strong or no fun, can everyone follow their own fighter, is a cup the right length?
+
+## Known limits
+- In computer-only duels the Boxer beats the Striker about 86% of the time. With four fighters they are even.
+- Balance is tuned with computer players, not people.
