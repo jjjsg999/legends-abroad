@@ -13,14 +13,14 @@ function mix(a, b, k) { const key = a + b + k; if (cache[key]) return cache[key]
    ua/fa = upper arm and forearm, th/sh = thigh and shin, to = hip to neck, hd = neck to middle of the head, hr = fist radius,
    arm/leg = half the limb's thickness, chest/hip = half the body's width. A fighter stands about 100 units tall. */
 const LOOK = {
-  boxer: { ua: 15, fa: 13, th: 17, sh: 16, to: 27, hd: 13, hr: 10.5, arm: 8, leg: 8.2, chest: 20, hip: 12.5, skin: '#7c4a2c', top: '#7c4a2c', low: '#2b2a33', boot: '#24232b', hand: '#c4242f', trim: '#4a4956', hair: '#1d1a22' },
-  striker: { ua: 13, fa: 12, th: 17, sh: 15, to: 25, hd: 12.5, hr: 6, arm: 5.8, leg: 7.4, chest: 14.5, hip: 10.5, skin: '#e2a677', top: '#46587c', low: '#3a3742', boot: '#26242c', hand: '#e2a677', trim: '#f1ece0', hair: '#2a2630' },
+  boxer: { ua: 15, fa: 13, th: 17, sh: 16, to: 27, hd: 13, hr: 10.5, arm: 8, leg: 8.2, chest: 20, hip: 12.5, skin: '#7c4a2c', top: '#e9eef6', low: '#a39a80', boot: '#6a3a22', hand: '#7c4a2c', trim: '#b9c3d4', hair: '#1d1a22' },
+  striker: { ua: 13, fa: 12, th: 17, sh: 15, to: 25, hd: 12.5, hr: 6, arm: 5.8, leg: 7.4, chest: 14.5, hip: 10.5, skin: '#e2a677', top: '#f7f4ea', low: '#2e2c36', boot: '#26242c', hand: '#e2a677', trim: '#a79f8a', cuff: '#fffdf4', hair: '#2a2630' },
   archer: { ua: 13, fa: 12, th: 17, sh: 15, to: 25, hd: 12.5, hr: 5.8, arm: 5.2, leg: 6.8, chest: 14, hip: 10, skin: '#ecb78d', top: '#eceef2', low: '#2b3a63', boot: '#e4e6ec', hand: '#ecb78d', trim: '#8a919e', hair: '#2b2220' },
   wizard: { ua: 13, fa: 12, th: 16, sh: 15, to: 25, hd: 12.5, hr: 5.8, arm: 6, leg: 6.6, chest: 14, hip: 10.5, skin: '#e8b890', top: '#3a4a86', low: '#4a3f55', boot: '#6b4630', hand: '#e8b890', trim: '#c79a45', hair: '#b9c2da' }
 };
 // A second set of colours, used when two players pick the same fighter.
 const ALT = {
-  boxer: { low: '#8e2430', boot: '#e6e2da', hand: '#2f6fb0', trim: '#f1ece0' }, striker: { top: '#ece6d8', low: '#2b2a33', trim: '#c9c1ae' }, archer: { top: '#3f7fc0', low: '#e4e6ec', trim: '#2b2a33' }, wizard: { top: '#7a2f45', low: '#33403c', trim: '#d8d2c4', hair: '#6d4a33' }
+  boxer: { top: '#8fb2d6', low: '#5a5f6e', boot: '#2b2a33', trim: '#5f82a8' }, striker: { top: '#46587c', low: '#3a3742', trim: '#f1ece0', cuff: '#f1ece0' }, archer: { top: '#3f7fc0', low: '#e4e6ec', trim: '#2b2a33' }, wizard: { top: '#7a2f45', low: '#33403c', trim: '#d8d2c4', hair: '#6d4a33' }
 };
 
 /* ---------- poses ----------
@@ -144,16 +144,17 @@ function tube(x, A, B, a, b, c, far, plain) { // loose cloth with a straight hem
 const line = (x, pts, w, c) => { x.strokeStyle = c || INK; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); };
 function poly(x, pts, col, w) { path(x, pts); x.lineJoin = 'round'; if (w !== 0) { x.strokeStyle = INK; x.lineWidth = w || 3.4; x.stroke(); } x.fillStyle = col; x.fill(); } // for signs and markers, not bodies
 const mid = (A, B, k) => [lerp(A[0], B[0], k), lerp(A[1], B[1], k)];
-function fist(x, h, r, a, c, far) { // clenched hand seen from the side
-  if (far) c = dk(c, .24); x.save(); x.translate(h[0], h[1]); x.rotate(a); const p = [[-r * .9, -r * .7], [r * .2, -r], [r, -r * .6], [r * 1.1, r * .5], [r * .3, r], [-r * .8, r * .75]]; shape(x, p, c, r * .3, 1.7);
-  for (const k of [-.35, .1, .5]) line(x, [[r * .45, r * k], [r * .95, r * k]], .9, dk(c, .5)); x.restore();
+function fist(x, h, r, a, c, far) { // clenched hand seen from the side: knuckles, fingers, thumb across the front
+  if (far) c = dk(c, .24); x.save(); x.translate(h[0], h[1]); x.rotate(a);
+  shape(x, [[-r * .95, -r * .55], [-r * .4, -r * .86], [r * .35, -r * .92], [r * .86, -r * .66], [r * 1.02, -r * .1], [r * .96, r * .5], [r * .5, r * .86], [-r * .3, r * .84], [-r * .95, r * .55]], c, r * .3, 1.7);
+  for (const k of [-.42, -.04, .34]) line(x, [[r * .5, r * k], [r * .94, r * (k + .03)]], .9, dk(c, .5));
+  line(x, [[-r * .5, r * .3], [r * .1, r * .16], [r * .44, r * .44]], r > 8 ? 1.2 : .8, dk(c, .45)); x.restore();
 }
-function glove(x, h, r, a, c, far) { if (far) c = dk(c, .24); x.save(); x.translate(h[0], h[1]); x.rotate(a); x.beginPath(); x.ellipse(0, 0, r * 1.08, r * .92, 0, 0, 7); x.fillStyle = dk(c); x.fill(); x.save(); x.clip(); x.fillStyle = c; x.beginPath(); x.ellipse(r * .26, -r * .24, r * 1.02, r * .86, 0, 0, 7); x.fill(); x.fillStyle = lt(c, .34); x.beginPath(); x.ellipse(r * .36, -r * .42, r * .42, r * .22, .2, 0, 7); x.fill(); x.restore(); x.beginPath(); x.ellipse(-r * .1, -r * .62, r * .55, r * .3, .15, 0, 7); x.fillStyle = lt(c, .1); x.fill(); line(x, [[-r * .6, -r * .42], [0, -r * .3], [r * .46, -r * .52]], 1, dk(c, .55)); x.restore(); }
 
 function spikes(x, pts, c, k, hi) { shape(x, pts, c, k); if (hi) { x.save(); path(x, pts); x.clip(); x.fillStyle = lt(c, .3); x.globalAlpha = .55; x.beginPath(); x.ellipse(4, -17, 8, 3, -.15, 0, 7); x.fill(); x.restore(); } }
 function head(x, cls, L, mood, tail) { // around 0,0, facing right in three-quarter view. The face is small, the hair is big
   const sk = L.skin, big = cls === 'boxer', w = clamp((tail || 0) * .05, -4, 4), pain = mood === 'o', out = mood === 'x', shout = mood === '!', H = L.hair;
-  if (big) limb(x, [-1, 14], [-2, 6], 9, 8, sk); else limb(x, [-.6, 14], [-1, 6], 5, 5, sk); // neck
+  if (big) limb(x, [-.6, 9], [-2, 5], 7.4, 8, sk); else limb(x, [-.6, 14], [-1, 6], 5, 5, sk); // neck
   if (cls === 'wizard') spikes(x, [[-11, -6], [-17 - w, 2], [-14 - w, 5], [-17 - w, 11], [-9, 10], [-5, 14], [-3, 2]], dk(H, .2), 3);
   const f = big ? [[-10, -12], [9, -13], [11.6, -3], [11.8, 4], [9.6, 11], [4, 13.4], [-3, 12], [-9, 6]] : [[-8.6, -8], [8, -9], [10.6, -2], [10.6, 3], [8, 9], [4.4, 12.4], [1, 11.6], [-6.4, 5.6]];
   shape(x, f, sk, 4.6); shape(x, [[-11, -2], [-8.4, -3], [-6.6, 1], [-7.4, 6], [-10, 5]], sk, 1.6); line(x, [[-9.4, 0], [-8.4, 3]], .9, dk(sk, .5)); // ear
@@ -206,28 +207,27 @@ function body(x, cls, L, J, art, o) { // every part, back to front
   const knees = [(J.nK[0] + J.fK[0]) / 2 - J.hip[0], (J.nK[1] + J.fK[1]) / 2 - J.hip[1]], kl = Math.hypot(...knees) || 1, wv = clamp((o.tail || 0) * .1, -8, 8), len = 25, E = [J.hip[0] + knees[0] / kl * len + wv, J.hip[1] + knees[1] / kl * len], qx = -knees[1] / kl, qy = knees[0] / kl; J.E = E;
   const c4 = (c, far) => far ? dk(c, .24) : c;
   const leg = (h, k, f, t, far) => {
-    const shorts = cls === 'boxer', wide = cls === 'striker' ? 1.5 : cls === 'archer' ? .5 : 0;
-    const thigh = () => bone('thigh', h, k, far, () => { if (shorts) { limb(x, h, k, L.leg, L.leg * .8, L.skin, far); limb(x, h, h, L.leg + 1.4, L.leg + 1.4, L.low, far); tube(x, mid(h, k, -.1), mid(h, k, .84), L.leg + 1.2, L.leg + 3.6, L.low, far); } else limb(x, h, k, L.leg + .6, L.leg + wide, L.low, far); });
-    const shoe = () => bone('foot', f, t, far, () => { const a = Math.atan2(t[1] - f[1], t[0] - f[0]), c = c4(L.boot, far), y = L.leg * .1; x.save(); x.translate(f[0], f[1]); x.rotate(a); shape(x, [[-6.4, -5], [2, -5.4], [7, -2.6], [13, -.6], [14.4, 3], [13.6, 6], [-6.6, 6]], c, 2.2, 1.8); line(x, [[-6.4, 5.6 + y], [13.4, 5.6 + y]], 1.5, cls === 'striker' ? c4('#e8e3d6', far) : dk(c, .4)); if (cls === 'archer') line(x, [[1, -2.6], [5, 2.6]], 1.5, c4('#4a78b8', far)); if (shorts) line(x, [[2, -4], [6, -.4]], 1.2, c4('#d8d4cc', far)); x.restore(); });
+    const wide = cls === 'striker' ? 2.2 : cls === 'archer' ? .5 : cls === 'boxer' ? .8 : 0;
+    const thigh = () => bone('thigh', h, k, far, () => limb(x, h, k, L.leg + .6, L.leg + wide, L.low, far));
+    const shoe = () => bone('foot', f, t, far, () => { const a = Math.atan2(t[1] - f[1], t[0] - f[0]), c = c4(L.boot, far), y = L.leg * .1; x.save(); x.translate(f[0], f[1]); x.rotate(a); shape(x, [[-6.4, -5], [2, -5.4], [7, -2.6], [13, -.6], [14.4, 3], [13.6, 6], [-6.6, 6]], c, 2.2, 1.8); line(x, [[-6.4, 5.6 + y], [13.4, 5.6 + y]], 1.5, cls === 'striker' ? c4('#e8e3d6', far) : dk(c, .4)); if (cls === 'archer') line(x, [[1, -2.6], [5, 2.6]], 1.5, c4('#4a78b8', far)); if (cls === 'boxer') { line(x, [[3, -4], [5.4, -1]], 1, dk(c, .45)); line(x, [[5.6, -2.8], [7.4, .2]], 1, dk(c, .45)); } x.restore(); });
     const shin = () => bone('shin', k, f, far, () => {
-      if (shorts) { limb(x, k, f, L.leg * .8, L.leg * .6, L.skin, far); limb(x, mid(k, f, .8), f, L.leg * .7, L.leg * .74, L.boot, far); }
-      else if (cls === 'wizard') { limb(x, k, f, L.leg, L.leg * .8, L.low, far); limb(x, mid(k, f, .3), f, L.leg * 1.04, L.leg * .98, L.boot, far); const q = mid(k, f, .24), z = mid(k, f, .4); limb(x, q, z, L.leg * 1.2, L.leg * 1.1, lt(L.boot, .14), far); }
-      else { if (cls === 'striker') limb(x, mid(k, f, .7), f, 4.6, 4.6, '#e9e4d8', far); tube(x, mid(k, f, .3), mid(k, f, cls === 'striker' ? .94 : 1), L.leg + wide, L.leg + wide * .8, L.low, far, true); limb(x, k, mid(k, f, .52), L.leg + wide, L.leg + wide * .9, L.low, far); const a = mid(k, f, .1), b = mid(k, f, .72); line(x, [[a[0] - 1.6, a[1]], [b[0] - 2.4, b[1]]], 1, dk(L.low, .5)); }
+      if (cls === 'wizard') { limb(x, k, f, L.leg, L.leg * .8, L.low, far); limb(x, mid(k, f, .3), f, L.leg * 1.04, L.leg * .98, L.boot, far); const q = mid(k, f, .24), z = mid(k, f, .4); limb(x, q, z, L.leg * 1.2, L.leg * 1.1, lt(L.boot, .14), far); }
+      else { if (cls === 'striker') limb(x, mid(k, f, .6), f, 4.6, 4.6, '#e9e4d8', far); tube(x, mid(k, f, .3), mid(k, f, cls === 'striker' ? .74 : 1), L.leg + wide, L.leg + wide * .8, L.low, far, true); limb(x, k, mid(k, f, .52), L.leg + wide, L.leg + wide * .9, L.low, far); const a = mid(k, f, .1), b = mid(k, f, .72); line(x, [[a[0] - 1.6, a[1]], [b[0] - 2.4, b[1]]], 1, dk(L.low, .5)); }
     });
-    if (shorts) { shoe(); shin(); thigh(); } else { shoe(); thigh(); shin(); }
+    shoe(); thigh(); shin();
   };
   const arm = (s, e, h, t, far) => {
     const a = Math.atan2(h[1] - e[1], h[0] - e[0]), r = L.arm, sleeve = cls !== 'boxer';
-    bone('upperArm', s, e, far, () => { if (cls === 'boxer') { limb(x, s, e, r * 1.16, r * .86, L.skin, far); const q = mid(s, e, .45); line(x, [[q[0] - r * .2, q[1] + r * .5], [q[0] + r * .5, q[1] + r * .1]], 1, dk(L.skin, .5)); } else limb(x, s, e, r * 1.14, r * (cls === 'archer' ? .9 : 1.04), L.top, far); });
+    bone('upperArm', s, e, far, () => limb(x, s, e, r * 1.14, r * (cls === 'archer' ? .9 : 1.04), L.top, far));
     bone('foreArm', e, h, far, () => {
       limb(x, e, h, r * (sleeve ? .98 : .9), r * (cls === 'wizard' ? 1.16 : cls === 'striker' ? 1.08 : .74), sleeve ? L.top : L.skin, far);
-      if (cls === 'striker') limb(x, mid(e, h, .6), mid(e, h, .86), r * 1.16, r * 1.2, L.trim, far); // turned-back white cuffs
+      if (cls === 'striker') limb(x, mid(e, h, .6), mid(e, h, .86), r * 1.18, r * 1.24, L.cuff, far); // turned-back cuffs
       if (cls === 'wizard') limb(x, mid(e, h, .66), mid(e, h, .84), r * 1.24, r * 1.28, L.trim, far);
-      if (cls === 'boxer') limb(x, mid(e, h, .42), mid(e, h, .8), r * .92, r * .88, '#e6e0d2', far);
+      if (cls === 'boxer') { limb(x, e, mid(e, h, .3), r * 1.06, r * 1.06, L.top, far); const q = mid(e, h, .3), nx2 = Math.cos(a + Math.PI / 2) * r * .95, ny2 = S2(a + Math.PI / 2) * r * .95; line(x, [[q[0] - nx2, q[1] - ny2], [q[0] + nx2, q[1] + ny2]], 1.1, c4(L.trim, far)); } // rolled-up sleeve
       if (cls === 'archer' && far) limb(x, mid(e, h, .12), mid(e, h, .72), r * 1.02, r * .92, '#3a3c46', false);
     });
     if (cls === 'wizard' && !far && show('prop')) { const e2 = [h[0] + Math.cos(a - .25) * 24, h[1] + S2(a - .25) * 24]; if (art.prop) part(x, art.prop, h, e2); else { line(x, [h, e2], 2.8, '#5d3a22'); line(x, [[h[0], h[1] - .5], [e2[0], e2[1] - .5]], 1.2, '#a8733f'); x.fillStyle = '#7fd4f5'; x.beginPath(); x.arc(e2[0], e2[1], 2.6, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(e2[0] + .3, e2[1] - .3, 1.3, 0, 7); x.fill(); } J.tip = e2; }
-    bone(!far && o.open && art.handOpen ? 'handOpen' : 'hand', h, t, far, () => cls === 'boxer' ? glove(x, h, L.hr, a, L.hand, far) : fist(x, h, L.hr, a, L.hand, far));
+    bone(!far && o.open && art.handOpen ? 'handOpen' : 'hand', h, t, far, () => fist(x, h, L.hr, a, L.hand, far));
   };
   if (show('back')) { // archer: quiver at the hip, behind the body
     if (art.back) part(x, art.back, J.neck, J.hip); else if (cls === 'archer') { const q = B(-13, 17), w = B(-15, L.to + 12); for (const i of [-3, 0, 3]) { const a = [q[0] + i, q[1]], b = [q[0] + i - 4, q[1] - 11]; line(x, [a, b], 1.4, '#c9ccd6'); line(x, [b, mid(b, a, .4)], 2.6, i ? '#3f9fcf' : '#e8d44a'); } limb(x, q, w, 5, 4, '#33353f'); }
@@ -247,13 +247,14 @@ function body(x, cls, L, J, art, o) { // every part, back to front
   leg(J.fHip, J.fK, J.fF, J.fT, true); leg(J.nHip, J.nK, J.nF, J.nT, false);
   if (show('torso')) { if (art.torso) part(x, art.torso, J.hip, J.neck); else {
     const C = L.chest, Hp = L.hip, T = L.to, P2 = (pts, c, k, hi) => shape(x, pts.map(q => B(...q)), c, k || 1.6, hi), L2 = (pts, w, c) => line(x, pts.map(q => B(...q)), w, c);
-    if (cls === 'boxer') {
-      P2([[-9, 0], [9, 0], [C, 5], [C + 1, 13], [Hp + 2, T - 4], [Hp + 1, T + 3], [-Hp - 1, T + 3], [-Hp - 2, T - 4], [-C - 1, 13], [-C, 5]], L.skin, 7, 1.7); const d = dk(L.skin, .42);
-      L2([[-12, 12], [-3, 15.4], [4, 14], [12, 15.2], [17, 11]], 1.5, d); L2([[4, 5], [4, 14], [3.4, 24]], 1.2, d); L2([[-4, 18.4], [11, 18.6]], 1, d); L2([[-4, 22], [10, 22.2]], 1, d); L2([[-13, 3], [-4, 4.4]], 1, d);
-      P2([[-Hp - 1.6, T - 4.4], [Hp + 1.6, T - 4.4], [Hp + 2.6, T + 6], [-Hp - 2.6, T + 6]], L.low, 4); P2([[-Hp - 1.6, T - 5], [Hp + 1.6, T - 5], [Hp + 1.6, T - 1], [-Hp - 1.6, T - 1]], L.trim, 3, 1.6);
-    } else if (cls === 'striker') { // traditional jacket: high collar, knotted buttons, white shirt showing below
-      P2([[-Hp - 1, T - 1], [Hp + 1, T - 1], [Hp + 3, T + 7.4], [-Hp - 3, T + 7.4]], L.trim === '#f1ece0' ? '#ece6d8' : L.trim, 3); P2([[-6, -1], [7, -1], [C, 4], [C + .4, 11], [Hp + 1.6, T - 5], [Hp + 3, T + 5], [-Hp - 3, T + 5], [-Hp - 1.4, T - 5], [-C, 11], [-C, 4]], L.top, 5.4, 1.8);
-      const d = dk(L.top, .5); L2([[4, 1], [4.6, 12], [4.4, T + 5]], 1.1, d); for (const q of [6, 12, 18, 24]) { L2([[1, q], [8, q]], 1.5, L.trim); L2([[4.4, q], [4.6, q]], 2.4, L.trim); } L2([[-9, 12], [-5, 16]], 1, d); L2([[-10, 20], [-4, 18.4]], 1, d); L2([[-11, T + 1], [-7, T - 3]], 1, d); P2([[-5, -3.4], [6, -3.4], [7, 1.6], [4, 3], [-5.4, 1.6]], L.top, 2); L2([[-5, -3], [6, -3]], 1.4, L.trim);
+    if (cls === 'boxer') { // open-necked white shirt, worn loose over the trousers
+      P2([[-9, 0], [9, 0], [C, 5], [C + 1, 13], [Hp + 3.4, T - 4], [Hp + 4, T + 8], [Hp - 1, T + 12.4], [4.8, T + 9], [3.4, T + 9], [-4, T + 13], [-Hp - 1, T + 11.6], [-Hp - 4, T + 6], [-Hp - 3, T - 4], [-C - 1, 13], [-C, 5]], L.top, 6, 0); const d = L.trim;
+P2([[-5, -2], [9.6, -2], [8, 5], [5, 12], [-1, 6]], L.skin, 2); P2([[-9.4, -3], [-4.6, -2.4], [4.4, 10.6], [-2.6, 9.6], [-10, 4]], mix(L.top, '#ffffff', .7), 1.2); P2([[9.4, -2.6], [13, -2], [14, 4], [9.8, 9], [5.4, 11]], mix(L.top, '#ffffff', .7), 1.2); L2([[-10, 4.4], [-2.6, 9.8], [4.6, 11], [9.8, 9.2], [14, 4.2]], 1.1, d);
+      L2([[4.8, 10], [4.6, T + 6]], 1.1, d); for (const q of [14, 19.6, 25.2]) L2([[6.4, q], [6.5, q]], 1.7, d); L2([[-14, 13], [-6, 17]], 1.1, d); L2([[15, 13], [9, 16.6]], 1.1, d); L2([[-12, T - 2], [-5, T - 6]], 1.1, d); L2([[12, T + 1], [8, T - 4]], 1.1, d);
+    } else if (cls === 'striker') { // traditional jacket: high collar, knotted buttons, two hip pockets
+      P2([[-6, -1], [7, -1], [C, 4], [C + .4, 11], [Hp + 2, T - 5], [Hp + 3.6, T + 8], [-Hp - 3.6, T + 8], [-Hp - 1.8, T - 5], [-C, 11], [-C, 4]], L.top, 5, 0);
+      const d = L.cuff === '#fffdf4' ? L.trim : dk(L.top, .5); L2([[4, 1], [4.6, 12], [4.4, T + 8]], 1.1, d); for (const q of [5, 11, 17, 23]) { L2([[.6, q], [8.4, q]], 1.4, L.trim); L2([[4.4, q], [4.6, q]], 2.3, L.trim); }
+      L2([[-10, T - 5], [-2.4, T - 5], [-2.4, T + 4.6], [-11, T + 4.6]], 1, d); L2([[8, T - 5], [12.4, T - 5]], 1, d); L2([[8, T - 5], [8, T + 4.6], [13, T + 4.6]], 1, d); L2([[-10, 11], [-5, 15]], 1, d); P2([[-5, -3.6], [6, -3.6], [7, 1.6], [4, 3], [-5.4, 1.6]], L.top, 1.8); L2([[-5.2, 1.8], [4, 3.2], [7, 1.8]], 1, d);
     } else if (cls === 'archer') { // white team top, grey chest guard on a black strap
       P2([[-6, -1], [6, -1], [C, 4], [C, 11], [Hp + 1, T - 6], [Hp + 2, T + 4], [-Hp - 2, T + 4], [-Hp - 1, T - 6], [-C, 11], [-C, 4]], L.top, 5, 0); const d = dk(L.top, .3); L2([[-8, 14], [-4, 19]], 1, d); L2([[-9, T], [-5, T - 5]], 1, d); L2([[-10, 5], [-13, 16]], 1.6, '#33353f'); L2([[-13, 16], [2, 19]], 1.8, '#33353f');
       P2([[2, 2], [9, 1.4], [13.4, 6], [12.4, 15], [9, 20], [1, 18.6], [.4, 9]], L.trim, 2.4, 1.6); L2([[9.6, 2], [12.8, 7], [11.8, 15], [9, 19.6]], 1.6, '#33353f'); P2([[-3.4, -2], [5.4, -2], [6.6, 2], [2, 4], [-4, 2]], '#f6f7fa', 1.6);
