@@ -8,4 +8,4 @@ Read `docs/plan.md` first: scope, content rule and what is left out on purpose. 
 - Pages: `/screen` (PC), `/pad` (phone as controller), `/solo` (one person on a phone), `/artcheck` and `/artsheet` (artwork tools).
 - The big screen runs the whole game. Phones only send thumbs and choices. `src/worker.js` only passes messages.
 - Body sizes, joints and poses in `figure.js` are fixed, because the artwork and the fight both depend on them.
-- Checks: `npm test` for the rules, `node tests/balance.cjs 240 normal screen` after changing any fighter. With `npm run dev` running and Playwright installed: `node tests/play.cjs` and `node tests/edge.cjs`.
+- Checks: `npm test` for the rules, `node tests/balance.cjs 240 normal screen` after changing any fighter. With `npm run dev` running and Playwright installed: `node tests/play.cjs`, `node tests/edge.cjs` and `node tests/solo.cjs`.

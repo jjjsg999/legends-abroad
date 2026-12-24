@@ -9,7 +9,7 @@ In:
 - One web address. A PC opens the big screen, a phone opens the solo game.
 - 1 to 4 phones join the big screen by QR code, as controllers only. One player can use the PC keyboard.
 - Free-for-all, with computer fighters filling empty places, so one person can play alone.
-- A cup of three fights, decided on points.
+- A cup of three fights, decided on points. On the PC, and on a phone alone since the first playtest.
 - One arena: the rooftop.
 - Four fighters: Heavyweight boxer, Kung fu striker, Olympic archer, Wizard.
 - Computer levels: Practice, Easy, Normal, Hard.

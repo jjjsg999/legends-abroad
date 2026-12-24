@@ -14,6 +14,7 @@
   #menu .in{position:relative;width:calc(var(--u)*600);height:calc(var(--u)*360)}
   #menu .in>*{position:absolute}
   #menu h1{left:calc(var(--u)*16);top:calc(var(--u)*13)}
+  #mode{right:calc(var(--u)*124);top:calc(var(--u)*9);display:flex;border-radius:calc(var(--u)*9);overflow:hidden;box-shadow:0 0 0 calc(var(--u)*2.5) var(--ink)}
   #how-open{right:calc(var(--u)*16);top:calc(var(--u)*9)}
   #cast{left:calc(var(--u)*16);top:calc(var(--u)*58);display:flex;gap:calc(var(--u)*7)}
   #cast button{width:calc(var(--u)*85);height:calc(var(--u)*186);border-radius:calc(var(--u)*11);box-shadow:inset 0 0 0 calc(var(--u)*3) var(--ink);display:flex;align-items:flex-end;justify-content:center;font:400 calc(var(--u)*12.5)/1.1 "Dela Gothic One",Impact,sans-serif;padding-bottom:calc(var(--u)*11)}
@@ -26,6 +27,7 @@
   </style>
   <div id="menu" class="layer"><div class="in">
     <h1>Legends Abroad</h1>
+    <div class="seg" id="mode" aria-label="Game"></div>
     <button class="btn" id="how-open">How to play</button>
     <div id="cast" role="group" aria-label="Choose your fighter"></div>
     <div id="about"><b id="a-name"></b><p id="a-line"></p><ul class="moves" id="a-moves"></ul></div>
@@ -39,6 +41,7 @@
   <style>
   #how{background:rgba(34,26,51,.55)}
   #how .cols{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*9) calc(var(--u)*24);margin:calc(var(--u)*13) 0 calc(var(--u)*15)}
+  #together{flex:1}
   #how p{font-size:calc(var(--u)*14);line-height:1.28}#how p b{color:var(--sun)}
   #pause{background:rgba(34,26,51,.62)}
   #pause .sheet{display:grid;grid-template-columns:calc(var(--u)*176) 1fr;gap:calc(var(--u)*24);width:calc(var(--u)*530)}
@@ -65,7 +68,7 @@
       <p><b>Grab:</b> walk into someone dizzy. Attack hits them; push the stick and Attack to throw. If you're grabbed, tap Attack fast.</p>
       <p><b>Running:</b> Attack and Jump both hit harder and go further.</p>
     </div>
-    <div class="row"><button class="btn go" id="how-go">Got it</button></div>
+    <div class="row"><button class="btn go" id="how-go">Got it</button><p id="together"><b>Playing together?</b> Open this address on a PC. Everyone joins with a phone.</p></div>
   </div></div>
   <div id="end" class="layer" hidden><div class="sheet"><div><h2 id="e-title"></h2><p id="e-line"></p></div><button class="btn go" id="again">Rematch</button><button class="btn" id="change2">Change fighter</button></div></div>
 </div>
