@@ -3,6 +3,7 @@
 'use strict';
 let ac = null, out = null, noise = null; const S = { on: true };
 S.wake = () => { try { if (!ac) { ac = new (root.AudioContext || root.webkitAudioContext)(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = .5; out.connect(g); g.connect(ac.destination); noise = ac.createBuffer(1, ac.sampleRate * .6, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } if (ac.state !== 'running') ac.resume(); } catch (e) { S.on = false; } };
+S.awake = () => !S.on || !!ac && ac.state === 'running';
 const env = (n, v, t, d) => { const g = ac.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); n.connect(g); g.connect(out); };
 const tone = (type, a, b, d, v, w) => { const t = ac.currentTime + (w || 0), o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, b), t + d); env(o, v, t, d); o.start(t); o.stop(t + d); };
 const hiss = (kind, a, b, d, v, w) => { const t = ac.currentTime + (w || 0), s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = noise; f.type = kind; f.frequency.setValueAtTime(a, t); f.frequency.exponentialRampToValueAtTime(b, t + d); s.connect(f); env(f, v, t, d); s.start(t, Math.random() * .1); s.stop(t + d); };

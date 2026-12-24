@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Legends Abroad: controller</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="/css/game.css">
+<style>
+#stage{background:#2a1d36}
+.in{position:relative;width:calc(var(--u)*600);height:calc(var(--u)*336)}
+.in>*{position:absolute}
+.say{text-align:center;display:grid;gap:calc(var(--u)*16);justify-items:center;max-width:calc(var(--u)*430)}
+.say p{font-size:calc(var(--u)*16);line-height:1.35}
+.say .btn{min-height:calc(var(--u)*58);min-width:calc(var(--u)*190)}
+input{font:400 calc(var(--u)*30)/1 "Dela Gothic One",Impact,sans-serif;text-transform:uppercase;letter-spacing:.2em;text-align:center;width:calc(var(--u)*190);height:calc(var(--u)*60);border:0;border-radius:calc(var(--u)*9);background:var(--cream);color:var(--ink);-webkit-user-select:text;user-select:text}
+#who{left:0;top:0;font:400 calc(var(--u)*24)/1 "Dela Gothic One",Impact,sans-serif;color:var(--c)}
+#who small{font:700 calc(var(--u)*14)/1 "Barlow Semi Condensed",sans-serif;color:var(--cream);margin-left:calc(var(--u)*8)}
+#top{right:0;top:calc(var(--u)*-4);display:flex;gap:calc(var(--u)*10)}
+#face{left:calc(var(--u)*62);top:calc(var(--u)*46);width:calc(var(--u)*170);height:calc(var(--u)*290);border-radius:calc(var(--u)*13);background:var(--card);box-shadow:0 0 0 calc(var(--u)*3) var(--ink)}
+.arrow{top:calc(var(--u)*46);width:calc(var(--u)*54);height:calc(var(--u)*290)}
+.arrow::before{content:"";display:block;margin:auto;width:calc(var(--u)*20);height:calc(var(--u)*20);border:solid var(--cream);border-width:calc(var(--u)*6) calc(var(--u)*6) 0 0;transform:rotate(45deg)}
+#prev{left:0}#prev::before{transform:rotate(-135deg)}#nextf{left:calc(var(--u)*240)}
+#info{left:calc(var(--u)*310);right:0;top:calc(var(--u)*50)}
+#info b{display:block;font:400 calc(var(--u)*24)/1.1 "Dela Gothic One",Impact,sans-serif;color:var(--sun)}
+#info p{font-size:calc(var(--u)*14.5);margin:calc(var(--u)*3) 0 calc(var(--u)*11)}
+#foot{left:calc(var(--u)*310);right:0;bottom:0;display:flex;gap:calc(var(--u)*10)}
+#foot .go{flex:1;height:calc(var(--u)*66);font-size:calc(var(--u)*24)}#foot .btn:not(.go){height:calc(var(--u)*66)}
+#wait{left:calc(var(--u)*310);right:0;bottom:calc(var(--u)*74);font-size:calc(var(--u)*13.5);font-weight:700}
+#sets{background:rgba(34,26,51,.75)}#sets .sheet{display:grid;gap:calc(var(--u)*12);width:auto}
+#pause-open{position:absolute;top:calc(var(--u)*2);left:50%;margin-left:calc(var(--u)*-24);width:calc(var(--u)*48);height:calc(var(--u)*44)}
+#pause-open i{display:block;margin:auto;width:calc(var(--u)*15);height:calc(var(--u)*17);border:solid var(--cream);border-width:0 calc(var(--u)*5.5)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="Controller"></canvas>
+  <div id="say" class="layer"><div class="say"><h2 id="s-title">Connecting</h2><p id="s-text"></p><input id="s-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Game code" hidden><div class="row"><button class="btn go" id="s-go" hidden></button><button class="btn" id="s-other" hidden></button></div></div></div>
+  <div id="pick" class="layer" hidden><div class="in">
+    <p id="who"></p><div id="top"><button class="btn" id="sets-open">Game settings</button><button class="btn" id="leave">Leave</button></div>
+    <canvas id="face"></canvas><button class="arrow" id="prev" aria-label="Previous fighter"></button><button class="arrow" id="nextf" aria-label="Next fighter"></button>
+    <div id="info"><b id="i-name"></b><p id="i-line"></p><ul class="moves" id="i-moves"></ul></div>
+    <p id="wait"></p><div id="foot"><button class="btn go" id="ready">Ready</button><button class="btn" id="unready">Not ready</button></div>
+  </div></div>
+  <button id="pause-open" aria-label="Pause" hidden><i></i></button>
+  <div id="sets" class="layer" hidden><div class="sheet"><div class="seg"><p>Game</p><div id="mode"></div></div><div class="seg"><p>Fighters</p><div id="size"></div></div><div class="seg"><p>Computer level</p><div id="level"></div></div><button class="btn go" id="sets-go">Done</button></div></div>
+</div>
+<script src="/js/rules.js"></script>
+<script src="/js/figure.js"></script>
+<script src="/js/picture.js"></script>
+<script src="/js/controls.js"></script>
+<script src="/js/fit.js"></script>
+<script src="/js/net.js"></script>
+<script src="/js/pad.js"></script>
+</body>
+</html>

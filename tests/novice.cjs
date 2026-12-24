@@ -1,0 +1,7 @@
+// A clumsy beginner against each computer level: walks at people, mashes attack, never blocks. node tests/novice.cjs
+require('../public/js/rules.js'); const R = globalThis.RULES;
+for (const level of ['easy', 'normal', 'hard']) for (const foes of [1, 2, 3]) { const out = []; for (const cls of R.ORDER) { let w = 0, secs = 0, place = 0; const N = 120;
+  for (let i = 0; i < N; i++) { const rest = R.ORDER.filter(c => c !== cls); for (let k = 0; k < i % 3; k++) rest.push(rest.shift()); const s = R.create({ fighters: [{ cls, human: true }, ...rest.slice(0, foes).map(c => ({ cls: c }))], level, seed: i * 91 + 3, w: 1000, d: 130 }), f = s.f[0]; let q = i, r = () => (q = (q * 16807 + 11) % 2147483647) / 2147483647;
+    while (!s.over && f.st !== 'ko' && s.t < 14400) { if (s.t % 13 === 0) { let b = null, d = 1e9; for (const o of s.f) if (o !== f && o.hp > 0) { const e = Math.abs(o.x - f.x) + Math.abs(o.z - f.z); if (e < d) { d = e; b = o; } } if (b) { const dx = b.x - f.x, dz = b.z - f.z, rng = R.CLASSES[cls].like > 100; f.in.mx = Math.abs(dx) > (rng ? 200 : 40) ? Math.sign(dx) : 0; f.in.mz = Math.max(-1, Math.min(1, dz / 14)); f.in.run = Math.abs(dx) > 230; if (Math.abs(dx) < (rng ? 300 : 66) && Math.abs(dz) < 24 && r() < .6) s.press(f, 'atk'); if (r() < .08) s.press(f, ['tap', 'up', 'down', 'hold'][Math.floor(r() * 4)]); } } s.step(); s.ev.length = 0; }
+    if (f.st !== 'ko') w++; secs += s.t / 60; } out.push(cls + ' ' + Math.round(w / N * 100) + '% ' + Math.round(secs / N) + 's'); }
+  console.log(level.padEnd(7), foes, 'opponents:', out.join('  ')); }

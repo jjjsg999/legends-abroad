@@ -4,20 +4,21 @@
 <script>
 // Lays one fighter's body parts out on a flat pink sheet, to be painted over. /artsheet?f=striker
 // window.cells says where each part is and where its two joints are, in pixels. tools/cut_sheet.py uses that.
-const f = FIGURE.LOOK[new URLSearchParams(location.search).get('f')] ? new URLSearchParams(location.search).get('f') : 'striker', F = FIGURE, L = F.LOOK[f], S = f === 'boxer' ? 5 : f === 'archer' ? 4.6 : 6, c = document.getElementById('c'), x = c.getContext('2d');
+const f = FIGURE.LOOK[new URLSearchParams(location.search).get('f')] ? new URLSearchParams(location.search).get('f') : 'striker', F = FIGURE, L = F.LOOK[f], S = f === 'boxer' ? 5 : 5.8, c = document.getElementById('c'), x = c.getContext('2d');
 c.width = 1344; c.height = 1008; x.fillStyle = '#ff33cc'; x.fillRect(0, 0, 1344, 1008);
 const big = 336, small = 168, cells = {}, rest = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], bow = [0, 0, 0, 0, 0, 90, 90, 0, 0, 0, 0, 0], wand = [0, 0, 0, 90, 104, 0, 0, 0, 0, 0, 0, 0];
 const J = (() => { const y = document.createElement('canvas').getContext('2d'); return p => { const r = F.figure(y, f, p, { face: 1, size: 1, plain: true }); return r; }; })();
-function put(name, X, Y, w, p, only, mood, pts, mid) {
-  const r = J(p), [a, b] = pts(r.J, r), m = mid(r.J, r), at = q => [X + w / 2 + (q[0] - m[0]) * S, Y + big / 2 + (q[1] - m[1]) * S];
-  x.save(); x.beginPath(); x.rect(X, Y, w, big); x.clip(); x.translate(X + w / 2 - m[0] * S, Y + big / 2 - m[1] * S); x.scale(S, S); x.translate(0, r.low); F.figure(x, f, p, { face: 1, size: 1, plain: true, only, mood }); x.restore();
+function put(name, X, Y, w, p, only, mood, pts, mid, scale) {
+  const k = scale || S;
+  const r = J(p), [a, b] = pts(r.J, r), m = mid(r.J, r), at = q => [X + w / 2 + (q[0] - m[0]) * k, Y + big / 2 + (q[1] - m[1]) * k];
+  x.save(); x.beginPath(); x.rect(X, Y, w, big); x.clip(); x.translate(X + w / 2 - m[0] * k, Y + big / 2 - m[1] * k); x.scale(k, k); x.translate(0, r.low); F.figure(x, f, p, { face: 1, size: 1, plain: true, only, mood }); x.restore();
   cells[name] = { box: [X, Y, w, big], from: at(a).map(Math.round), to: at(b).map(Math.round) };
 }
 const half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], pair = (a, b) => [j => [j[a], j[b]], j => half(j[a], j[b])];
-[['head', ''], ['headHurt', 'o'], ['headOut', 'x'], ['headShout', '!']].forEach(([n, m], i) => put(n, i * big, 0, big, rest, 'head', m, j => [j.neck, j.head], j => [j.head[0] - (f === 'striker' ? 6 : f === 'archer' ? 7.5 : 2), j.head[1] - 3]));
+[['head', ''], ['headHurt', 'o'], ['headOut', 'x'], ['headShout', '!']].forEach(([n, m], i) => put(n, i * big, 0, big, rest, 'head', m, j => [j.neck, j.head], j => [j.head[0] - 2, j.head[1] - 5]));
 put('torso', 0, big, big, rest, 'torso', '', j => [j.hip, j.neck], j => [0, (j.hip[1] + j.neck[1]) / 2 + 5]);
 [['upperArm', 'nS', 'nE'], ['foreArm', 'nE', 'nH'], ['hand', 'nH', 'nP'], ['thigh', 'nHip', 'nK'], ['shin', 'nK', 'nF'], ['foot', 'nF', 'nT']].forEach(([n, a, b], i) => { const [pts, mid] = pair(a, b); put(n, big + i * small, big, small, rest, n, '', pts, n === 'hand' ? j => j.nH : mid); });
-if (f === 'archer') { put('back', 0, big * 2, big, rest, 'back', '', j => [j.neck, j.hip], j => [j.neck[0] - 10, j.neck[1] + 6]); put('farForeArm', big * 2, big * 2, small, rest, 'farForeArm', '', ...pair('fE', 'fH')); put('prop', big, big * 2, big, bow, 'prop', '', j => { const h = j.fH; return [[h[0] - 8, h[1] - 27], [h[0] - 8, h[1] + 27]]; }, j => j.fH); }
+if (f === 'archer') { put('back', 0, big * 2, big, rest, 'back', '', j => [j.neck, j.hip], j => [j.neck[0] - 15, j.neck[1] + 24]); put('farForeArm', big * 2, big * 2, small, rest, 'farForeArm', '', ...pair('fE', 'fH')); put('prop', big, big * 2, big, bow, 'prop', '', j => { const h = j.fH; return [[h[0] - 7, h[1] - 35], [h[0] - 7, h[1] + 35]]; }, j => [j.fH[0] + 12, j.fH[1]], 4.3); }
 if (f === 'wizard') { put('skirt', 0, big * 2, big, rest, 'skirt', '', (j, r) => [j.hip, r.E], (j, r) => half(j.hip, r.E)); put('prop', big, big * 2, big, wand, 'prop', '', j => { const a = Math.atan2(j.nH[1] - j.nE[1], j.nH[0] - j.nE[0]); return [j.nH, [j.nH[0] + Math.cos(a) * 24, j.nH[1] + Math.sin(a) * 24]]; }, j => [j.nH[0] + 12, j.nH[1]]); }
 window.cells = { fighter: f, pixelsPerUnit: S, size: [1344, 1008], cells }; window.ready = true;
 </script></body></html>

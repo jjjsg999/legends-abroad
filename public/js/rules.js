@@ -17,7 +17,7 @@ const box = (a, b, x0, x1, dmg, stun, kx, ky, o) =>
 
 const CLASSES = {
   boxer: {
-    name: 'Duke', style: 'Heavyweight boxer', line: 'Slow, huge and hard to stop', hp: 540, walk: 1.7, run: 3.5, jump: 6.9, size: 1.16, armour: 30, reach: 50, like: 34,
+    name: 'Duke', style: 'Heavyweight boxer', line: 'Slow, huge and hard to stop', hp: 540, walk: 1.7, run: 3.5, jump: 6.9, size: 1.16, armour: 16, reach: 50, like: 34,
     moves: {
       a1: { len: 25, next: 17, hits: [box(10, 13, 0, 60, 19, 26, 1.6, 0)] },
       a2: { len: 28, next: 19, hits: [box(11, 14, 0, 60, 21, 26, 1.6, 0)] },
@@ -33,26 +33,26 @@ const CLASSES = {
     }
   },
   striker: {
-    name: 'Lok', style: 'Kung fu striker', line: 'Fast hands, faster feet', hp: 520, walk: 2.5, run: 4.9, jump: 7.9, size: 1, armour: 0, reach: 46, like: 40,
+    name: 'Lok', style: 'Kung fu striker', line: 'Fast hands, faster feet', hp: 550, walk: 2.5, run: 4.9, jump: 7.9, size: 1, armour: 0, reach: 46, like: 40,
     moves: {
-      a1: { len: 17, next: 9, hits: [box(5, 7, 4, 56, 16, 20, 1.2, 0)] },
-      a2: { len: 17, next: 9, hits: [box(5, 7, 4, 56, 16, 20, 1.2, 0)] },
+      a1: { len: 17, next: 9, hits: [box(5, 7, 4, 56, 18, 20, 1.2, 0)] },
+      a2: { len: 17, next: 9, hits: [box(5, 7, 4, 56, 18, 20, 1.2, 0)] },
       a3: { len: 21, next: 12, hits: [box(6, 9, 4, 60, 20, 22, 1.4, 0)] },
       a4: { len: 36, next: 99, go: [[4, 12, 2.2]], hits: [box(9, 13, 4, 64, 46, 70, 5, 5.2)] },
       run: { len: 36, next: 99, go: [[0, 15, 4.4]], hits: [box(6, 15, 4, 60, 44, 70, 5.5, 4.6)] },
       air: { hits: [box(5, 60, 0, 52, 36, 46, 3, 3)] }
     },
     specials: {
-      tap: { name: 'Flying side kick', cost: 85, len: 44, next: 99, go: [[5, 24, 7.4]], on: { 5: s => { s.f.vy = 4.3; s.f.y = 1; } }, hits: [box(7, 24, 0, 58, 48, 70, 7, 4.6, { guard: 26 })] },
+      tap: { name: 'Flying side kick', cost: 85, len: 44, next: 99, go: [[5, 24, 7.4]], on: { 5: s => { s.f.vy = 4.3; s.f.y = 1; } }, hits: [box(7, 24, 0, 58, 52, 70, 7, 4.6, { guard: 26, crack: 1 })] },
       up: { name: 'Rising knee', cost: 115, len: 68, next: 99, inv: [1, 11], on: { 5: s => { s.f.vy = 8.4; s.f.y = 1; s.f.vx = s.f.face * 1.6; } },
         hits: [box(4, 16, -4, 52, 82, 70, 2.4, 10.5, { zr: 19 })] },
       down: { name: 'Rapid punches', cost: 95, len: 70, next: 99, go: [[4, 52, 1.1]],
-        hits: [box(6, 46, 4, 62, 13, 7, 0.8, 0, { every: 6, guard: 6 }), box(52, 56, 4, 66, 42, 70, 6, 5)] },
+        hits: [box(6, 46, 4, 62, 14, 7, 0.8, 0, { every: 6, guard: 6 }), box(52, 56, 4, 66, 42, 70, 6, 5)] },
       hold: { name: 'One-inch punch', cost: 125, len: 50, next: 99, on: { 16: s => s.burst() }, hits: [box(16, 19, 0, 56, 92, 70, 12.5, 5, { zr: 20, guard: 60, crack: 1 })] }
     }
   },
   archer: {
-    name: 'Elin', style: 'Olympic archer', line: 'Keeps everyone at a distance', hp: 455, walk: 2.4, run: 4.6, jump: 7.9, size: 0.98, armour: 0, reach: 44, like: 215,
+    name: 'Kai', style: 'Olympic archer', line: 'Keeps everyone at a distance', hp: 455, walk: 2.4, run: 4.6, jump: 7.9, size: 0.98, armour: 0, reach: 44, like: 215,
     moves: {
       shoot: { len: 33, next: 25, on: { 14: s => s.shot('arrow', 26, 66, 9.5, 34, box(0, 0, 0, 0, 17, 18, 1.6, 0)) } },
       a1: { len: 20, next: 12, hits: [box(6, 8, 0, 52, 13, 25, 1.6, 0)] },
@@ -457,7 +457,7 @@ function create(opt) {
       if (soft && ax < 110) { A.mx = -dir * 0.8; A.mz = rnd() < .5 ? A.side : 0; A.t = 14; return; }
       if (lined && !soft) {
         if (cls === 'striker') {
-          if (ax < 62 && (o.y > 14 || o.mk === 'sp_tap' && o.cls === 'boxer') && can('up')) return use('up'); if (ax < 50 && rnd() < (o.st === 'block' || o.st === 'dizzy' ? 0.7 : 0.25) && can('hold')) return use('hold');
+          if (ax < 62 && (o.y > 14 || o.mk === 'sp_tap' && o.cls === 'boxer') && can('up')) return use('up'); if (ax < 50 && rnd() < (o.st === 'block' || o.st === 'dizzy' || o.c.armour ? 0.7 : 0.25) && can('hold')) return use('hold');
           if (ax < 62 && rnd() < 0.5 && can('down')) return use('down'); if (ax < 56 && rnd() < 0.35 && can('up')) return use('up'); if (ax > 80 && ax < 190 && rnd() < 0.5 && can('tap')) return use('tap');
         } else if (cls === 'boxer') {
           if (ax < 60 && can(rnd() < 0.5 ? 'up' : 'hold')) return use(f.mp >= 155 && rnd() < 0.5 ? 'hold' : 'up');

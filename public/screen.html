@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Legends Abroad: big screen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/css/game.css">
+<style>
+.in{position:relative;width:calc(var(--u)*620);height:calc(var(--u)*344)}
+.in>*{position:absolute}
+.shade{background:rgba(34,26,51,.3)}
+#lobby h1{left:0;top:calc(var(--u)*2);font-size:calc(var(--u)*31)}
+#how-open{right:0;top:0}
+#join{left:0;top:calc(var(--u)*50);width:calc(var(--u)*152);height:calc(var(--u)*214);background:var(--cream);color:var(--ink);border-radius:calc(var(--u)*11);box-shadow:0 0 0 calc(var(--u)*3) var(--ink);padding:calc(var(--u)*12);text-align:center}
+#qr{display:block;width:calc(var(--u)*128);height:calc(var(--u)*128)}
+#join b{display:block;font:400 calc(var(--u)*15)/1.1 "Dela Gothic One",Impact,sans-serif;margin:calc(var(--u)*8) 0 calc(var(--u)*4)}
+#join p{font-size:calc(var(--u)*12);line-height:1.25}
+#code{font-weight:700;letter-spacing:.12em}
+#seats{right:0;top:calc(var(--u)*50);display:flex;gap:calc(var(--u)*8)}
+.seat{position:relative;width:calc(var(--u)*107);height:calc(var(--u)*214);border-radius:calc(var(--u)*11);background:rgba(34,26,51,.78);box-shadow:0 0 0 calc(var(--u)*3) var(--ink);overflow:hidden;text-align:center}
+.seat canvas{position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*158)}
+.seat .on{background:var(--c)}
+.seat i{position:absolute;left:calc(var(--u)*7);top:calc(var(--u)*6);font:400 calc(var(--u)*17)/1 "Dela Gothic One",Impact,sans-serif;color:var(--cream);-webkit-text-stroke:calc(var(--u)*4) var(--ink);paint-order:stroke fill}
+.seat div{position:absolute;inset:calc(var(--u)*158) 0 0;background:var(--ink);padding-top:calc(var(--u)*7);font-size:calc(var(--u)*13);line-height:1.2}
+.seat b{display:block;font:400 calc(var(--u)*15)/1.15 "Dela Gothic One",Impact,sans-serif}
+.seat .ok{color:var(--sun);font-weight:700}
+.seat.free b{opacity:.75}
+#opts{left:0;bottom:0;display:flex;gap:calc(var(--u)*11);align-items:flex-end}
+.seg button{padding:0 calc(var(--u)*8);font-size:calc(var(--u)*13.5)}
+.main{right:0;bottom:0;min-width:calc(var(--u)*112);padding:0 calc(var(--u)*8);height:calc(var(--u)*58);font-size:calc(var(--u)*23)}
+.main:disabled{background:#6b5a72;cursor:default}
+.sheet{position:relative}
+#how{background:rgba(34,26,51,.6)}
+#how .cols{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*8) calc(var(--u)*24);margin:calc(var(--u)*12) 0 calc(var(--u)*14)}
+#how p{font-size:calc(var(--u)*13.5);line-height:1.28}#how p b{color:var(--sun)}
+#sound{position:absolute;left:50%;bottom:calc(var(--u)*7);transform:translateX(-50%);font-size:calc(var(--u)*12);font-weight:700;background:var(--ink);border-radius:calc(var(--u)*7);padding:calc(var(--u)*4) calc(var(--u)*10)}
+#sound.up{bottom:auto;top:calc(var(--u)*19);left:auto;right:calc(var(--u)*134);transform:none}
+#p-sub{left:0;right:0;top:calc(var(--u)*42);text-align:center;font-weight:700;font-size:calc(var(--u)*15)}
+table{border-collapse:collapse;width:100%;margin:calc(var(--u)*12) 0;font-size:calc(var(--u)*17);font-weight:700;font-variant-numeric:tabular-nums}
+th{font-size:calc(var(--u)*12);text-align:right;padding:0 calc(var(--u)*8) calc(var(--u)*4)}th:nth-child(1),td:nth-child(1){text-align:left}
+td{text-align:right;padding:calc(var(--u)*7) calc(var(--u)*8);border-top:calc(var(--u)*1.5) solid rgba(255,246,228,.2)}
+td:last-child{font:400 calc(var(--u)*19)/1 "Dela Gothic One",Impact,sans-serif}
+td i{display:inline-block;width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:calc(var(--u)*4);background:var(--c);margin-right:calc(var(--u)*8);vertical-align:-.1em}
+.foot{display:flex;justify-content:space-between;gap:calc(var(--u)*14);align-items:center;font-size:calc(var(--u)*14)}
+#podium{background:rgba(34,26,51,.55)}
+#podium h1{left:0;right:0;top:calc(var(--u)*4);text-align:center}
+#steps{left:0;right:0;bottom:calc(var(--u)*66);display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--u)*8)}
+#steps div{width:calc(var(--u)*128);text-align:center;font-size:calc(var(--u)*13);font-weight:700}
+#steps canvas{display:block;width:100%;height:calc(var(--u)*132)}
+#steps p{background:var(--c);color:var(--ink);border-radius:calc(var(--u)*9) calc(var(--u)*9) 0 0;box-shadow:0 0 0 calc(var(--u)*3) var(--ink);padding-top:calc(var(--u)*8);height:calc(var(--u)*var(--h))}
+#steps b{display:block;font:400 calc(var(--u)*16)/1.1 "Dela Gothic One",Impact,sans-serif}
+#podium .row{left:0;right:0;bottom:0;justify-content:center}
+#paused{background:rgba(34,26,51,.62)}
+#paused .sheet{width:calc(var(--u)*330);text-align:center}#paused p{margin:calc(var(--u)*8) 0 calc(var(--u)*14);font-size:calc(var(--u)*15)}#paused .row{justify-content:center}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="Legends Abroad fight"></canvas>
+
+  <div id="lobby" class="layer shade"><div class="in">
+    <h1>Legends Abroad</h1>
+    <button class="btn" id="how-open">How to play</button>
+    <div id="join"><canvas id="qr" width="8" height="8" aria-label="Code to scan with a phone"></canvas><b id="scan">Scan to play</b><p>Code <span id="code"></span><br>No phone? Press J to use this keyboard.</p></div>
+    <div id="seats"></div>
+    <div id="opts">
+      <div class="seg"><p>Game</p><div id="mode"></div></div>
+      <div class="seg"><p>Fighters</p><div id="size"></div></div>
+      <div class="seg"><p>Computer level</p><div id="level"></div></div>
+    </div>
+    <button class="btn go main" id="fight">Fight</button>
+  </div></div>
+
+  <div id="board" class="layer shade" hidden><div class="sheet">
+    <h2 id="b-title"></h2>
+    <table><thead><tr><th>Fighter</th><th>Place</th><th>Knockouts</th><th>This fight</th><th>Points</th></tr></thead><tbody id="b-rows"></tbody></table>
+    <div class="foot"><p id="b-hint"></p><button class="btn go" id="next">Next fight</button></div>
+  </div></div>
+
+  <div id="podium" class="layer" hidden><div class="in"><h1 id="p-title"></h1><p id="p-sub"></p><div id="steps"></div><div class="row"><button class="btn go" id="again">Play again</button><button class="btn" id="lobby-go">Change game</button></div></div></div>
+
+  <div id="paused" class="layer" hidden><div class="sheet"><h2>Paused</h2><p id="pause-why"></p><div class="row"><button class="btn go" id="resume">Resume</button><button class="btn" id="quit">End game</button></div></div></div>
+
+  <div id="how" class="layer" hidden><div class="sheet"><h2>How to play</h2>
+    <div class="cols">
+      <p><b>Phones:</b> scan the code and hold the phone sideways. Left thumb moves, right thumb fights.</p>
+      <p><b>Keyboard:</b> W A S D or arrows to move, Shift to run. J attack, K jump, L defend. U, I, O and P are the four special moves.</p>
+      <p><b>Special moves</b> cost blue mana, which fills up again over time. On a phone: tap, flick up, flick down or hold.</p>
+      <p><b>Attack:</b> a few quick hits leave someone dizzy. One more knocks them down.</p>
+      <p><b>Grab:</b> walk into someone dizzy. Attack hits them. Move and Attack throws them.</p>
+      <p><b>Defend:</b> blocks hits from the front. While running, it rolls you clear.</p>
+      <p><b>Cup:</b> three fights. 5 points for first, then 3, 2 and 1. Most points wins.</p>
+      <p><b>Change fighter</b> between fights if you like.</p>
+    </div>
+    <button class="btn go" id="how-go">Got it</button>
+  </div></div>
+  <p id="sound" hidden>Click or press a key for sound</p>
+</div>
+<script src="/js/rules.js"></script>
+<script src="/js/figure.js"></script>
+<script src="/js/picture.js"></script>
+<script src="/js/controls.js"></script>
+<script src="/js/sound.js"></script>
+<script src="/js/fit.js"></script>
+<script src="/js/net.js"></script>
+<script src="/vendor/qrcode.js"></script>
+<script src="/js/screen.js"></script>
+</body>
+</html>

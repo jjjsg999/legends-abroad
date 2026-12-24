@@ -8,11 +8,17 @@ Legends Abroad is a living-room fighting game for the browser, inspired by the f
 **Start with one test: the Kung fu striker.** Get him painted, moving in the game and approved by the owner before touching the other three. If the test shows the method is wrong, say so early.
 
 ## What is decided
-- **Style:** 90s anime sprites, like Little Fighter 2 Remastered. Short, big-headed bodies (about 2.5 heads tall) with serious faces. Oversized fists and big expressions, as in Pocket Fighter. Clean dark outlines, two or three flat tones per colour, no soft airbrushing, no photo look.
-- **Method:** each fighter is about a dozen painted body parts on a skeleton. The game moves the parts, so there are no frame-by-frame drawings to make.
-- **Sizes, joints and poses are fixed.** The fight is tuned to them. If one has to change, ask the owner to raise it in the build chat.
+The owner rejected the first simple look (thick black outlines, round cartoon faces) as not like Little Fighter. The current one follows these rules, and so must the artwork:
+
+- **Style:** 90s sprite art, like Little Fighter 2 and its Remastered version. Serious, sharp, a little tough. Not a children's cartoon, not a sticker, not chibi.
+- **Body:** about 2.6 heads tall including hair. Broad shoulders, arms hanging clear of the body, loose clothes, big solid shoes.
+- **Head:** a small, narrow face under a big shape of spiky hair. Eyes are dark slanted slits under strong brows, never big and round. Tiny nose and mouth.
+- **Colour:** natural and slightly muted. Three flat tones per colour: shadow, base, light. Folds and muscles are drawn in a darker tone of the same colour.
+- **Outlines: none on the parts.** The game adds one thin dark line around the whole body. Black lines around each part would show every joint.
+- **Light:** from the upper front, so the back edge (the left side when facing right) is in shadow.
 - **View:** everyone faces right, in three-quarter view. The game mirrors them to face left.
-- **Light:** from the upper left.
+- **Method:** each fighter is about a dozen painted body parts on a skeleton. The game moves the parts, so there are no frame-by-frame drawings to make. It draws them small and enlarges them, so they look like sprites, and fine detail is lost. Paint clear shapes, not texture.
+- **Sizes, joints and poses are fixed.** The fight is tuned to them. If one has to change, ask the owner to raise it in the build chat.
 
 ## Hard rules
 - No NSFW content, blood, gore or explicit violence, in pictures or in prompts.
@@ -25,17 +31,17 @@ Names are working names. The owner can change them.
 
 | Folder | Fighter | Look | Avoid |
 |---|---|---|---|
-| `striker` | **Lok**, Kung fu striker. Young man, lean, quick | Swept-back black hair, shaved sides, small tied tail. Sleeveless jade-green vest with gold fastenings, black trousers, gold sash, white wraps on wrists and shins, black cloth shoes | Yellow tracksuit, nunchucks, bowl haircut, bare chest |
-| `boxer` | **Duke**, Heavyweight boxer. Huge chest and arms, small legs | Cropped black hair with a bleached top, full beard, plaster across the nose. Purple trunks with a gold waistband, white boots, very large red gloves | Face tattoos, gold teeth, black trunks |
-| `archer` | **Elin**, Olympic archer. Athletic woman, calm stare | Long auburn ponytail, white sun visor with a red stripe. White, red and blue team top, white leggings, red shoes, black chest guard and arm guard. Red recurve bow with a silver stabiliser rod, hip-length quiver on the back | Real team badges, flags, Olympic rings |
-| `wizard` | **Alder**, Wizard. Young adult, sharp and aloof | Untidy silver hair with one frost-blue streak. Long midnight-blue coat, gold cuffs, plum waistcoat with gold buttons, brown boots. Plain wooden wand with an ice-blue glow | Round glasses, forehead scar, house scarf, school robe, pointed hat |
+| `striker` | **Lok**, Kung fu striker. Young man, lean, quick | Thick black hair swept back in spikes. Traditional Chinese jacket in slate blue with a high collar, white knotted buttons and turned-back white cuffs, white undershirt showing at the hem. Loose charcoal trousers, white socks, black cloth shoes with white soles. Second colours: a cream jacket with black trousers | Yellow tracksuit, nunchucks, bare chest, hats, bowl haircut |
+| `boxer` | **Duke**, Heavyweight boxer. Huge chest and arms, thick neck | Close-cropped black hair, short beard, plaster across the nose. Plain black trunks, plain black low boots, no socks, red gloves, white wrist tape. Second colours: dark red trunks, blue gloves | Yellow or bleached hair, face tattoos, gold teeth, names or logos on the trunks |
+| `archer` | **Kai**, Olympic archer. Young man, calm stare | Short messy black hair pushed up by a white headband tied at the back. White long-sleeved team top, grey chest guard on a black strap, black arm guard, navy trousers, white shoes, black quiver at the hip. Black recurve bow with pale limbs, a long front rod with a blue tip and two short side rods | Real team badges, flags, maker's names, Olympic rings |
+| `wizard` | **Alder**, Wizard. Young adult, sharp and aloof | Long untidy silver hair with one ice-blue streak. Long blue coat with gold cuffs, plum waistcoat with gold buttons, brown belt and tall brown boots. Plain wooden wand with an ice-blue glow | Round glasses, forehead scar, house scarf, school robe, pointed hat |
 
-The outfits are a starting point from the build chat, and the owner has not signed them off. Agree the look before painting parts.
+The clothes come from the owner's references: 1940s Hong Kong and Shanghai kung fu films for Lok, 1980s heavyweight boxing for Duke, and a photo of a modern Olympic archer for Kai. Use them for clothes and gear only. **The faces are our own:** never aim for the actor, the boxer or the athlete. The owner has not commented on the wizard yet.
 
 ## What is in the repo
 | Where | What |
 |---|---|
-| `art/reference/<fighter>-poses.png` | The fighter in 10 key poses, in the simple look |
+| `art/reference/<fighter>-poses.png` | The fighter in 10 key poses, in the simple look. The right proportions and feel to build on |
 | `art/reference/<fighter>-joints.png` | The same, with the joints shown |
 | `art/reference/<fighter>-sheet.png` | Every body part laid out on flat pink. **This is what gets painted over** |
 | `art/reference/<fighter>-sheet.json` | Where each part and its two joints are on that sheet |
@@ -66,10 +72,10 @@ Archer also: `back` (quiver), `prop` (bow, without its string), `farForeArm` (ar
 
 ### First prompts to try
 **Look (step 1), with `striker-poses.png` attached:**
-> 1990s anime fighting game character, full body, three-quarter view facing right, fists up in a kung fu ready stance like the first figure in the reference. Short stylised proportions, about two and a half heads tall, large fists, serious determined face. Lean young man with swept-back black hair, shaved sides and a small tied tail. Sleeveless jade-green vest with gold fastenings, gold sash, loose black trousers, white cloth wraps on wrists and shins, black cloth shoes. Clean dark outlines, flat cel shading in two or three tones, light from the upper left. Plain light background, one character, no text.
+> 1990s arcade fighting game sprite art, one full-body character, three-quarter view facing right, relaxed kung fu guard with one hand forward, like the first figure in the reference. Keep the reference's proportions: about two and a half heads tall, broad shoulders, small narrow face, big shoes. Lean young man, original face, dark slanted eyes under strong brows, serious. Thick black hair swept back in spikes. Slate blue traditional Chinese jacket with a high collar, white knotted buttons and turned-back white cuffs, white undershirt showing at the hem, loose charcoal trousers, white socks, black cloth shoes. Three flat tones per colour, folds in a darker tone of the same colour, light from the upper right, one thin dark outline around the figure only. Natural, slightly muted colours. Plain light background, no text.
 
 **Parts sheet (step 2), with `striker-sheet.png` and the chosen look attached:**
-> Repaint the first image in the art style and outfit of the second image. Keep every body part in exactly the same position, size and angle, separate from the others, on the same flat solid pink background. Four heads in the top row, in order: calm, in pain, knocked out with crossed eyes, shouting. Clean dark outlines, flat cel shading. Do not join the parts together. No shadows on the background, no text.
+> Repaint the first image in the art style and outfit of the second image. Keep every body part in exactly the same position, size and angle, separate from the others, on the same flat solid pink background. Four heads in the top row, in order: calm, in pain, knocked out with crossed eyes, shouting. Three flat tones per colour, light from the upper right. No black outlines around the parts. Do not join the parts together. No shadows on the background, no text.
 
 ## Image tool
 The suggestion so far is Qwen-Image-Edit on Replicate: it takes several input pictures, is general purpose and costs a few US cents a picture. The owner has not confirmed it. Check today's version, price and commercial-use terms before recommending it.

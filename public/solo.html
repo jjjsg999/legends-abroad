@@ -4,26 +4,7 @@
 <meta charset="utf-8">
 <title>Legends Abroad</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<style>
-@font-face{font-family:"Dela Gothic One";src:url(/fonts/dela.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(/fonts/barlow-500.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(/fonts/barlow-700.woff2) format("woff2");font-display:swap}
-:root{color-scheme:dark;--ink:#221a33;--cream:#fff6e4;--sun:#ffd23f;--red:#e5343f;--night:#3b2947}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#2a1d36;color:var(--cream);font:500 16px/1.3 "Barlow Semi Condensed","Arial Narrow",sans-serif;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#stage{position:fixed;transform-origin:0 0;overflow:hidden;background:#8fc0ae;font-size:calc(var(--u)*13)}
-#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.layer{position:absolute;inset:0;display:grid;place-items:center}
-.layer[hidden],[hidden]{display:none!important}
-button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:calc(var(--u)*2.5) solid #fff;outline-offset:calc(var(--u)*1.5)}
-h1,h2{font:400 calc(var(--u)*29)/1 "Dela Gothic One",Impact,sans-serif;color:var(--cream);-webkit-text-stroke:calc(var(--u)*5) var(--ink);paint-order:stroke fill}
-h2{font-size:calc(var(--u)*24)}
-.btn{min-height:calc(var(--u)*40);padding:0 calc(var(--u)*15);border-radius:calc(var(--u)*9);background:var(--night);box-shadow:0 0 0 calc(var(--u)*2.5) var(--ink);font-weight:700;font-size:calc(var(--u)*14.5)}
-.btn[aria-pressed=true]{background:var(--sun);color:var(--ink)}
-.go{background:var(--red);font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;font-size:calc(var(--u)*21)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="/css/game.css">
 </head>
 <body>
 <div id="stage">
@@ -40,15 +21,7 @@ h2{font-size:calc(var(--u)*24)}
   #about{right:calc(var(--u)*16);top:calc(var(--u)*58);width:calc(var(--u)*199);height:calc(var(--u)*186);background:rgba(34,26,51,.9);border-radius:calc(var(--u)*11);padding:calc(var(--u)*12) calc(var(--u)*13)}
   #about b{display:block;font:400 calc(var(--u)*17)/1.1 "Dela Gothic One",Impact,sans-serif;color:var(--sun)}
   #about p{font-size:calc(var(--u)*13);margin:calc(var(--u)*3) 0 calc(var(--u)*8)}
-  .moves{display:grid;gap:calc(var(--u)*5);list-style:none;padding:0}
-  .moves li{display:grid;grid-template-columns:calc(var(--u)*58) 1fr;gap:calc(var(--u)*8);align-items:center;font-size:calc(var(--u)*13);font-weight:700;line-height:1.1}
-  .moves span{background:#4250c8;border-radius:calc(var(--u)*5);text-align:center;padding:calc(var(--u)*4) 0;font-size:calc(var(--u)*12)}
   #opts{left:calc(var(--u)*16);bottom:calc(var(--u)*13);display:flex;align-items:flex-end;gap:calc(var(--u)*13)}
-  .seg div{display:flex;border-radius:calc(var(--u)*9);overflow:hidden;box-shadow:0 0 0 calc(var(--u)*2.5) var(--ink)}
-  .seg p{font-size:calc(var(--u)*13);font-weight:700;color:var(--cream);margin-bottom:calc(var(--u)*5)}
-  .seg button{min-height:calc(var(--u)*40);min-width:calc(var(--u)*40);padding:0 calc(var(--u)*10);background:var(--night);font-weight:700;font-size:calc(var(--u)*14)}
-  .seg button+button{border-left:calc(var(--u)*1.5) solid var(--ink)}
-  .seg button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
   #fight{right:calc(var(--u)*16);bottom:calc(var(--u)*13);width:calc(var(--u)*128);height:calc(var(--u)*60);font-size:calc(var(--u)*25)}
   </style>
   <div id="menu" class="layer"><div class="in">
@@ -64,11 +37,9 @@ h2{font-size:calc(var(--u)*24)}
   </div></div>
 
   <style>
-  .sheet{background:rgba(34,26,51,.95);border-radius:calc(var(--u)*14);padding:calc(var(--u)*17) calc(var(--u)*20);width:calc(var(--u)*540);max-height:100%}
   #how{background:rgba(34,26,51,.55)}
   #how .cols{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*9) calc(var(--u)*24);margin:calc(var(--u)*13) 0 calc(var(--u)*15)}
   #how p{font-size:calc(var(--u)*14);line-height:1.28}#how p b{color:var(--sun)}
-  .row{display:flex;gap:calc(var(--u)*10);flex-wrap:wrap;align-items:center}
   #pause{background:rgba(34,26,51,.62)}
   #pause .sheet{display:grid;grid-template-columns:calc(var(--u)*176) 1fr;gap:calc(var(--u)*24);width:calc(var(--u)*530)}
   #pause .acts{display:grid;gap:calc(var(--u)*9);align-content:start}
@@ -118,6 +89,7 @@ h2{font-size:calc(var(--u)*24)}
 <script src="js/picture.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/fit.js"></script>
 <script src="js/solo.js"></script>
 </body>
 </html>

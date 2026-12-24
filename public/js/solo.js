@@ -1,4 +1,4 @@
-// game.js: menus, screen fitting and the clock that ties rules, picture and controls together.
+// solo.js: the game for one person on a phone. Menus, screen fitting and the clock that ties rules, picture and controls together.
 {
 const $ = id => document.getElementById(id), stage = $('stage'), canvas = $('c'), x = canvas.getContext('2d');
 const R = RULES, P = PICTURE, C = CONTROLS, A = SOUND;
@@ -9,23 +9,15 @@ try { Object.assign(set, JSON.parse(localStorage.getItem('legends') || '{}')); }
 if (!R.CLASSES[set.cls]) set.cls = 'striker'; if (!R.LEVELS[set.level]) set.level = 'easy'; set.foes = Math.min(3, Math.max(1, set.foes | 0));
 const save = () => { try { localStorage.setItem('legends', JSON.stringify(set)); } catch (e) { /* private mode */ } };
 const calm = matchMedia('(prefers-reduced-motion:reduce)'); P.calm = calm.matches; calm.addEventListener('change', () => P.calm = calm.matches);
-let fit = { rot: false, u: 1, w: 640, h: 360, pad: 14, L: 0, T: 0 }, S = null, mode = 'menu', sharp = 3, T = 0, last = 0, acc = 0, slow = 0, turned = false, ended = false;
-const coarse = matchMedia('(pointer:coarse)');
+let fit = { w: 0 }, S = null, mode = 'menu', sharp = 3, T = 0, last = 0, acc = 0, slow = 0, turned = false, ended = false;
 
 function size() {
-  const W = innerWidth, H = innerHeight, touch = coarse.matches || navigator.maxTouchPoints > 1, tall = H > W;
-  const rot = touch && tall; let sw = rot ? H : W, sh = rot ? W : H, L = 0, Tp = 0;
-  if (!rot && tall) { sh = Math.min(H, W * .62); Tp = (H - sh) / 2; }
-  const u = Math.min(sh / 360, sw / 600), dpr = Math.min(sharp, devicePixelRatio || 1);
-  stage.style.width = sw + 'px'; stage.style.height = sh + 'px'; stage.style.left = L + 'px'; stage.style.top = Tp + 'px'; stage.style.transform = rot ? `translateX(${W}px) rotate(90deg)` : 'none';
-  const pad = sw / u > 720 && !rot ? 30 : 15; stage.style.setProperty('--u', u + 'px'); stage.style.setProperty('--pad', pad * u);
-  canvas.width = Math.round(sw * dpr); canvas.height = Math.round(sh * dpr);
-  const same = fit.w === sw / u && fit.h === sh / u && fit.k === u * dpr; fit = { rot, u, w: sw / u, h: sh / u, pad, L, T: Tp, k: u * dpr, W };
-  if (!same) P.resize(fit.w, fit.h, fit.k); C.layout(fit.w, fit.h, pad);
-  $('turn').hidden = !(rot && !turned);
-  if (rot && mode === 'fight' && !turned) pause();
+  const was = fit; fit = FIT(stage, canvas, { sharp, least: 600 });
+  if (fit.w !== was.w || fit.h !== was.h || fit.k !== was.k) P.resize(fit.w, fit.h, fit.k);
+  C.layout(fit.w, fit.h, fit.pad); $('turn').hidden = !(fit.rot && !turned);
+  if (fit.rot && mode === 'fight' && !turned) pause();
 }
-const local = e => fit.rot ? [e.clientY / fit.u, (fit.W - e.clientX) / fit.u] : [(e.clientX - fit.L) / fit.u, (e.clientY - fit.T) / fit.u];
+const local = e => fit.local(e);
 
 /* ---------- menus ---------- */
 const moves = (cls, el) => { const s = R.CLASSES[cls].specials, g = set.style === 'flick' ? GEST : NUM; el.innerHTML = Object.keys(GEST).map(k => `<li><span>${g[k]}</span>${s[k].name}</li>`).join(''); };

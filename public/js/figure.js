@@ -10,25 +10,25 @@ function hex(c) { const n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 
 function mix(a, b, k) { const key = a + b + k; if (cache[key]) return cache[key]; const p = hex(a), q = hex(b); return cache[key] = '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
 
 /* ---------- sizes, in game units ----------
-   ua/fa = upper arm and forearm, th/sh = thigh and shin, to = hip to neck, hd = head radius, hr = fist radius,
+   ua/fa = upper arm and forearm, th/sh = thigh and shin, to = hip to neck, hd = neck to middle of the head, hr = fist radius,
    arm/leg = half the limb's thickness, chest/hip = half the body's width. A fighter stands about 100 units tall. */
 const LOOK = {
-  boxer: { ua: 16, fa: 15, th: 15, sh: 14, to: 30, hd: 17, hr: 14, arm: 8.4, leg: 8.6, chest: 24, hip: 16, skin: '#8a5230', top: '#8a5230', low: '#5b3aa8', boot: '#f5efe2', hand: '#d92f3a', trim: '#ffc53d' },
-  striker: { ua: 14, fa: 14, th: 18, sh: 18, to: 25, hd: 18.5, hr: 8.4, arm: 5, leg: 6.4, chest: 12.5, hip: 9.5, skin: '#e8b083', top: '#12806a', low: '#2a2636', boot: '#2a2636', hand: '#e8b083', trim: '#ffd23f' },
-  archer: { ua: 14, fa: 14, th: 18, sh: 17, to: 24, hd: 18.5, hr: 6.8, arm: 4.6, leg: 5.8, chest: 11, hip: 9.5, skin: '#f3c7a0', top: '#f6f3ec', low: '#1f4f8f', boot: '#e5343f', hand: '#f3c7a0', trim: '#e5343f' },
-  wizard: { ua: 14, fa: 14, th: 17, sh: 16, to: 25, hd: 18.5, hr: 6.8, arm: 5.6, leg: 5.6, chest: 12, hip: 10, skin: '#e9bd9a', top: '#27315f', low: '#3a3350', boot: '#5a3a2a', hand: '#e9bd9a', trim: '#c9a24a' }
+  boxer: { ua: 15, fa: 13, th: 17, sh: 16, to: 27, hd: 13, hr: 10.5, arm: 8, leg: 8.2, chest: 20, hip: 12.5, skin: '#7c4a2c', top: '#7c4a2c', low: '#2b2a33', boot: '#24232b', hand: '#c4242f', trim: '#4a4956', hair: '#1d1a22' },
+  striker: { ua: 13, fa: 12, th: 17, sh: 15, to: 25, hd: 12.5, hr: 6, arm: 5.8, leg: 7.4, chest: 14.5, hip: 10.5, skin: '#e2a677', top: '#46587c', low: '#3a3742', boot: '#26242c', hand: '#e2a677', trim: '#f1ece0', hair: '#2a2630' },
+  archer: { ua: 13, fa: 12, th: 17, sh: 15, to: 25, hd: 12.5, hr: 5.8, arm: 5.2, leg: 6.8, chest: 14, hip: 10, skin: '#ecb78d', top: '#eceef2', low: '#2b3a63', boot: '#e4e6ec', hand: '#ecb78d', trim: '#8a919e', hair: '#2b2220' },
+  wizard: { ua: 13, fa: 12, th: 16, sh: 15, to: 25, hd: 12.5, hr: 5.8, arm: 6, leg: 6.6, chest: 14, hip: 10.5, skin: '#e8b890', top: '#3a4a86', low: '#4a3f55', boot: '#6b4630', hand: '#e8b890', trim: '#c79a45', hair: '#b9c2da' }
 };
 // A second set of colours, used when two players pick the same fighter.
 const ALT = {
-  boxer: { low: '#1c8f86', hand: '#f0a01e' }, striker: { top: '#b8452f', low: '#3b2f63' }, archer: { top: '#ffd9e2', low: '#7a2f86', boot: '#2a9d8f', trim: '#7a2f86' }, wizard: { top: '#6b2740', low: '#2c3a34', trim: '#d8d2c4' }
+  boxer: { low: '#8e2430', boot: '#e6e2da', hand: '#2f6fb0', trim: '#f1ece0' }, striker: { top: '#ece6d8', low: '#2b2a33', trim: '#c9c1ae' }, archer: { top: '#3f7fc0', low: '#e4e6ec', trim: '#2b2a33' }, wizard: { top: '#7a2f45', low: '#33403c', trim: '#d8d2c4', hair: '#6d4a33' }
 };
 
 /* ---------- poses ----------
    Pose = [shift, body lean, head tilt, near upper arm, near forearm, far upper arm, far forearm,
            near thigh, near shin, far thigh, far shin, whole-body turn]. 0 = straight down, 90 = forward. */
 const IDLE = {
-  boxer: [0, 9, 0, 26, 128, 66, 138, -26, -38, 30, 6, 0], striker: [0, 10, -4, 24, 122, 70, 112, -28, -52, 36, 6, 0],
-  archer: [0, 4, -2, -24, 62, 48, 74, -18, -34, 26, 4, 0], wizard: [0, 3, 0, 26, 92, 20, 60, -14, -24, 18, 2, 0]
+  boxer: [0, 6, 0, 2, 118, 30, 132, -20, -26, 24, 4, 0], striker: [0, 5, 0, -6, 88, 46, 100, -22, -34, 28, 6, 0],
+  archer: [0, 2, 0, -14, 12, 22, 44, -12, -16, 16, 6, 0], wizard: [0, 2, 0, -8, 66, 14, 34, -12, -16, 16, 4, 0]
 };
 const GUARD = [-3, 6, 8, 62, 162, 74, 168, -28, -54, 36, 10, 0];
 const HURT = [-6, -18, -14, 6, 50, 34, 74, -8, -26, 36, 18, 0], LIE = [0, 0, 0, -30, 20, 30, 60, 10, -6, 24, 4, -90], LIEF = [0, 0, 0, 120, 160, 150, 170, -4, -10, 8, 0, 90];
@@ -120,153 +120,174 @@ async function load(cls) {
   } catch (e) { return false; }
 }
 function shade(i) { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(29,20,64,.3)'; x.fillRect(0, 0, c.width, c.height); return c; }
-let tintBox = null;
 function part(x, q, A, B, far) { // lay the picture's from-to line along A-B
-  let src = far ? q.dark : q.i; const w = q.i.naturalWidth, h = q.i.naturalHeight;
-  if (wash) { tintBox = tintBox || document.createElement('canvas'); tintBox.width = w; tintBox.height = h; const c = tintBox.getContext('2d'); c.drawImage(src, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = wash; c.fillRect(0, 0, w, h); src = tintBox; }
   const s = Math.hypot(B[0] - A[0], B[1] - A[1]) / (Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) || 1), r = Math.atan2(B[1] - A[1], B[0] - A[0]) - Math.atan2(q.b[1] - q.a[1], q.b[0] - q.a[0]);
-  x.save(); x.translate(A[0], A[1]); x.rotate(r); x.scale(s, s); x.drawImage(src, -q.a[0], -q.a[1]); x.restore();
+  x.save(); x.translate(A[0], A[1]); x.rotate(r); x.scale(s, s); x.drawImage(far ? q.dark : q.i, -q.a[0], -q.a[1]); x.restore();
 }
 
-/* ---------- the stand-in look, drawn by code ---------- */
-let paint = null, wash = null; // colour override for flashes and ice
-const C = c => paint ? paint(c) : c, dk = (c, k) => mix(c, '#1d1440', k === undefined ? .28 : k);
-function limb(x, pts, r, col, face, edge) {
-  x.lineCap = x.lineJoin = 'round';
-  const go = (ox, oy) => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0] + ox, p[1] + oy) : x.moveTo(p[0] + ox, p[1] + oy)); x.stroke(); };
-  if (edge !== 0) { x.strokeStyle = INK; x.lineWidth = r * 2 + 4; go(0, 0); }
-  col = C(col); x.strokeStyle = dk(col); x.lineWidth = r * 2; go(0, 0);
-  x.strokeStyle = col; x.lineWidth = r * 1.35; go(-r * 0.3, -r * 0.24);
+/* ---------- the stand-in look, drawn by code ----------
+   Built like a 90s sprite: three flat tones per colour, light from the upper front, folds and muscles in a darker
+   tone of the same colour, and no black lines between body parts. sprite() adds one thin outline around the whole body. */
+const dk = (c, k) => mix(c, '#170d2b', k === undefined ? .36 : k), lt = (c, k) => mix(c, '#fff3d2', k === undefined ? .26 : k);
+function path(x, pts, dx, dy) { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0] + (dx || 0), p[1] + (dy || 0)) : x.moveTo(p[0] + (dx || 0), p[1] + (dy || 0))); x.closePath(); }
+function shape(x, pts, c, k, hi) { // a flat shape with its back edge in shadow. k = how wide the shadow is
+  path(x, pts); x.fillStyle = dk(c); x.fill(); x.save(); path(x, pts); x.clip(); path(x, pts, k, -k * .45); x.fillStyle = c; x.fill(); if (hi) { path(x, pts, k * hi, -k * .7 * hi); x.fillStyle = lt(c); x.globalAlpha = .75; x.fill(); } x.restore();
 }
-function blob(x, X, Y, rx, ry, col) {
-  x.fillStyle = INK; x.beginPath(); x.ellipse(X, Y, rx + 2, ry + 2, 0, 0, 7); x.fill(); col = C(col);
-  x.fillStyle = dk(col); x.beginPath(); x.ellipse(X, Y, rx, ry, 0, 0, 7); x.fill();
-  x.fillStyle = col; x.beginPath(); x.ellipse(X - rx * 0.16, Y - ry * 0.16, rx * 0.8, ry * 0.8, 0, 0, 7); x.fill();
+function hull(x, A, B, a, b) { const t = Math.atan2(B[1] - A[1], B[0] - A[0]); x.beginPath(); x.arc(A[0], A[1], a, t + Math.PI / 2, t - Math.PI / 2); x.arc(B[0], B[1], b, t - Math.PI / 2, t + Math.PI / 2); x.closePath(); }
+function limb(x, A, B, a, b, c, far) { // tapered limb, a wide at A and b wide at B
+  if (far) c = dk(c, .24); const r = (a + b) / 2, off = (q, k) => [q[0] + r * k, q[1] - r * k * .8];
+  hull(x, A, B, a, b); x.fillStyle = dk(c); x.fill(); x.save(); hull(x, A, B, a, b); x.clip(); hull(x, off(A, .42), off(B, .42), a, b); x.fillStyle = c; x.fill(); hull(x, off(A, .62), off(B, .62), a * .42, b * .42); x.fillStyle = lt(c, far ? .1 : .24); x.fill(); x.restore();
 }
-function poly(x, pts, col, w) { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.lineJoin = 'round'; if (w !== 0) { x.strokeStyle = INK; x.lineWidth = w || 3.4; x.stroke(); } x.fillStyle = C(col); x.fill(); }
-const line = (x, pts, w, col) => { x.strokeStyle = C(col || INK); x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); };
-function glove(x, h, r, a, col, face) { // boxing glove: big mitt and a thumb
-  x.save(); x.translate(h[0], h[1]); x.rotate(a); blob(x, 0, 0, r, r * .92, col); blob(x, r * .1, -r * .62, r * .52, r * .38, col); x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(-r * .3, -r * .15, r * .3, r * .16, -.5, 0, 7); x.fill(); x.restore();
+function tube(x, A, B, a, b, c, far, plain) { // loose cloth with a straight hem at B
+  if (far) c = dk(c, .24); const d = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / d, uy = (B[1] - A[1]) / d; shape(x, [[A[0] - uy * a, A[1] + ux * a], [B[0] - uy * b, B[1] + ux * b], [B[0] + uy * b, B[1] - ux * b], [A[0] + uy * a, A[1] - ux * a]], c, (a + b) * .22, plain ? 0 : 1.5);
 }
-function fist(x, h, r, a, col) { x.save(); x.translate(h[0], h[1]); x.rotate(a); x.beginPath(); x.roundRect(-r * .8, -r * .95, r * 1.75, r * 1.9, r * .55); x.fillStyle = C(dk(col)); x.strokeStyle = INK; x.lineWidth = 3.6; x.stroke(); x.fill(); x.fillStyle = C(col); x.beginPath(); x.roundRect(-r * .8, -r * .95, r * 1.5, r * 1.5, r * .5); x.fill(); line(x, [[r * .35, -r * .35], [r * .8, -r * .35]], 1.3); line(x, [[r * .35, r * .15], [r * .8, r * .15]], 1.3); x.restore(); }
-function head(x, cls, L, mood, tail) { // drawn around 0,0, facing right, radius about 18
-  const sk = L.skin, wind = clamp(tail || 0, -60, 60) * RAD;
-  if (cls === 'archer') { const a = [-15, -6], b = [-26 - Math.cos(wind) * 4, -4 - S2(wind) * 10], c = [-31 - Math.cos(wind) * 6, 14 - S2(wind) * 26]; limb(x, [a, b, c], 5.4, '#a8431f'); }
-  if (cls === 'wizard') poly(x, [[-16, -12], [-21, 0], [-18, 13], [-10, 12], [-6, -8]], '#b9bfd6');
-  // face: wide at the brow, square at the jaw
-  const jaw = cls === 'boxer' ? 2.4 : cls === 'archer' ? -1.6 : 0;
-  const face = () => { x.beginPath(); x.moveTo(-15.5, -4); x.bezierCurveTo(-16, -23, 15.5, -23, 16.5, -4); x.lineTo(16.6, 4); x.quadraticCurveTo(16.4 + jaw, 10, 12.4 + jaw, 14.6); x.quadraticCurveTo(8, 18.6, 1, 16.4); x.quadraticCurveTo(-11 - jaw, 12, -14, 4); x.closePath(); };
-  face(); x.strokeStyle = INK; x.lineWidth = 4; x.lineJoin = 'round'; x.stroke(); x.fillStyle = C(dk(sk, .3)); x.fill();
-  x.save(); face(); x.clip(); x.fillStyle = C(sk); x.beginPath(); x.ellipse(4, -3.5, 15.4, 18, .1, 0, 7); x.fill(); x.restore();
-  blob(x, -8.4, 3.4, 3, 4.2, sk); // ear
-  const pain = mood === 'o', out = mood === 'x', shout = mood === '!';
-  if (out) for (const q of [4, 12]) { line(x, [[q - 2.6, -2.4], [q + 2.4, 2.8]], 2.2); line(x, [[q + 2.4, -2.4], [q - 2.6, 2.8]], 2.2); }
-  else if (pain) { line(x, [[1, -3], [6, 0], [1, 2.6]], 2.2); line(x, [[15, -3], [10.4, 0], [15, 2.6]], 2.2); }
-  else { // narrow, serious eyes under heavy brows
-    for (const [q, w] of [[4.2, 3.7], [12, 2.9]]) { x.fillStyle = C('#ffffff'); x.beginPath(); x.moveTo(q - w, -2.6); x.lineTo(q + w, -1.4); x.lineTo(q + w * .7, 3); x.lineTo(q - w * .6, 3); x.closePath(); x.fill(); x.fillStyle = C(cls === 'wizard' ? '#2f7fd0' : cls === 'archer' ? '#1f7a4d' : '#3a2418'); x.beginPath(); x.ellipse(q + .8, .5, 1.7, 2.6, 0, 0, 7); x.fill(); x.fillStyle = INK; x.beginPath(); x.ellipse(q + .9, .8, .9, 1.5, 0, 0, 7); x.fill(); line(x, [[q - w - .4, -2.6], [q + w + .2, -1.4]], cls === 'archer' ? 2.3 : 1.8); }
-    const bw = cls === 'archer' ? 1.8 : cls === 'boxer' ? 3.4 : 2.6, bc = cls === 'wizard' ? '#7d84a3' : cls === 'archer' ? '#7a2e14' : INK; line(x, [[-.4, -7.6], [7, -4.6]], bw, bc); line(x, [[9.6, -4.4], [15, -6.8]], bw, bc);
+const line = (x, pts, w, c) => { x.strokeStyle = c || INK; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); };
+function poly(x, pts, col, w) { path(x, pts); x.lineJoin = 'round'; if (w !== 0) { x.strokeStyle = INK; x.lineWidth = w || 3.4; x.stroke(); } x.fillStyle = col; x.fill(); } // for signs and markers, not bodies
+const mid = (A, B, k) => [lerp(A[0], B[0], k), lerp(A[1], B[1], k)];
+function fist(x, h, r, a, c, far) { // clenched hand seen from the side
+  if (far) c = dk(c, .24); x.save(); x.translate(h[0], h[1]); x.rotate(a); const p = [[-r * .9, -r * .7], [r * .2, -r], [r, -r * .6], [r * 1.1, r * .5], [r * .3, r], [-r * .8, r * .75]]; shape(x, p, c, r * .3, 1.7);
+  for (const k of [-.35, .1, .5]) line(x, [[r * .45, r * k], [r * .95, r * k]], .9, dk(c, .5)); x.restore();
+}
+function glove(x, h, r, a, c, far) { if (far) c = dk(c, .24); x.save(); x.translate(h[0], h[1]); x.rotate(a); x.beginPath(); x.ellipse(0, 0, r * 1.08, r * .92, 0, 0, 7); x.fillStyle = dk(c); x.fill(); x.save(); x.clip(); x.fillStyle = c; x.beginPath(); x.ellipse(r * .26, -r * .24, r * 1.02, r * .86, 0, 0, 7); x.fill(); x.fillStyle = lt(c, .34); x.beginPath(); x.ellipse(r * .36, -r * .42, r * .42, r * .22, .2, 0, 7); x.fill(); x.restore(); x.beginPath(); x.ellipse(-r * .1, -r * .62, r * .55, r * .3, .15, 0, 7); x.fillStyle = lt(c, .1); x.fill(); line(x, [[-r * .6, -r * .42], [0, -r * .3], [r * .46, -r * .52]], 1, dk(c, .55)); x.restore(); }
+
+function spikes(x, pts, c, k, hi) { shape(x, pts, c, k); if (hi) { x.save(); path(x, pts); x.clip(); x.fillStyle = lt(c, .3); x.globalAlpha = .55; x.beginPath(); x.ellipse(4, -17, 8, 3, -.15, 0, 7); x.fill(); x.restore(); } }
+function head(x, cls, L, mood, tail) { // around 0,0, facing right in three-quarter view. The face is small, the hair is big
+  const sk = L.skin, big = cls === 'boxer', w = clamp((tail || 0) * .05, -4, 4), pain = mood === 'o', out = mood === 'x', shout = mood === '!', H = L.hair;
+  if (big) limb(x, [-1, 14], [-2, 6], 9, 8, sk); else limb(x, [-.6, 14], [-1, 6], 5, 5, sk); // neck
+  if (cls === 'wizard') spikes(x, [[-11, -6], [-17 - w, 2], [-14 - w, 5], [-17 - w, 11], [-9, 10], [-5, 14], [-3, 2]], dk(H, .2), 3);
+  const f = big ? [[-10, -12], [9, -13], [11.6, -3], [11.8, 4], [9.6, 11], [4, 13.4], [-3, 12], [-9, 6]] : [[-8.6, -8], [8, -9], [10.6, -2], [10.6, 3], [8, 9], [4.4, 12.4], [1, 11.6], [-6.4, 5.6]];
+  shape(x, f, sk, 4.6); shape(x, [[-11, -2], [-8.4, -3], [-6.6, 1], [-7.4, 6], [-10, 5]], sk, 1.6); line(x, [[-9.4, 0], [-8.4, 3]], .9, dk(sk, .5)); // ear
+  const ey = big ? 0 : .6; // eyes: dark slits under heavy brows
+  if (out) for (const q of [3.4, 9]) { line(x, [[q - 1.8, ey - 1.6], [q + 1.8, ey + 1.8]], 1.3); line(x, [[q + 1.8, ey - 1.6], [q - 1.8, ey + 1.8]], 1.3); }
+  else if (pain) { line(x, [[1, ey - 2], [5, ey], [1.4, ey + 1.4]], 1.3); line(x, [[11, ey - 2], [7.6, ey], [11, ey + 1.4]], 1.3); }
+  else {
+    const iris = cls === 'wizard' ? '#2f6fd0' : '#3a2418';
+    for (const [a, b] of [[.6, 5.6], [7.2, 10.8]]) { x.fillStyle = '#fff'; path(x, [[a, ey - .4], [b, ey + .5], [b - .5, ey + 2.6], [a + .8, ey + 2.4]]); x.fill(); x.fillStyle = iris; x.fillRect((a + b) / 2 + .1, ey, 1.9, 2.5); x.fillStyle = INK; x.fillRect((a + b) / 2 + .5, ey + .2, 1.1, 1.9); line(x, [[a - .2, ey - .6], [b, ey + .4]], 1); }
+    const bc = cls === 'wizard' ? dk(H, .35) : dk(H, .2); if (cls !== 'archer') { line(x, [[-.6, ey - 4.6], [5.4, ey - 2.4]], big ? 2.2 : 1.5, bc); line(x, [[7.4, ey - 2.4], [11, ey - 4]], big ? 2.2 : 1.5, bc); } else { line(x, [[0, ey - 3.2], [5.4, ey - 2.2]], 1.2, bc); line(x, [[7.4, ey - 2.2], [10.6, ey - 3]], 1.2, bc); }
   }
-  line(x, [[9.6, 2.4], [10.8, 5.6], [8.8, 6.2]], 1.3); // nose
-  if (shout) { x.fillStyle = INK; x.beginPath(); x.moveTo(3.6, 8.6); x.lineTo(13, 8); x.lineTo(11.4, 14); x.lineTo(5.6, 14); x.closePath(); x.fill(); x.fillStyle = C('#ffffff'); x.fillRect(5, 9, 7, 1.7); }
-  else line(x, pain || out ? [[4.6, 12], [7.6, 9.8], [11.6, 11.6]] : [[4.8, 10.8], [9, 11], [12.4, 10]], 1.8);
-  if (cls === 'boxer') { // cropped hair with a bleached top, full beard, plaster on the nose
-    poly(x, [[-16, 0], [-17, -9], [-13, -18], [-4, -22], [8, -22], [15, -16], [16.4, -8], [10, -12], [-2, -12.6], [-10, -8], [-11, 0]], '#2b2030', 3); poly(x, [[-10, -17], [-5, -24], [9, -24.4], [15, -17.4], [6, -15], [-4, -14.6]], '#f3d489', 3);
-    const b = shout ? 2 : 0; x.fillStyle = C('#2b2030'); x.beginPath(); x.moveTo(-13, 2); x.quadraticCurveTo(-7, 7, 0, 7.4); x.lineTo(3, 14.6 + b); x.lineTo(12, 14.2 + b); x.lineTo(15.4, 6.6); x.lineTo(18, 7); x.quadraticCurveTo(17, 18, 8, 20.6 + b); x.quadraticCurveTo(-9, 18, -13, 2); x.fill(); line(x, [[6.6, 5.4], [13.4, 6.4]], 2.6, '#ffe9c2');
+  line(x, [[7.8, ey + 3], [8.8, ey + 5], [7.2, ey + 5.4]], .9, dk(sk, .5));
+  if (shout) { x.fillStyle = '#5a1620'; path(x, [[3.6, 7.4], [9, 7], [8, 10.4], [4.8, 10.6]]); x.fill(); x.fillStyle = '#fff'; path(x, [[4, 7.4], [8.9, 7], [8.6, 8.2], [4.3, 8.5]]); x.fill(); } else line(x, pain || out ? [[4, 9.4], [6, 8.2], [8.4, 9.2]] : [[4, 8.6], [8.2, 8.2]], 1.1, dk(sk, .62));
+  if (big) { // close-cropped black hair, short beard, plaster across the nose
+    shape(x, [[-10.6, -1], [-11.4, -9], [-7, -15], [2, -16.4], [9, -14], [12, -7.6], [9.4, -8.6], [6, -10.6], [-3, -10.2], [-6, -7], [-7, -1]], H, 2.6, 1.6);
+    x.fillStyle = H; path(x, [[-8.4, 4], [-5, 7.6], [2, 7.6], [3, 10.4], [9, 10], [10, 6.6], [11.8, 5], [10.4, 12], [4.4, 14.6], [-3, 13]]); x.fill(); line(x, [[4.4, 4.4], [10.8, 5]], 2, '#ead9b8');
   }
-  if (cls === 'striker') { // swept-back black hair, shaved sides, small tied tail
-    limb(x, [[-14, -13], [-22, -12 - S2(wind) * 6], [-26, -5 - S2(wind) * 12]], 2.8, '#1c1a26'); x.fillStyle = C(dk(sk, .45)); x.beginPath(); x.moveTo(-15, 1); x.lineTo(-15, -10); x.lineTo(-5, -11); x.lineTo(-7, -2); x.closePath(); x.fill();
-    poly(x, [[-16, -8], [-17, -16], [-9, -24], [2, -27], [15, -25], [21, -18], [17, -10], [13.6, -14.6], [8, -9.6], [4, -14], [-3, -10], [-9, -11]], '#1c1a26', 3); line(x, [[-9, -18], [2, -21.4], [13, -19.8]], 1.8, '#4c5b86');
+  if (cls === 'striker') { // thick black hair swept back in spikes, a few strands loose in front
+    spikes(x, [[-8, 4], [-12, 1], [-14 - w, -4], [-19 - w, -5], [-15 - w, -10], [-20 - w, -14], [-13, -16], [-15 - w * .6, -22], [-7, -20], [-5, -26], [1, -21], [6, -25], [8, -19], [14, -19], [13, -12], [15.6, -7], [11.6, -7.4], [11, -2.6], [8, -7.6], [6.4, -3.4], [3, -8], [-.4, -3], [-3, -7], [-6, -1]], H, 4.6, 1.5);
+    for (const [a, b] of [[[-10, -11], [-2, -17]], [[-5, -9], [4, -16]], [[1, -10], [9, -14]]]) line(x, [a, b], 1.1, lt(H, .22));
   }
-  if (cls === 'archer') { // auburn hair under a white sun visor
-    poly(x, [[-15, 5], [-17.6, -8], [-12, -19], [0, -23.6], [12, -20], [17, -9], [11, -9], [-2, -11], [-8, -4], [-9.6, 5]], '#a8431f', 3); poly(x, [[-16.4, -7], [-15.4, -13], [2, -16.6], [16, -13], [25, -7.6], [15, -7.4], [2, -9.6]], '#ffffff', 3); line(x, [[-13, -10], [2, -13], [15, -10.4]], 2.2, L.trim);
+  if (cls === 'archer') { // short messy black hair pushed up by a white headband
+    spikes(x, [[-7.6, 5], [-11, 2], [-12, -6], [-15 - w * .5, -9], [-12, -13], [-13, -18], [-7, -18], [-4, -23], [1, -19.4], [6, -22], [8, -17], [13.4, -15], [11.6, -9], [-8, -8], [-7, -2]], H, 4, 1.5);
+    shape(x, [[-11.4, -8], [-10.6, -12.6], [1, -14], [10.6, -12], [11.4, -7.4], [1, -9], [-10.4, -4.4]], '#f2f4f8', 1.6); line(x, [[-10, -6.6], [1, -10.8], [11, -9]], .9, '#a9c4de');
+    shape(x, [[-11, -8], [-17 - w, -5 + w * .4], [-20 - w * 1.5, 1 + w], [-15 - w, -1], [-14 - w, 4], [-10, -4]], '#e2e6ee', 1.4); spikes(x, [[-1, -14], [5, -16], [9, -13], [7.4, -8.4], [5, -11.6], [2.6, -7.6]], H, 1.4);
   }
-  if (cls === 'wizard') { // untidy silver hair with a frost-blue streak
-    poly(x, [[-15, 7], [-20, -4], [-19, -15], [-10, -24], [-2, -22], [3, -28], [9, -22], [17, -22], [18, -9], [13, -13], [11, -5.4], [5, -12], [0, -5], [-4, -10], [-8, -1], [-10, 7]], '#c9cfe2', 3); poly(x, [[3, -26], [8.4, -21], [11, -6.4], [6, -12.6]], '#5cc8ff', 0);
+  if (cls === 'wizard') { // long untidy silver hair with one ice-blue streak
+    spikes(x, [[-7, 8], [-12, 5], [-13 - w * .5, -3], [-18 - w, -8], [-14, -12], [-17 - w * .6, -19], [-9, -19], [-6, -26], [0, -21], [7, -26], [8, -19.6], [15, -18], [13, -11], [16, -5], [11.4, -5.6], [10.6, 1], [7.6, -6], [5, -1.4], [2, -7], [-1.6, 0], [-4, -6], [-6.4, 2]], H, 4.6, 1.5);
+    x.fillStyle = '#58bdf0'; path(x, [[4, -21], [7.4, -23], [9, -13], [7.8, -5.6], [5.4, -12]]); x.fill(); for (const [a, b] of [[[-10, -9], [-3, -17]], [[-4, -9], [2, -16]]]) line(x, [a, b], 1.1, dk(H, .3));
   }
 }
 // Where every joint is for a pose. The picture code and the art tools both use this.
 function skeleton(L, p) {
   const v = a => [S2(a * RAD), Math.cos(a * RAD)], add = (q, a, l) => { const d = v(a); return [q[0] + d[0] * l, q[1] + d[1] * l]; };
-  const hip = [p[0], 0], tl = p[1] * RAD, neck = [hip[0] + S2(tl) * L.to, -Math.cos(tl) * L.to], hA = tl * 0.5 + p[2] * RAD;
-  const nS = [neck[0] - L.chest * 0.5, neck[1] + 6], fS = [neck[0] + L.chest * 0.46, neck[1] + 6], nHip = [hip[0] - L.hip * 0.4, 0], fHip = [hip[0] + L.hip * 0.4, 0];
+  const hip = [p[0], 0], tl = p[1] * RAD, ct = Math.cos(tl), st = S2(tl), neck = [hip[0] + st * L.to, -ct * L.to], hA = tl * 0.5 + p[2] * RAD;
+  // the shoulders turn with the arms: whichever arm reaches forward brings its shoulder with it
+  const on = (f, d) => [neck[0] + ct * f - st * d, neck[1] + st * f + ct * d], reach = a => clamp((a - 40) / 50, 0, 1), nr = reach(p[3]), fr = reach(p[5]) * (1 - nr);
+  const nS = on(L.chest * lerp(-.82, -.2, nr), 6), fS = on(L.chest * lerp(.8, .62, fr), 6), nHip = [hip[0] - L.hip * .46, 0], fHip = [hip[0] + L.hip * .46, 0];
   const nE = add(nS, p[3], L.ua), nH = add(nE, p[4], L.fa), fE = add(fS, p[5], L.ua), fH = add(fE, p[6], L.fa), nK = add(nHip, p[7], L.th), nF = add(nK, p[8], L.sh), fK = add(fHip, p[9], L.th), fF = add(fK, p[10], L.sh);
-  const foot = (k, f) => { const d = Math.atan2(f[1] - k[1], f[0] - k[0]) - Math.PI / 2; return [f[0] + Math.cos(d) * 9, f[1] + S2(d) * 9 + 1]; }, tip = (e, h) => { const d = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1; return [h[0] + (h[0] - e[0]) / d * L.hr, h[1] + (h[1] - e[1]) / d * L.hr]; };
-  const j = { hip, neck, head: [neck[0] + S2(hA) * L.hd * .86, neck[1] - Math.cos(hA) * L.hd * .86], nS, nE, nH, nHip, nK, nF, fS, fE, fH, fHip, fK, fF, nT: foot(nK, nF), fT: foot(fK, fF), nP: tip(nE, nH), fP: tip(fE, fH) };
+  const foot = (k, f) => { const d = Math.atan2(f[1] - k[1], f[0] - k[0]) - Math.PI / 2; return [f[0] + Math.cos(d) * 11, f[1] + S2(d) * 11]; }, tip = (e, h) => { const d = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1; return [h[0] + (h[0] - e[0]) / d * L.hr, h[1] + (h[1] - e[1]) / d * L.hr]; };
+  const j = { hip, neck, head: [neck[0] + S2(hA) * L.hd, neck[1] - Math.cos(hA) * L.hd], nS, nE, nH, nHip, nK, nF, fS, fE, fH, fHip, fK, fF, nT: foot(nK, nF), fT: foot(fK, fF), nP: tip(nE, nH), fP: tip(fE, fH) };
   const R = p[11] * RAD, cr = Math.cos(R), sr = S2(R), cy = -L.to * 0.4;
   for (const k in j) { const q = j[k], X = q[0], Y = q[1] - cy; q[0] = X * cr - Y * sr; q[1] = X * sr + Y * cr + cy; }
   j.tilt = hA + R; return j;
 }
-function figure(x, cls, p, o) { // origin = the floor point under the fighter
-  const L = o.alt ? Object.assign({}, LOOK[cls], ALT[cls]) : LOOK[cls], J = skeleton(L, p), art = o.plain ? {} : ART[cls] || {};
-  let low = -1e9; const see = (q, r) => { low = Math.max(low, q[1] + r); };
-  if (o.air) low = (L.th + L.sh) * 0.93 + L.leg; else { see(J.nF, L.leg); see(J.fF, L.leg); see(J.nK, L.leg); see(J.fK, L.leg); see(J.hip, L.hip); see(J.neck, L.chest); see(J.head, L.hd * .9); }
-  x.save(); x.scale(o.size * o.face, o.size); x.translate(0, -low);
-  paint = wash = null; if (o.flash) { paint = c => mix(c, '#ffffff', 0.78); wash = 'rgba(255,255,255,.78)'; } else if (o.frozen) { paint = c => mix(c, '#a6e8ff', 0.62); wash = 'rgba(166,232,255,.62)'; } else if (o.grey) { paint = c => mix(c, '#6d6684', 0.45); wash = 'rgba(109,102,132,.45)'; }
-  const pick = (k, far) => far && art['far' + k[0].toUpperCase() + k.slice(1)] ? [art['far' + k[0].toUpperCase() + k.slice(1)], false] : art[k] ? [art[k], far] : null;
-  const show = (k, far) => !o.only || o.only === (far ? 'far' + k[0].toUpperCase() + k.slice(1) : k);
+function body(x, cls, L, J, art, o) { // every part, back to front
+  const cap = k => 'far' + k[0].toUpperCase() + k.slice(1), pick = (k, far) => far && art[cap(k)] ? [art[cap(k)], false] : art[k] ? [art[k], far] : null, show = (k, far) => !o.only || o.only === (far ? cap(k) : k);
   const bone = (k, A, B, far, draw) => { if (!show(k, far)) return; const q = pick(k, far); if (q) part(x, q[0], A, B, q[1]); else draw(); };
-  const sh = (c, far) => far ? dk(c, .3) : c, at = (A, B, k) => [lerp(A[0], B[0], k), lerp(A[1], B[1], k)];
+  const ux = J.neck[0] - J.hip[0], uy = J.neck[1] - J.hip[1], ul = Math.hypot(ux, uy) || 1, nx = -uy / ul, ny = ux / ul, dx = -ux / ul, dy = -uy / ul, B = (f, d) => [J.neck[0] + nx * f + dx * d, J.neck[1] + ny * f + dy * d]; // on the body: f forward, d down from the neck
+  const knees = [(J.nK[0] + J.fK[0]) / 2 - J.hip[0], (J.nK[1] + J.fK[1]) / 2 - J.hip[1]], kl = Math.hypot(...knees) || 1, wv = clamp((o.tail || 0) * .1, -8, 8), len = 25, E = [J.hip[0] + knees[0] / kl * len + wv, J.hip[1] + knees[1] / kl * len], qx = -knees[1] / kl, qy = knees[0] / kl; J.E = E;
+  const c4 = (c, far) => far ? dk(c, .24) : c;
   const leg = (h, k, f, t, far) => {
-    const shorts = cls === 'boxer', thigh = () => bone('thigh', h, k, far, () => limb(x, shorts ? [at(h, k, .1), at(h, k, .8)] : [h, k], L.leg + (shorts ? 2.6 : cls === 'striker' ? .8 : 0), sh(L.low, far)));
-    if (!shorts) thigh();
-    bone('foot', f, t, far, () => { limb(x, [f, t], L.leg * .82, sh(L.boot, far)); });
-    bone('shin', k, f, far, () => { limb(x, [k, f], L.leg * .94, sh(cls === 'boxer' ? L.skin : cls === 'archer' ? '#f6f3ec' : L.low, far)); if (cls === 'striker') limb(x, [at(k, f, .55), f], L.leg * .9, sh('#f5efe2', far)); else if (cls !== 'archer') limb(x, [at(k, f, .4), f], L.leg * .98, sh(L.boot, far)); });
-    if (shorts) thigh();
+    const shorts = cls === 'boxer', wide = cls === 'striker' ? 1.5 : cls === 'archer' ? .5 : 0;
+    const thigh = () => bone('thigh', h, k, far, () => { if (shorts) { limb(x, h, k, L.leg, L.leg * .8, L.skin, far); limb(x, h, h, L.leg + 1.4, L.leg + 1.4, L.low, far); tube(x, mid(h, k, -.1), mid(h, k, .84), L.leg + 1.2, L.leg + 3.6, L.low, far); } else limb(x, h, k, L.leg + .6, L.leg + wide, L.low, far); });
+    const shoe = () => bone('foot', f, t, far, () => { const a = Math.atan2(t[1] - f[1], t[0] - f[0]), c = c4(L.boot, far), y = L.leg * .1; x.save(); x.translate(f[0], f[1]); x.rotate(a); shape(x, [[-6.4, -5], [2, -5.4], [7, -2.6], [13, -.6], [14.4, 3], [13.6, 6], [-6.6, 6]], c, 2.2, 1.8); line(x, [[-6.4, 5.6 + y], [13.4, 5.6 + y]], 1.5, cls === 'striker' ? c4('#e8e3d6', far) : dk(c, .4)); if (cls === 'archer') line(x, [[1, -2.6], [5, 2.6]], 1.5, c4('#4a78b8', far)); if (shorts) line(x, [[2, -4], [6, -.4]], 1.2, c4('#d8d4cc', far)); x.restore(); });
+    const shin = () => bone('shin', k, f, far, () => {
+      if (shorts) { limb(x, k, f, L.leg * .8, L.leg * .6, L.skin, far); limb(x, mid(k, f, .8), f, L.leg * .7, L.leg * .74, L.boot, far); }
+      else if (cls === 'wizard') { limb(x, k, f, L.leg, L.leg * .8, L.low, far); limb(x, mid(k, f, .3), f, L.leg * 1.04, L.leg * .98, L.boot, far); const q = mid(k, f, .24), z = mid(k, f, .4); limb(x, q, z, L.leg * 1.2, L.leg * 1.1, lt(L.boot, .14), far); }
+      else { if (cls === 'striker') limb(x, mid(k, f, .7), f, 4.6, 4.6, '#e9e4d8', far); tube(x, mid(k, f, .3), mid(k, f, cls === 'striker' ? .94 : 1), L.leg + wide, L.leg + wide * .8, L.low, far, true); limb(x, k, mid(k, f, .52), L.leg + wide, L.leg + wide * .9, L.low, far); const a = mid(k, f, .1), b = mid(k, f, .72); line(x, [[a[0] - 1.6, a[1]], [b[0] - 2.4, b[1]]], 1, dk(L.low, .5)); }
+    });
+    if (shorts) { shoe(); shin(); thigh(); } else { shoe(); thigh(); shin(); }
   };
   const arm = (s, e, h, t, far) => {
-    const sleeve = cls === 'wizard', a = Math.atan2(h[1] - e[1], h[0] - e[0]);
-    bone('upperArm', s, e, far, () => { limb(x, [s, e], L.arm, sh(sleeve ? L.top : L.skin, far)); if (cls === 'archer') limb(x, [s, at(s, e, .55)], L.arm + 1.4, sh(L.top, far)); if (cls === 'striker') limb(x, [s, at(s, e, .2)], L.arm + 1.4, sh(L.top, far)); });
-    bone('foreArm', e, h, far, () => { limb(x, [e, h], L.arm * .96, sh(sleeve ? L.top : L.skin, far)); if (cls === 'striker') limb(x, [at(e, h, .45), h], L.arm, sh('#f5efe2', far)); if (cls === 'archer' && far) limb(x, [at(e, h, .1), at(e, h, .75)], L.arm + .6, '#2a2636'); if (sleeve) limb(x, [at(e, h, .62), at(e, h, .8)], L.arm + 1.8, sh(L.trim, far)); if (cls === 'boxer') limb(x, [at(e, h, .3), at(e, h, .6)], L.arm + .6, sh('#fff6e4', far)); });
-    if (cls === 'wizard' && !far && show('prop')) wand(h, a);
-    bone(!far && o.open && art.handOpen ? 'handOpen' : 'hand', h, t, far, () => cls === 'boxer' ? glove(x, h, L.hr, a, sh(L.hand, far)) : fist(x, h, L.hr, a, sh(L.hand, far)));
+    const a = Math.atan2(h[1] - e[1], h[0] - e[0]), r = L.arm, sleeve = cls !== 'boxer';
+    bone('upperArm', s, e, far, () => { if (cls === 'boxer') { limb(x, s, e, r * 1.16, r * .86, L.skin, far); const q = mid(s, e, .45); line(x, [[q[0] - r * .2, q[1] + r * .5], [q[0] + r * .5, q[1] + r * .1]], 1, dk(L.skin, .5)); } else limb(x, s, e, r * 1.14, r * (cls === 'archer' ? .9 : 1.04), L.top, far); });
+    bone('foreArm', e, h, far, () => {
+      limb(x, e, h, r * (sleeve ? .98 : .9), r * (cls === 'wizard' ? 1.16 : cls === 'striker' ? 1.08 : .74), sleeve ? L.top : L.skin, far);
+      if (cls === 'striker') limb(x, mid(e, h, .6), mid(e, h, .86), r * 1.16, r * 1.2, L.trim, far); // turned-back white cuffs
+      if (cls === 'wizard') limb(x, mid(e, h, .66), mid(e, h, .84), r * 1.24, r * 1.28, L.trim, far);
+      if (cls === 'boxer') limb(x, mid(e, h, .42), mid(e, h, .8), r * .92, r * .88, '#e6e0d2', far);
+      if (cls === 'archer' && far) limb(x, mid(e, h, .12), mid(e, h, .72), r * 1.02, r * .92, '#3a3c46', false);
+    });
+    if (cls === 'wizard' && !far && show('prop')) { const e2 = [h[0] + Math.cos(a - .25) * 24, h[1] + S2(a - .25) * 24]; if (art.prop) part(x, art.prop, h, e2); else { line(x, [h, e2], 2.8, '#5d3a22'); line(x, [[h[0], h[1] - .5], [e2[0], e2[1] - .5]], 1.2, '#a8733f'); x.fillStyle = '#7fd4f5'; x.beginPath(); x.arc(e2[0], e2[1], 2.6, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(e2[0] + .3, e2[1] - .3, 1.3, 0, 7); x.fill(); } J.tip = e2; }
+    bone(!far && o.open && art.handOpen ? 'handOpen' : 'hand', h, t, far, () => cls === 'boxer' ? glove(x, h, L.hr, a, L.hand, far) : fist(x, h, L.hr, a, L.hand, far));
   };
-  const wand = (h, a) => { if (art.prop) return part(x, art.prop, h, [h[0] + Math.cos(a) * 24, h[1] + S2(a) * 24]); const e = [h[0] + Math.cos(a - .25) * 25, h[1] + S2(a - .25) * 25]; line(x, [h, e], 5.6); line(x, [h, e], 2.8, '#8a5a34'); x.fillStyle = C('#dff6ff'); x.strokeStyle = '#5cc8ff'; x.lineWidth = 2; x.beginPath(); x.arc(e[0], e[1], 3, 0, 7); x.fill(); x.stroke(); J.tip = e; };
-  const ux = J.neck[0] - J.hip[0], uy = J.neck[1] - J.hip[1], ul = Math.hypot(ux, uy) || 1, nx = -uy / ul, ny = ux / ul, dx = -ux / ul, dy = -uy / ul; // n = towards the front, d = down the body
-  const B = (f, d) => [J.neck[0] + nx * f + dx * d, J.neck[1] + ny * f + dy * d]; // a point on the body: f forward, d down from the neck
-  if (!show('back')) { /* not this one */ } else if (art.back) part(x, art.back, J.neck, J.hip);
-  else if (cls === 'archer') { const q = B(-13, 0), w = B(-11, L.to - 4); limb(x, [q, w], 5.4, '#20355f'); for (const i of [-4, 0, 4]) { line(x, [[q[0] + i, q[1]], [q[0] + i - 3, q[1] - 13]], 2, '#ffe9c2'); line(x, [[q[0] + i - 3, q[1] - 13], [q[0] + i - 2, q[1] - 9]], 3.6, L.trim); } }
-  const knees = [(J.nK[0] + J.fK[0]) / 2 - J.hip[0], (J.nK[1] + J.fK[1]) / 2 - J.hip[1]], kl = Math.hypot(...knees) || 1, wv = clamp((o.tail || 0) * .1, -8, 8), E = [J.hip[0] + knees[0] / kl * 24 + wv, J.hip[1] + knees[1] / kl * 24], qx = -knees[1] / kl, qy = knees[0] / kl;
-  if (cls === 'wizard' && !art.skirt && !art.torso && !o.only) poly(x, [[J.hip[0] + qx * 11, J.hip[1] + qy * 11], [E[0] + qx * 19 + wv, E[1] + qy * 19], [E[0] - qx * 17, E[1] - qy * 17], [J.hip[0] - qx * 11, J.hip[1] - qy * 11]], dk(L.top, .35));
+  if (show('back')) { // archer: quiver at the hip, behind the body
+    if (art.back) part(x, art.back, J.neck, J.hip); else if (cls === 'archer') { const q = B(-13, 17), w = B(-15, L.to + 12); for (const i of [-3, 0, 3]) { const a = [q[0] + i, q[1]], b = [q[0] + i - 4, q[1] - 11]; line(x, [a, b], 1.4, '#c9ccd6'); line(x, [b, mid(b, a, .4)], 2.6, i ? '#3f9fcf' : '#e8d44a'); } limb(x, q, w, 5, 4, '#33353f'); }
+  }
+  if (cls === 'wizard' && !art.skirt && !art.torso && !o.only) shape(x, [[J.hip[0] + qx * 11, J.hip[1] + qy * 11], [E[0] + qx * 18 + wv, E[1] + qy * 18], [E[0] - qx * 16, E[1] - qy * 16], [J.hip[0] - qx * 11, J.hip[1] - qy * 11]], dk(L.top, .45), 3);
   arm(J.fS, J.fE, J.fH, J.fP, true);
-  if (cls === 'archer' && show('prop')) { // the bow is always in the far hand
-    const e = J.fE, h = J.fH, l = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1, rx = (h[0] - e[0]) / l, ry = (h[1] - e[1]) / l, px = -ry, py = rx, b = 27, t1 = [h[0] + px * b - rx * 8, h[1] + py * b - ry * 8], t2 = [h[0] - px * b - rx * 8, h[1] - py * b - ry * 8], hold = [h[0] + rx * 3, h[1] + ry * 3];
-    if (!o.only) line(x, o.draw ? [t1, J.nH, t2] : [t1, t2], 1.4, '#fff6e0'); J.b1 = t1; J.b2 = t2;
+  if (cls === 'archer' && show('prop')) { // a modern recurve, always in the far hand
+    const e = J.fE, h = J.fH, l = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1, rx = (h[0] - e[0]) / l, ry = (h[1] - e[1]) / l, px = -ry, py = rx, at = (u, f) => [h[0] + px * u + rx * f, h[1] + py * u + ry * f], t1 = at(35, -7), t2 = at(-35, -7);
+    if (!o.only) line(x, o.draw ? [t1, J.nH, t2] : [t1, t2], .9, '#e8ecf4');
     if (art.prop) part(x, art.prop, t2, t1); else {
-      for (const [w, c] of [[7, INK], [4, C(L.trim)]]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; for (const [t, s] of [[t1, 1], [t2, -1]]) { x.beginPath(); x.moveTo(hold[0] + px * 7 * s, hold[1] + py * 7 * s); x.quadraticCurveTo(h[0] + px * 19 * s + rx * 9, h[1] + py * 19 * s + ry * 9, t[0] + rx * 2, t[1] + ry * 2); x.stroke(); } }
-      line(x, [[hold[0] - px * 8, hold[1] - py * 8], [hold[0] + px * 8, hold[1] + py * 8]], 7.4); line(x, [[hold[0] - px * 8, hold[1] - py * 8], [hold[0] + px * 8, hold[1] + py * 8]], 4.4, '#e8ecf4'); line(x, [hold, [hold[0] + rx * 19, hold[1] + ry * 19]], 3.6); line(x, [hold, [hold[0] + rx * 18, hold[1] + ry * 18]], 1.6, '#c9d2e4');
+      for (const s of [1, -1]) { for (const [w, c] of [[3.4, '#b9bfcb'], [1.4, '#eef1f6']]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(...at(13 * s, 4)); x.quadraticCurveTo(...at(27 * s, 6), ...at(33 * s, -5)); x.stroke(); } line(x, [at(33 * s, -5), at(35.5 * s, -9)], 2, '#8a919e'); }
+      line(x, [at(-15, 3), at(-7, 6.4), at(0, 3), at(7, 6.4), at(15, 3)], 5, '#23242c'); line(x, [at(-12, 4.4), at(-6, 6), at(0, 3.4), at(6, 6), at(12, 4.4)], 1.4, '#5b6070'); // riser
+      line(x, [at(0, 5), at(-1, 34)], 2.4, '#23242c'); line(x, [at(-1, 30), at(-1, 34.6)], 3.8, '#3f6fb0'); line(x, [at(-1, 9), at(9, -3)], 1.8, '#23242c'); line(x, [at(-1, 9), at(-11, -3)], 1.8, '#23242c'); line(x, [at(-9, 7), at(-10, 11)], 2.4, '#5b6070'); // long rod, side rods, sight
     }
-    if (o.draw) line(x, [J.nH, [h[0] + rx * 13, h[1] + ry * 13]], o.draw > 1 ? 3.6 : 2.2, o.draw > 1 ? '#fff3a8' : '#ffe9c2');
+    if (o.draw) line(x, [J.nH, at(0, 12)], o.draw > 1 ? 2.8 : 1.6, o.draw > 1 ? '#fff3a8' : '#e9e2c8');
   }
   leg(J.fHip, J.fK, J.fF, J.fT, true); leg(J.nHip, J.nK, J.nF, J.nT, false);
-  if (!show('torso')) { /* not this one */ } else if (art.torso) part(x, art.torso, J.hip, J.neck); else {
-    const body = g => { x.beginPath(); const pts = [B(-L.chest * .62 - g, 1 - g), B(L.chest * .62 + g, 1 - g), B(L.chest + g, 8), B(L.chest * .92 + g, 14), B(L.hip + g, L.to - 2), B(L.hip * .9 + g, L.to + 5 + g), B(-L.hip * .9 - g, L.to + 5 + g), B(-L.hip - g, L.to - 2), B(-L.chest * .92 - g, 14), B(-L.chest - g, 8)]; pts.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.closePath(); x.lineJoin = 'round'; };
-    body(0); x.strokeStyle = INK; x.lineWidth = 4.4; x.stroke(); const tc = C(L.top); x.fillStyle = dk(tc); x.fill();
-    x.save(); body(0); x.clip(); x.translate(-L.chest * .24, -2); body(-1); x.fillStyle = tc; x.fill(); x.translate(L.chest * .24, 2);
-    const P2 = (pts, c) => poly(x, pts.map(q => B(...q)), c, 0), L2 = (pts, w, c) => line(x, pts.map(q => B(...q)), w, c);
-    if (cls === 'boxer') { L2([[-2, 14], [6, 16.5], [15, 13]], 2, dk(L.skin, .5)); L2([[6, 16], [5.4, 24]], 1.6, dk(L.skin, .42)); L2([[-1, 20], [11, 20.4]], 1.4, dk(L.skin, .36)); P2([[-22, 24], [22, 24], [22, 40], [-22, 40]], L.low); P2([[-22, 22], [22, 22], [22, 27], [-22, 27]], L.trim); }
-    if (cls === 'striker') { P2([[1, -2], [7, -2], [4, 9]], L.skin); L2([[1, 0], [4, 9], [4, 24]], 1.8, dk(L.top, .6)); for (const d of [11, 16.4]) L2([[.6, d], [8, d]], 2.2, L.trim); P2([[-16, 21], [16, 21], [16, 26.4], [-16, 26.4]], '#2a2636'); L2([[-16, 21], [16, 21]], 1.4, L.trim); }
-    if (cls === 'archer') { P2([[-14, 5], [-14, 11], [14, 18], [14, 12]], L.trim); P2([[2, 1], [9, 2], [12, 14], [4, 17]], '#2a2636'); P2([[-14, 20], [14, 20], [14, 32], [-14, 32]], L.low); }
-    if (cls === 'wizard') { P2([[1, 0], [9, 0], [10, 30], [3, 30]], '#8c4a6b'); L2([[1, 0], [3, 30]], 1.8, L.trim); P2([[2, 0], [8, 0], [5, 7]], '#f5efe2'); for (const d of [11, 16, 21]) { const q = B(6.4, d); x.fillStyle = C(L.trim); x.beginPath(); x.arc(q[0], q[1], 1.4, 0, 7); x.fill(); } }
-    x.restore();
-    if (cls === 'striker') { const q = B(-3, L.to + 2), s = wv; limb(x, [q, [q[0] - 4 + s * .6, q[1] + 9], [q[0] - 6 + s, q[1] + 15]], 2, L.trim); }
-  }
-  if (!show('skirt')) { /* not this one */ } else if (cls === 'wizard') { if (art.skirt) part(x, art.skirt, J.hip, E); else if (!art.torso || o.only) { const M2 = [J.hip[0] + knees[0] / kl * 21, J.hip[1] + knees[1] / kl * 21]; poly(x, [[J.hip[0] - qx * 1, J.hip[1] - qy * 1], [M2[0] - qx * 5 + wv * .4, M2[1] - qy * 5], [M2[0] - qx * 19 + wv, M2[1] - qy * 19], [J.hip[0] - qx * 11, J.hip[1] - qy * 11]], L.top); } }
-  else if (art.skirt) part(x, art.skirt, J.hip, E);
-  const hk = { x: 'headOut', o: 'headHurt', '!': 'headShout' }[o.mood], hp = art[hk] || art.head;
-  if (!show('head')) { /* not this one */ } else if (hp) part(x, hp, J.neck, J.head); else {
-    if (cls === 'wizard') { x.save(); poly(x, [B(-12, -5), B(-9, 5), B(9, 5), B(11, -4), B(2, 2)], L.top, 3); x.restore(); }
-    x.save(); x.translate(J.head[0], J.head[1]); x.rotate(J.tilt); head(x, cls, L, o.mood, o.tail); x.restore();
-  }
+  if (show('torso')) { if (art.torso) part(x, art.torso, J.hip, J.neck); else {
+    const C = L.chest, Hp = L.hip, T = L.to, P2 = (pts, c, k, hi) => shape(x, pts.map(q => B(...q)), c, k || 1.6, hi), L2 = (pts, w, c) => line(x, pts.map(q => B(...q)), w, c);
+    if (cls === 'boxer') {
+      P2([[-9, 0], [9, 0], [C, 5], [C + 1, 13], [Hp + 2, T - 4], [Hp + 1, T + 3], [-Hp - 1, T + 3], [-Hp - 2, T - 4], [-C - 1, 13], [-C, 5]], L.skin, 7, 1.7); const d = dk(L.skin, .42);
+      L2([[-12, 12], [-3, 15.4], [4, 14], [12, 15.2], [17, 11]], 1.5, d); L2([[4, 5], [4, 14], [3.4, 24]], 1.2, d); L2([[-4, 18.4], [11, 18.6]], 1, d); L2([[-4, 22], [10, 22.2]], 1, d); L2([[-13, 3], [-4, 4.4]], 1, d);
+      P2([[-Hp - 1.6, T - 4.4], [Hp + 1.6, T - 4.4], [Hp + 2.6, T + 6], [-Hp - 2.6, T + 6]], L.low, 4); P2([[-Hp - 1.6, T - 5], [Hp + 1.6, T - 5], [Hp + 1.6, T - 1], [-Hp - 1.6, T - 1]], L.trim, 3, 1.6);
+    } else if (cls === 'striker') { // traditional jacket: high collar, knotted buttons, white shirt showing below
+      P2([[-Hp - 1, T - 1], [Hp + 1, T - 1], [Hp + 3, T + 7.4], [-Hp - 3, T + 7.4]], L.trim === '#f1ece0' ? '#ece6d8' : L.trim, 3); P2([[-6, -1], [7, -1], [C, 4], [C + .4, 11], [Hp + 1.6, T - 5], [Hp + 3, T + 5], [-Hp - 3, T + 5], [-Hp - 1.4, T - 5], [-C, 11], [-C, 4]], L.top, 5.4, 1.8);
+      const d = dk(L.top, .5); L2([[4, 1], [4.6, 12], [4.4, T + 5]], 1.1, d); for (const q of [6, 12, 18, 24]) { L2([[1, q], [8, q]], 1.5, L.trim); L2([[4.4, q], [4.6, q]], 2.4, L.trim); } L2([[-9, 12], [-5, 16]], 1, d); L2([[-10, 20], [-4, 18.4]], 1, d); L2([[-11, T + 1], [-7, T - 3]], 1, d); P2([[-5, -3.4], [6, -3.4], [7, 1.6], [4, 3], [-5.4, 1.6]], L.top, 2); L2([[-5, -3], [6, -3]], 1.4, L.trim);
+    } else if (cls === 'archer') { // white team top, grey chest guard on a black strap
+      P2([[-6, -1], [6, -1], [C, 4], [C, 11], [Hp + 1, T - 6], [Hp + 2, T + 4], [-Hp - 2, T + 4], [-Hp - 1, T - 6], [-C, 11], [-C, 4]], L.top, 5, 0); const d = dk(L.top, .3); L2([[-8, 14], [-4, 19]], 1, d); L2([[-9, T], [-5, T - 5]], 1, d); L2([[-10, 5], [-13, 16]], 1.6, '#33353f'); L2([[-13, 16], [2, 19]], 1.8, '#33353f');
+      P2([[2, 2], [9, 1.4], [13.4, 6], [12.4, 15], [9, 20], [1, 18.6], [.4, 9]], L.trim, 2.4, 1.6); L2([[9.6, 2], [12.8, 7], [11.8, 15], [9, 19.6]], 1.6, '#33353f'); P2([[-3.4, -2], [5.4, -2], [6.6, 2], [2, 4], [-4, 2]], '#f6f7fa', 1.6);
+    } else { // long coat over a waistcoat
+      P2([[-6, -1], [6, -1], [C, 4], [C, 11], [Hp + 1, T - 5], [Hp + 1.6, T + 3], [-Hp - 1.6, T + 3], [-Hp - 1, T - 5], [-C, 11], [-C, 4]], L.top, 5, 1.8); P2([[1, 0], [7.6, 0], [9.4, 12], [8.4, T + 2], [2, T + 2], [1, 12]], '#8a4260', 2); P2([[1.6, -1], [7, -1], [4.6, 7]], '#f1ece0', .8); for (const q of [11, 16, 21]) L2([[5, q], [5.1, q]], 2, L.trim); L2([[.6, 0], [.6, 12], [1.6, T + 2]], 1.4, L.trim); L2([[8, 1], [10, 12], [9, T + 2]], 1.4, L.trim); const d = dk(L.top, .5); L2([[-9, 13], [-5, 17]], 1, d); P2([[-Hp - 1.4, T - 4], [Hp + 1.4, T - 4], [Hp + 1.4, T - .4], [-Hp - 1.4, T - .4]], '#5d3a22', 2); P2([[3, T - 5], [7, T - 5], [7, T + .4], [3, T + .4]], L.trim, 1);
+    }
+  } }
+  if (show('skirt')) { if (art.skirt) part(x, art.skirt, J.hip, E); else if (cls === 'wizard' && (!art.torso || o.only)) { const M = [J.hip[0] + knees[0] / kl * 22, J.hip[1] + knees[1] / kl * 22], at = (q, k, w) => [q[0] + qx * k + (w || 0), q[1] + qy * k]; shape(x, [at(J.hip, 1), at(M, -3, wv * .4), at(M, -8, wv * .6), at(M, -19, wv), at(J.hip, -12)], L.top, 4, 1.8); line(x, [at(J.hip, 1), at(M, -3, wv * .4)], 1.4, L.trim); line(x, [at(J.hip, -6), at(M, -12, wv * .8)], 1, dk(L.top, .5)); } }
+  if (show('head')) { const hp = art[{ x: 'headOut', o: 'headHurt', '!': 'headShout' }[o.mood]] || art.head; if (hp) part(x, hp, J.neck, J.head); else { x.save(); x.translate(J.head[0], J.head[1]); x.rotate(J.tilt); head(x, cls, L, o.mood, o.tail); x.restore(); if (cls === 'wizard') shape(x, [B(-8, -4), B(-3, 1), B(4, 3), B(9, -2), B(9, 4), B(-7, 5)], L.top, 2, 1.6); } }
   arm(J.nS, J.nE, J.nH, J.nP, false);
-  if (o.bones) { const Q = (a, b, c) => line(x, [J[a], J[b]], 1.6, c); paint = null; for (const [a, b] of [['hip', 'neck'], ['neck', 'head'], ['nS', 'nE'], ['nE', 'nH'], ['nHip', 'nK'], ['nK', 'nF'], ['nF', 'nT']]) Q(a, b, '#e5343f'); for (const [a, b] of [['fS', 'fE'], ['fE', 'fH'], ['fHip', 'fK'], ['fK', 'fF'], ['fF', 'fT']]) Q(a, b, '#2f7fd0'); for (const k of ['hip', 'neck', 'head', 'nS', 'nE', 'nH', 'nK', 'nF', 'fS', 'fE', 'fH', 'fK', 'fF']) { x.fillStyle = '#fff'; x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.arc(J[k][0], J[k][1], 1.9, 0, 7); x.fill(); x.stroke(); } }
-  paint = wash = null; x.restore();
-  const w = q => [q[0] * o.size * o.face, (q[1] - low) * o.size]; return { near: w(J.nP), far: w(J.fP), head: w(J.head), foot: w(J.nT), tip: J.tip ? w(J.tip) : w(J.nP), J, low, E };
+}
+
+/* ---------- from body to sprite ----------
+   The body is drawn small, gets one dark outline, and is then blown up without smoothing. */
+const SPRITE = 1.7, BOX = { l: 92, r: 92, t: 156, b: 26 }; let work = null, edge = null;
+const sheet = (c, w, h) => { c = c || document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } else c.getContext('2d').clearRect(0, 0, w, h); return c; };
+function figure(x, cls, p, o) { // origin = the floor point under the fighter
+  const L = o.alt ? Object.assign({}, LOOK[cls], ALT[cls]) : LOOK[cls], J = skeleton(L, p), art = o.plain ? {} : ART[cls] || {}, sole = 6;
+  let low = -1e9; const see = (q, r) => { low = Math.max(low, q[1] + r); };
+  if (o.air) low = (L.th + L.sh) * 0.95 + sole; else { see(J.nF, sole); see(J.fF, sole); see(J.nK, L.leg); see(J.fK, L.leg); see(J.hip, L.hip); see(J.neck, L.chest * .8); see(J.head, 12); }
+  x.save(); x.scale(o.size * o.face, o.size);
+  if (o.only) { x.translate(0, -low); body(x, cls, L, J, art, o); }
+  else {
+    const k = o.fine || SPRITE, w = Math.round((BOX.l + BOX.r) * k), h = Math.round((BOX.t + BOX.b) * k); work = sheet(work, w, h); const a = work.getContext('2d'); a.save(); a.scale(k, k); a.translate(BOX.l, BOX.t - low); body(a, cls, L, J, art, o); a.restore();
+    const wash = o.flash ? 'rgba(255,255,255,.8)' : o.frozen ? 'rgba(150,222,250,.62)' : o.grey ? 'rgba(96,90,120,.5)' : ''; if (wash) { a.globalCompositeOperation = 'source-atop'; a.fillStyle = wash; a.fillRect(0, 0, w, h); a.globalCompositeOperation = 'source-over'; }
+    edge = sheet(edge, w, h); const b = edge.getContext('2d'), n = Math.max(1, Math.round(k * .62)); for (const [dx, dy] of [[n, 0], [-n, 0], [0, n], [0, -n]]) b.drawImage(work, dx, dy); b.globalCompositeOperation = 'source-in'; b.fillStyle = '#120c1c'; b.fillRect(0, 0, w, h); b.globalCompositeOperation = 'source-over'; b.drawImage(work, 0, 0);
+    x.imageSmoothingEnabled = !!o.fine; x.drawImage(edge, -BOX.l, -BOX.t, BOX.l + BOX.r, BOX.t + BOX.b); x.imageSmoothingEnabled = true; x.translate(0, -low);
+  }
+  if (o.bones) { const Q = (a, b, c) => line(x, [J[a], J[b]], 1.4, c); for (const [a, b] of [['hip', 'neck'], ['neck', 'head'], ['nS', 'nE'], ['nE', 'nH'], ['nHip', 'nK'], ['nK', 'nF'], ['nF', 'nT']]) Q(a, b, '#ff3b4e'); for (const [a, b] of [['fS', 'fE'], ['fE', 'fH'], ['fHip', 'fK'], ['fK', 'fF'], ['fF', 'fT']]) Q(a, b, '#38b6ff'); for (const k of ['hip', 'neck', 'head', 'nS', 'nE', 'nH', 'nK', 'nF', 'fS', 'fE', 'fH', 'fK', 'fF']) { x.fillStyle = '#fff'; x.strokeStyle = INK; x.lineWidth = .8; x.beginPath(); x.arc(J[k][0], J[k][1], 1.6, 0, 7); x.fill(); x.stroke(); } }
+  x.restore(); const w = q => [q[0] * o.size * o.face, (q[1] - low) * o.size]; return { near: w(J.nP), far: w(J.fP), head: w(J.head), foot: w(J.nT), tip: J.tip ? w(J.tip) : w(J.nP), J, low, E: J.E };
 }
 function face(x, cls, o) { // just the head, centred on 0,0, for name plates
-  const art = ART[cls] || {}, L = o.alt ? Object.assign({}, LOOK[cls], ALT[cls]) : LOOK[cls], hp = o.mood === 'x' && art.headOut || art.head;
-  if (o.grey) { paint = c => mix(c, '#6d6684', .6); wash = 'rgba(109,102,132,.6)'; }
-  if (hp) part(x, hp, [0, L.hd * .86], [0, 0]); else head(x, cls, L, o.mood, 0);
-  paint = wash = null;
+  const art = ART[cls] || {}, L = o.alt ? Object.assign({}, LOOK[cls], ALT[cls]) : LOOK[cls], hp = o.mood === 'x' && art.headOut || art.head; x.save(); if (o.grey) x.globalAlpha *= .5;
+  if (hp) part(x, hp, [0, L.hd], [0, 0]); else head(x, cls, L, o.mood, 0); x.restore();
 }
-root.FIGURE = { face, LOOK, ALT, IDLE, SHEET, PARTS, ART, load, animate, skeleton, figure, head, poly, line, limb, blob, mix, INK };
+root.FIGURE = { face, LOOK, ALT, IDLE, SHEET, PARTS, ART, load, animate, skeleton, figure, head, poly, line, limb, mix, INK };
 })(globalThis);

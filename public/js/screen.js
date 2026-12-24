@@ -1,0 +1,200 @@
+// screen.js: the big screen. It runs the whole game: who is playing, the fight, the cup and the picture.
+// Phones only send thumbs and choices (see pad.js).
+{
+const $ = id => document.getElementById(id), stage = $('stage'), canvas = $('c'), x = canvas.getContext('2d');
+const R = RULES, P = PICTURE, C = CONTROLS, A = SOUND, F = FIGURE;
+const ARENA = { w: 1000, d: 130, m: 40, big: true }, POINTS = [5, 3, 2, 1], CUP = 3, KEYS = 'keys';
+const CARD = ['#e0a800', '#d9483c', '#3f9fcf', '#7fb53c'];
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+const CHOICES = { mode: [['cup', 'Cup of 3'], ['single', 'One fight']], size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
+const set = { mode: 'cup', size: 4, level: 'easy' };
+{ const old = store('la-set') || {}; for (const k in CHOICES) if (CHOICES[k].some(c => c[0] === old[k])) set[k] = old[k]; }
+
+/* ---------- who is here ----------
+   Four seats. A seat holds a phone's id or 'keys', and outlives a lost connection. */
+const seats = [null, null, null, null], pads = new Map(); // pads: every connected phone, seated or not
+let phase = 'lobby', S = null, game = null, fit = { w: 0 }, T = 0, last = 0, acc = 0, slow = 0, pre = 0, after = 0, sharp = 2, paused = '';
+const people = () => seats.filter(Boolean), allReady = () => people().length > 0 && people().every(s => s.ready || s.away);
+function sit(who) {
+  let i = seats.findIndex(s => s && s.who === who); if (i >= 0) { seats[i].away = false; return i; }
+  i = seats.indexOf(null); if (i < 0) return -1;
+  const used = people().map(s => s.cls), was = game && game.men[i];
+  seats[i] = { who, cls: was ? was.cls : R.ORDER.find(c => !used.includes(c)) || R.ORDER[0], ready: false, away: false, seen: performance.now(), m: [0, 0, 0, 0], n: 0, seq: 0, echo: 0, echoAt: 0, rtt: 0 };
+  return i;
+}
+function leave(i) { seats[i] = null; if (phase === 'fight' && !people().length) quit(); changed(); }
+const turn = (s, d) => { s.cls = R.ORDER[(R.ORDER.indexOf(s.cls) + d + R.ORDER.length) % R.ORDER.length]; };
+function choose(k, v) { if (!CHOICES[k] || !CHOICES[k].some(c => c[0] === v)) return; set[k] = v; store('la-set', set); changed(); }
+
+/* ---------- phones ---------- */
+const room = store('la-room') || { code: NET.code(), id: NET.id() }; let net = null, online = false;
+function open() {
+  store('la-room', room); drawCode();
+  net = NET.connect({ role: 'screen', room: room.code, id: room.id, open() { online = true; changed(); },
+    message(m) { if (Array.isArray(m)) heard(m[0], m[1]); else if (m.k === 'join') { pads.set(m.id, true); const s = seats.find(q => q && q.who === m.id); if (s) { s.away = false; s.seen = performance.now(); s.seq = s.n = 0; } changed(); } else if (m.k === 'left') { pads.delete(m.id); const s = seats.find(q => q && q.who === m.id); if (s) lost(s); changed(); } },
+    down(code) { online = false; if (code === 4001) { room.code = NET.code(); setTimeout(open, 50); return false; } if (code === 4002) { why('This game was opened in another tab.'); return false; } changed(); } });
+}
+function lost(s) { s.away = true; s.awayAt = performance.now(); s.m = [0, 0, 0, 0]; }
+function heard(id, m) {
+  if (!m || typeof m !== 'object') return; pads.set(id, true); const now = performance.now(); let i = seats.findIndex(s => s && s.who === id), s = seats[i];
+  if (s) { s.seen = now; if (s.away) { s.away = false; changed(); } if (Number.isFinite(m.t)) { s.echo = m.t; s.echoAt = now; } if (Number.isFinite(m.r)) s.rtt = Math.max(0, Math.min(9999, Math.round(m.r))); }
+  if (m.k === 'want') { sit(id); changed(); return; }
+  if (!s) return;
+  if (m.k === 'in') {
+    if (Array.isArray(m.m) && m.q > s.seq) { s.seq = m.q; const n = v => Math.max(-1, Math.min(1, +v || 0)); s.m = [n(m.m[0]), n(m.m[1]), m.m[2] ? 1 : 0, m.m[3] ? 1 : 0]; }
+    if (Array.isArray(m.p)) for (const p of m.p) if (Array.isArray(p) && p[0] > s.n) { s.n = p[0]; press(i, p[1]); }
+  } else act(i, m);
+}
+const MOVES = ['atk', 'jump', 'tap', 'up', 'down', 'hold'];
+function press(i, k) { if (phase !== 'fight' || paused || pre > 0 || !MOVES.includes(k)) return; const f = S.f.find(q => q.seat === i); if (f && f.human && !f.auto) S.press(f, k); }
+function act(i, m) { // a choice made on a phone or the keyboard
+  const s = seats[i];
+  if (m.k === 'turn' && phase !== 'fight') turn(s, m.d < 0 ? -1 : 1); else if (m.k === 'ready') { s.ready = !!m.on; if (phase === 'board' && allReady()) return next(); }
+  else if (m.k === 'set' && phase === 'lobby') return choose(m.key, m.v);
+  else if (m.k === 'go') { if (phase === 'lobby') { if (allReady()) return begin(); } else if (phase === 'podium') return begin(); }
+  else if (m.k === 'lobby' && phase === 'podium') return lobby();
+  else if (m.k === 'pause') return pause('Player ' + (i + 1) + ' paused the game.'); else if (m.k === 'resume') return resume();
+  else if (m.k === 'quit' && paused) return quit(); else if (m.k === 'leave') return leave(i); else return;
+  changed();
+}
+function tell(hud) { // to every phone: what it should show. hud = just the numbers that move
+  if (!online || !pads.size) return; const now = performance.now(), out = [];
+  const base = hud ? null : { k: 'state', phase: paused ? 'paused' : phase, set, can: allReady(), fight: game ? [game.i + 1, game.n] : [0, 0], why: paused, seats: seats.map((s, i) => s ? { c: s.cls, r: s.ready, a: s.away } : phase === 'lobby' && i >= cpuFrom() ? null : 0) };
+  for (const id of pads.keys()) {
+    const i = seats.findIndex(s => s && s.who === id), s = seats[i], f = S && S.f.find(q => q.seat === i);
+    if (hud) { if (s) out.push([id, { k: 'hud', hp: f ? Math.round(100 * Math.max(0, f.hp) / f.max) : 0, mp: f ? Math.round(f.mp) : 0, e: s.echo, w: Math.round(now - s.echoAt) }]); }
+    else out.push([id, Object.assign({ seat: i, in: !!(f && f.human), out: !!(f && f.st === 'ko'), cls: s ? s.cls : null, now: f ? f.cls : null, ready: !!(s && s.ready), points: game && game.men[i] ? game.men[i].points : 0, place: game && game.men[i] ? game.men[i].place : 0 }, base)]);
+  }
+  for (let a = 0; a < out.length; a += 6) net.send(out.slice(a, a + 6));
+}
+const cpuFrom = () => Math.max(set.size, people().length);
+
+/* ---------- the game: one fight, or a cup of three ---------- */
+function begin() { if (!people().length) return; game = { n: set.mode === 'cup' && set.level !== 'practice' ? CUP : 1, i: 0, men: [null, null, null, null] }; fightNow(); }
+function fightNow() {
+  const free = R.ORDER.filter(c => !people().some(s => s.cls === c)).sort(() => Math.random() - .5), total = Math.max(set.size, people().length);
+  let need = total - people().length;
+  seats.forEach((s, i) => {
+    let m = game.men[i]; if (!m && (s || need > 0)) m = game.men[i] = { seat: i, cls: '', points: 0, kos: 0, dealt: 0, place: 0 }; if (!m) return;
+    if (s) m.cls = s.cls; else { need--; if (!m.cls) m.cls = free.pop() || R.ORDER[i]; } m.human = !!s;
+  });
+  const men = game.men.filter(Boolean), seen = {};
+  S = R.create({ fighters: men.map(m => ({ cls: m.cls, human: m.human })), level: set.level, seed: Math.random() * 1e9 | 0, w: ARENA.w, d: ARENA.d });
+  S.f.forEach((f, k) => { const m = men[k]; f.seat = f.tint = m.seat; f.alt = !!seen[m.cls]; seen[m.cls] = 1; f.tag = m.human ? 'P' + (m.seat + 1) : ''; f.name = (m.human ? 'P' + (m.seat + 1) + ' ' : 'CPU ') + f.c.name; f.note = game.n > 1 ? m.points + ' pts' : ''; });
+  people().forEach(s => { s.ready = false; s.m = [0, 0, 0, 0]; }); C.clear(); paused = ''; pre = 130; after = 0; slow = 0; acc = 0; P.reset(S); go('fight');
+}
+function finish() {
+  R.ranking(S).forEach(({ f, place }) => { const m = game.men[f.seat]; m.place = place; m.got = POINTS[place - 1]; m.points += m.got; m.kos += f.kos; m.dealt += f.dealt; m.k = f.kos; m.alt = f.alt; });
+  game.i++; go(game.i < game.n ? 'board' : 'podium');
+}
+const next = () => { if (phase === 'board') fightNow(); };
+function lobby() { game = null; S = null; people().forEach(s => s.ready = false); go('lobby'); }
+function quit() { paused = ''; lobby(); }
+function pause(w) { if (phase !== 'fight' || paused) return; paused = w; C.clear(); layers(); changed(); }
+function resume() { if (!paused) return; paused = ''; last = performance.now(); layers(); changed(); }
+const standing = () => game.men.filter(Boolean).sort((a, b) => b.points - a.points || b.kos - a.kos || b.dealt - a.dealt);
+function go(p) { phase = p; layers(); changed(); }
+
+/* ---------- menus ---------- */
+const layers = () => { for (const k of ['lobby', 'board', 'podium']) $(k).hidden = phase !== k; $('paused').hidden = !paused; if (paused) why(paused); };
+const why = t => { $('pause-why').textContent = t; $('paused').hidden = false; };
+const title = m => (m.human ? 'P' + (m.seat + 1) + ' ' : 'CPU ') + R.CLASSES[m.cls].name;
+let faces = [], drawn = '';
+function portrait(cv, cls, o) { faces.push({ cv, cls, o: o || {} }); }
+function changed() { tell(false); draw(); }
+function draw() {
+  const key = JSON.stringify([phase, paused, set, online, seats.map(s => s && [s.who === KEYS, s.cls, s.ready, s.away, s.rtt > 0 && phase === 'lobby' ? Math.round(s.rtt / 5) : 0]), game && [game.i, game.men]]); if (key === drawn) return; drawn = key; faces = [];
+  if (phase === 'lobby') {
+    for (const k in CHOICES) $(k).innerHTML = CHOICES[k].map(([v, t]) => `<button data-v="${v}" aria-pressed="${set[k] === v}">${t}</button>`).join('');
+    const from = cpuFrom();
+    $('seats').innerHTML = seats.map((s, i) => s
+      ? `<div class="seat" style="--c:${CARD[i]}"><canvas class="on"></canvas><i>P${i + 1}</i><div><b>${R.CLASSES[s.cls].name}</b>${s.away ? 'Lost connection' : s.ready ? '<span class="ok">Ready</span>' : s.who === KEYS ? 'A, D choose. J ready' : 'Choosing'}${s.who !== KEYS && !s.away && s.rtt ? `<br>Delay ${s.rtt} ms` : ''}</div></div>`
+      : `<div class="seat free"><div><b>${i < from ? 'Computer' : 'Empty'}</b>${i < from ? 'Until someone joins' : 'Join any time'}</div></div>`).join('');
+    [...$('seats').children].forEach((el, i) => seats[i] && portrait(el.querySelector('canvas'), seats[i].cls, { alt: seats.findIndex(s => s && s.cls === seats[i].cls) < i }));
+    $('fight').disabled = !people().length; $('fight').textContent = people().length ? 'Fight' : 'Join first'; $('scan').textContent = online ? 'Scan to play' : 'Connecting';
+  }
+  if (phase === 'board') {
+    $('b-title').textContent = `After fight ${game.i} of ${game.n}`;
+    $('b-rows').innerHTML = standing().map(m => `<tr style="--c:${P.PLAYER[m.seat]}"><td><i></i>${title(m)}</td><td>${m.place}</td><td>${m.k}</td><td>+${m.got}</td><td>${m.points}</td></tr>`).join('');
+    $('b-hint').textContent = `Change fighter if you like, then press Ready. ${people().filter(s => s.ready).length} of ${people().length} ready.`;
+  }
+  if (phase === 'podium') {
+    const st = standing(), cup = game.n > 1; $('p-title').textContent = title(st[0]) + (cup ? ' wins the cup' : ' wins'); $('p-sub').textContent = cup && st[1] && st[1].points === st[0].points ? 'Level on points, so ' + (st[0].kos > st[1].kos ? 'more knockouts' : 'more damage dealt') + ' decided it.' : '';
+    const top = cup ? st : st.slice().sort((a, b) => a.place - b.place), order = [top[1], top[0], top[2], top[3]].filter(Boolean), H = [86, 68, 56, 48];
+    $('steps').innerHTML = order.map(m => { const k = top.indexOf(m); return `<div style="--c:${P.PLAYER[m.seat]};--h:${H[k]}"><canvas></canvas><p><b>${title(m)}</b>${cup ? m.points + ' points' : ['1st', '2nd', '3rd', '4th'][m.place - 1]}</p></div>`; }).join('');
+    [...$('steps').children].forEach((el, i) => portrait(el.querySelector('canvas'), order[i].cls, { win: top.indexOf(order[i]) === 0, alt: order[i].alt }));
+  }
+}
+function drawFaces() {
+  for (const q of faces) {
+    const w = q.cv.clientWidth, h = q.cv.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w) continue; if (q.cv.width !== Math.round(w * d)) { q.cv.width = Math.round(w * d); q.cv.height = Math.round(h * d); }
+    const y = q.cv.getContext('2d'), k = q.cv.width / 107; y.setTransform(k, 0, 0, k, 0, 0); y.clearRect(0, 0, 200, 300); const H = q.cv.height / k, up = q.o.win ? Math.abs(Math.sin(T * .09)) * 7 : 0;
+    P.portrait(y, q.cls, q.cls === 'boxer' ? 46 : 50, H - 12 - up, (q.cls === 'boxer' ? .84 : 1) * Math.min(1.12, H / 122), T, null, q.o);
+  }
+}
+for (const k in CHOICES) $(k).onclick = e => { const b = e.target.closest('button'); if (b) { A.event({ k: 'tap' }); choose(k, k === 'size' ? +b.dataset.v : b.dataset.v); } };
+$('fight').onclick = begin; $('next').onclick = next; $('again').onclick = begin; $('lobby-go').onclick = lobby; $('resume').onclick = resume; $('quit').onclick = quit;
+$('how-open').onclick = () => $('how').hidden = false; $('how-go').onclick = () => $('how').hidden = true;
+function drawCode() {
+  $('code').textContent = room.code; const q = qrcode(0, 'M'); q.addData(`${location.origin}/pad?c=${room.code}`); q.make(); const n = q.getModuleCount(), c = $('qr'), s = 12; c.width = c.height = n * s; const y = c.getContext('2d'); y.fillStyle = '#fff6e4'; y.fillRect(0, 0, n * s, n * s); y.fillStyle = '#221a33'; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (q.isDark(a, b)) y.fillRect(b * s, a * s, s, s);
+}
+
+/* ---------- keyboard ---------- */
+const mine = () => seats.findIndex(s => s && s.who === KEYS);
+C.press = k => press(mine(), k);
+addEventListener('keydown', e => {
+  A.wake(); if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(), i = mine();
+  if (!$('how').hidden) { if (k === 'escape' || k === 'enter') { e.preventDefault(); $('how').hidden = true; } return; }
+  if (k === 'escape') { if (paused) resume(); else if (phase === 'fight') pause('Press Escape to carry on.'); else if (phase === 'lobby' && i >= 0) leave(i); return; }
+  if (phase === 'fight') { if (!paused && i >= 0 && C.key(e, true)) e.preventDefault(); return; }
+  if (e.repeat) return;
+  if (k === 'enter' && e.target.tagName !== 'BUTTON') { if (phase === 'lobby') begin(); else if (phase === 'board') next(); else begin(); return; }
+  if (i < 0) { if (k === 'j' && phase !== 'podium') { sit(KEYS); changed(); } return; }
+  if (k === 'a' || k === 'arrowleft') act(i, { k: 'turn', d: -1 }); else if (k === 'd' || k === 'arrowright') act(i, { k: 'turn', d: 1 }); else if (k === 'j') { if (phase === 'lobby' && seats[i].ready && allReady()) begin(); else act(i, { k: 'ready', on: phase === 'lobby' ? true : !seats[i].ready }); }
+});
+addEventListener('keyup', e => C.key(e, false)); addEventListener('blur', () => C.clear()); addEventListener('pointerdown', () => A.wake());
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause('The big screen was hidden.'); });
+
+/* ---------- the clock ---------- */
+function size() { const was = fit; fit = FIT(stage, canvas, { sharp, least: 640 }); if (fit.w !== was.w || fit.h !== was.h || fit.k !== was.k) P.resize(fit.w, fit.h, fit.k); C.layout(fit.w, fit.h, fit.pad); }
+function advance() {
+  const now = performance.now();
+  for (const f of S.f) {
+    const s = seats[f.seat]; f.auto = f.human && (!s || s.away); if (!f.human || f.auto) continue; if (s.who === KEYS) { C.read(f.in, now); continue; }
+    f.in.mx = s.m[0]; f.in.mz = s.m[1]; f.in.run = !!s.m[2]; f.in.def = !!s.m[3];
+  }
+  S.step(); let news = false;
+  for (const e of S.ev) { P.event(e, S); A.event(e); if (e.k === 'ko') { slow = S.over || S.f.filter(f => f.st !== 'ko').length < 2 ? 40 : e.human ? 26 : 12; news = true; } if (e.k === 'over') { after = 190; A.event({ k: 'won' }); } }
+  S.ev.length = 0; P.tick(S); if (news) changed();
+}
+let shots = 0, busy = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const dt = Math.min(80, now - last || 16); last = now; T++;
+  if (phase === 'fight') { busy += dt; if (++shots === 120) { if (busy / 120 > 21 && sharp > 1) { sharp = Math.max(1, sharp - .5); size(); } shots = busy = 0; } }
+  if (phase === 'fight' && !paused) {
+    const idle = !S.over && !S.f.some(f => f.human && f.st !== 'ko'); // nobody left to play: hurry up
+    acc += dt * (slow > 0 ? .34 : idle ? 2.4 : 1); if (slow > 0) slow -= dt / 16.7; let n = 0;
+    while (acc >= 1000 / 60 && n++ < 6) { acc -= 1000 / 60; if (pre > 0) { if (pre === 34) A.event({ k: 'bell' }); pre--; P.tick(S); } else { advance(); if (after > 0 && --after === 0) { finish(); break; } } } if (n > 6) acc = 0;
+  }
+  x.setTransform(fit.k, 0, 0, fit.k, 0, 0); P.scene(x, phase === 'lobby' || phase === 'podium' ? null : S, S ? S.t : T);
+  if (S && phase === 'fight') {
+    P.hud(x, S, 12, 12); const mid = fit.w / 2;
+    if (pre > 0) P.label(x, pre > 34 ? (game.n > 1 ? `Fight ${game.i + 1} of ${game.n}` : S.practice ? 'Practice' : 'Get ready') : 'Fight!', mid, fit.h * .36, pre > 34 ? 34 : 34 + (34 - pre) * .8, pre > 34 ? '#fff6e4' : '#ffd23f');
+    if (S.over && after < 150) P.label(x, S.winner ? S.winner.name + ' wins' : 'Double knockout', mid, fit.h * .33, 34, S.winner ? P.PLAYER[S.winner.tint] : '#fff6e4');
+    if (S.practice && pre <= 0) P.label(x, 'Practice: nobody can be knocked out. Pause to end it.', mid, 60, 12, '#fff6e4');
+    const gone = seats.map((s, i) => s && s.away ? 'P' + (i + 1) : '').filter(Boolean); if (gone.length) P.label(x, gone.join(', ') + ' lost connection. The computer is standing in.', mid, 60, 12, '#fff6e4');
+  } else drawFaces();
+}
+setInterval(() => { // once every 200 ms in a fight, once a second otherwise
+  const now = performance.now(); T200++; if (phase === 'fight' && !paused || T200 % 5 === 0) tell(true);
+  let hit = false; seats.forEach((s, i) => { if (!s || s.who === KEYS) return; if (!s.away && now - s.seen > 4000) { lost(s); hit = true; } if (s.away && phase === 'lobby' && now - s.awayAt > 15000) { seats[i] = null; hit = true; } });
+  if (hit) { if (phase === 'fight' && !paused && people().length && people().every(s => s.away)) pause('Every phone has lost its connection.'); changed(); } else if (T200 % 10 === 0) draw();
+  $('sound').hidden = A.awake(); $('sound').className = phase === 'lobby' ? 'up' : '';
+}, 200); let T200 = 0;
+
+P.arena(ARENA); const calm = matchMedia('(prefers-reduced-motion:reduce)'); P.calm = calm.matches;
+size(); layers(); open(); draw(); addEventListener('resize', size);
+if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px "Dela Gothic One"'), document.fonts.load('700 12px "Barlow Semi Condensed"')]).then(() => P.resize(fit.w, fit.h, fit.k)).catch(() => {});
+R.ORDER.forEach(F.load); requestAnimationFrame(frame);
+window.__screen = { get S() { return S; }, get phase() { return phase; }, get game() { return game; }, seats, room, set, begin, skip(n) { for (let i = 0; i < n && !S.over; i++) advance(); }, get paused() { return paused; } }; // for testing
+}
