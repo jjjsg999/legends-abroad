@@ -3,11 +3,11 @@
 const $ = id => document.getElementById(id), stage = $('stage'), canvas = $('c'), x = canvas.getContext('2d');
 const R = RULES, P = PICTURE, C = CONTROLS, A = SOUND;
 const GEST = { tap: 'Tap', up: 'Flick up', down: 'Flick down', hold: 'Hold' }, NUM = { tap: 'Button 1', up: 'Button 2', down: 'Button 3', hold: 'Button 4' };
-const CARD = { boxer: '#c9333c', heavy: '#7a3f86', archer: '#c98222', mage: '#2f7fa3' };
-const set = { cls: 'boxer', foes: 2, level: 'easy', style: 'flick', sound: true, seen: false };
-try { Object.assign(set, JSON.parse(localStorage.getItem('rumble') || '{}')); } catch (e) { /* start fresh */ }
-if (!R.CLASSES[set.cls]) set.cls = 'boxer'; if (!R.LEVELS[set.level]) set.level = 'easy'; set.foes = Math.min(3, Math.max(1, set.foes | 0));
-const save = () => { try { localStorage.setItem('rumble', JSON.stringify(set)); } catch (e) { /* private mode */ } };
+const CARD = { boxer: '#7a3f86', striker: '#c9333c', archer: '#c98222', wizard: '#2f7fa3' };
+const set = { cls: 'striker', foes: 2, level: 'easy', style: 'flick', sound: true, seen: false };
+try { Object.assign(set, JSON.parse(localStorage.getItem('legends') || '{}')); } catch (e) { /* start fresh */ }
+if (!R.CLASSES[set.cls]) set.cls = 'striker'; if (!R.LEVELS[set.level]) set.level = 'easy'; set.foes = Math.min(3, Math.max(1, set.foes | 0));
+const save = () => { try { localStorage.setItem('legends', JSON.stringify(set)); } catch (e) { /* private mode */ } };
 const calm = matchMedia('(prefers-reduced-motion:reduce)'); P.calm = calm.matches; calm.addEventListener('change', () => P.calm = calm.matches);
 let fit = { rot: false, u: 1, w: 640, h: 360, pad: 14, L: 0, T: 0 }, S = null, mode = 'menu', sharp = 3, T = 0, last = 0, acc = 0, slow = 0, turned = false, ended = false;
 const coarse = matchMedia('(pointer:coarse)');
@@ -30,7 +30,7 @@ const local = e => fit.rot ? [e.clientY / fit.u, (fit.W - e.clientX) / fit.u] : 
 /* ---------- menus ---------- */
 const moves = (cls, el) => { const s = R.CLASSES[cls].specials, g = set.style === 'flick' ? GEST : NUM; el.innerHTML = Object.keys(GEST).map(k => `<li><span>${g[k]}</span>${s[k].name}</li>`).join(''); };
 function seg(el, list, get, put) { const draw = () => el.innerHTML = list.map(([v, t]) => `<button data-v="${v}" aria-pressed="${String(get()) === String(v)}">${t}</button>`).join(''); draw(); el.onclick = e => { const b = e.target.closest('button'); if (!b) return; A.wake(); A.event({ k: 'tap' }); put(b.dataset.v); save(); draw(); }; return draw; }
-function menu() { $('cast').innerHTML = R.ORDER.map(c => `<button data-c="${c}" aria-pressed="${c === set.cls}">${R.CLASSES[c].name}</button>`).join(''); const c = R.CLASSES[set.cls]; $('a-name').textContent = c.name; $('a-line').textContent = c.line; moves(set.cls, $('a-moves')); }
+function menu() { $('cast').innerHTML = R.ORDER.map(c => `<button data-c="${c}" aria-pressed="${c === set.cls}">${R.CLASSES[c].name}</button>`).join(''); const c = R.CLASSES[set.cls]; $('a-name').textContent = c.name; $('a-line').textContent = c.style + '. ' + c.line + '.'; moves(set.cls, $('a-moves')); }
 $('cast').onclick = e => { const b = e.target.closest('button'); if (!b) return; A.wake(); A.event({ k: 'tap' }); set.cls = b.dataset.c; save(); menu(); };
 seg($('foes'), [[1, 1], [2, 2], [3, 3]], () => set.foes, v => set.foes = +v);
 seg($('level'), [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], () => set.level, v => set.level = v);
@@ -86,9 +86,10 @@ function frame(now) {
   x.setTransform(fit.k, 0, 0, fit.k, 0, 0); P.scene(x, S, S ? S.t : T);
   if (S) { P.hud(x, S, fit.pad, fit.pad + 38); if (mode === 'fight' && !ended) C.draw(x, now); }
   else { const ox = (fit.w - 600) / 2, oy = (fit.h - 360) / 2; x.fillStyle = 'rgba(34,26,51,.16)'; x.fillRect(0, 0, fit.w, fit.h);
-    R.ORDER.forEach((c, i) => { const X = ox + 16 + i * 92, Y = oy + 58; x.save(); x.beginPath(); x.roundRect(X, Y, 85, 186, 11); x.clip(); x.fillStyle = CARD[c]; x.fillRect(X, Y, 85, 186); x.fillStyle = 'rgba(255,246,228,.16)'; x.beginPath(); x.arc(X + 42, Y + 74, 52, 0, 7); x.fill(); x.fillStyle = 'rgba(34,26,51,.8)'; x.fillRect(X, Y + 149, 85, 40); P.portrait(x, c, X + (c === 'boxer' ? 38 : 42), Y + 141, (c === set.cls ? 1.02 : .92) * (c === 'heavy' ? .86 : 1), T); x.restore(); }); }
+    R.ORDER.forEach((c, i) => { const X = ox + 16 + i * 92, Y = oy + 58; x.save(); x.beginPath(); x.roundRect(X, Y, 85, 186, 11); x.clip(); x.fillStyle = CARD[c]; x.fillRect(X, Y, 85, 186); x.fillStyle = 'rgba(255,246,228,.16)'; x.beginPath(); x.arc(X + 42, Y + 74, 52, 0, 7); x.fill(); x.fillStyle = 'rgba(34,26,51,.8)'; x.fillRect(X, Y + 149, 85, 40); P.portrait(x, c, X + (c === 'boxer' ? 36 : 40), Y + 139, (c === set.cls ? 1.02 : .92) * (c === 'boxer' ? .8 : 1), T); x.restore(); }); }
 }
 size(); show('menu'); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px "Dela Gothic One"'), document.fonts.load('700 12px "Barlow Semi Condensed"')]).then(() => P.resize(fit.w, fit.h, fit.k)).catch(() => {});
+R.ORDER.forEach(FIGURE.load); // painted fighters, where they exist
 requestAnimationFrame(frame);
 window.__game = { get S() { return S; }, get fit() { return fit; }, start, set, get mode() { return mode; } }; // for testing
 }

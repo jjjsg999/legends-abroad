@@ -1,0 +1,8 @@
+// Computer-only matches, to see whether any fighter is too strong. node tests/balance.cjs [matches] [level] [arena]
+require('../public/js/rules.js'); const R = globalThis.RULES, C = R.ORDER;
+const N = +process.argv[2] || 150, lvl = process.argv[3] || 'normal', size = process.argv[4] === 'screen' ? { w: 1000, d: 130 } : {};
+function play(list, seed) { const s = R.create({ fighters: list.map(c => ({ cls: c })), level: lvl, seed, ...size }); while (!s.over && s.t < 60 * 240) { s.step(); s.ev.length = 0; for (const f of s.f) if (!isFinite(f.x + f.z + f.y + f.hp + f.mp)) throw Error('NaN ' + f.cls + ' ' + f.st); } return s; }
+const win = {}, dealt = {}, used = {}; let len = 0, slow = 0; C.forEach(c => { win[c] = 0; dealt[c] = 0; used[c] = {}; });
+for (let i = 0; i < N; i++) { const o = [...C]; for (let k = 0; k < i % 4; k++) o.push(o.shift()); if (i % 8 > 3) o.reverse(); const s = play(o, i * 977 + 5); len += s.t; if (!s.over) slow++; if (s.winner) win[s.winner.cls]++; s.f.forEach(f => { dealt[f.cls] += f.dealt; for (const k in f.used) used[f.cls][k] = (used[f.cls][k] || 0) + f.used[k]; }); }
+console.log('4-way', lvl, process.argv[4] || 'solo', 'avg seconds', (len / N / 60).toFixed(1), 'unfinished', slow); for (const c of C) console.log(c.padEnd(7), 'win', (win[c] / N * 100).toFixed(0) + '%', 'dealt', (dealt[c] / N).toFixed(0), JSON.stringify(used[c]));
+for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) { let w = 0, t = 0, u = 0; for (let i = 0; i < N / 2; i++) { const l = i % 2 ? [C[a], C[b]] : [C[b], C[a]]; const s = play(l, i * 31 + 7); t += s.t; if (!s.over) u++; if (s.winner && s.winner.cls === C[a]) w++; } console.log(`${C[a]} v ${C[b]}: ${(w / (N / 2) * 100).toFixed(0)}%  ${(t / (N / 2) / 60).toFixed(0)}s unfinished ${u}`); }

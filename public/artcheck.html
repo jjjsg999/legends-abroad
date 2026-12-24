@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Art check</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0;padding:20px;background:#d8d2c4;color:#221a33;font:16px/1.4 "Barlow Semi Condensed",system-ui,sans-serif}nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:14px}label{white-space:nowrap}canvas{display:block;max-width:100%;height:auto}p{max-width:70ch}</style></head>
+<body><nav id="nav"></nav><p id="say"></p><canvas id="c"></canvas>
+<script src="js/rules.js"></script><script src="js/figure.js"></script>
+<script>
+// Shows one fighter in every key pose. Open /artcheck?f=striker. Add &bones=1 to see the joints, &plain=1 for the stand-in look.
+const q = new URLSearchParams(location.search), F = FIGURE, f = F.LOOK[q.get('f')] ? q.get('f') : 'striker', plain = q.has('plain'), bones = q.has('bones');
+document.getElementById('nav').innerHTML = RULES.ORDER.map(c => `<a href="?f=${c}${bones ? '&bones=1' : ''}${plain ? '&plain=1' : ''}">${RULES.CLASSES[c].style}</a>`).join('') + `<a href="?f=${f}&bones=1">Show joints</a><a href="?f=${f}&plain=1">Stand-in look</a>`;
+F.load(f).then(() => {
+  const have = Object.keys(F.ART[f] || {}); document.getElementById('say').textContent = have.length ? 'Painted parts found: ' + have.join(', ') + '.' : 'No painted parts yet. This is the stand-in look.';
+  const poses = Object.entries(F.SHEET[f]), S = +q.get('s') || 2.6, cw = 150, ch = 150, cols = 5, c = document.getElementById('c'), x = c.getContext('2d'); c.width = cols * cw * S; c.height = Math.ceil(poses.length / cols) * ch * S; x.scale(S, S);
+  x.fillStyle = q.get('bg') || '#efe9dc'; x.fillRect(0, 0, 999, 999);
+  poses.forEach(([n, p], i) => { x.save(); x.translate((i % cols) * cw + 70, Math.floor(i / cols) * ch + 128); x.strokeStyle = '#c9c0ae'; x.lineWidth = 1; x.beginPath(); x.moveTo(-60, 0); x.lineTo(70, 0); x.stroke(); F.figure(x, f, p, { face: 1, size: 1, plain, bones, draw: f === 'archer' && /draw|rain/.test(n) ? 1 : 0, mood: /Hurt/.test(n) ? 'o' : /down/.test(n) ? 'x' : /Ready|Guard|Loose|Full/.test(n) ? '' : '!' }); x.fillStyle = '#221a33'; x.font = '700 9px "Barlow Semi Condensed", system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(n, 5, 14); x.restore(); });
+  document.title = 'Art check: ' + RULES.CLASSES[f].style; window.ready = true;
+});
+</script></body></html>

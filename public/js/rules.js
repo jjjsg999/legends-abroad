@@ -1,9 +1,10 @@
 // rules.js: the fight itself. No drawing and no touch here, so the same file
 // can run on a phone, on a PC with phones as controllers, or on a server.
 // 60 steps a second. x = along the roof, z = depth lane, y = height above the floor.
+// Every fighter has a team. In a free-for-all each is a team of one.
 (function (root) {
 'use strict';
-const W = 1500, D = 94, G = 0.45;
+const LONG = 1500, DEEP = 94, G = 0.45;
 const SOLID = { free: 1, move: 1, block: 1, hurt: 1, dizzy: 1, frozen: 1, grab: 1 };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const sgn = v => v < 0 ? -1 : 1;
@@ -16,43 +17,42 @@ const box = (a, b, x0, x1, dmg, stun, kx, ky, o) =>
 
 const CLASSES = {
   boxer: {
-    name: 'Boxer', line: 'Fast fists, up close', hp: 530, walk: 2.5, run: 4.9, jump: 7.9, size: 1, armour: 0, reach: 46, like: 40,
+    name: 'Duke', style: 'Heavyweight boxer', line: 'Slow, huge and hard to stop', hp: 540, walk: 1.7, run: 3.5, jump: 6.9, size: 1.16, armour: 30, reach: 50, like: 34,
+    moves: {
+      a1: { len: 25, next: 17, hits: [box(10, 13, 0, 60, 19, 26, 1.6, 0)] },
+      a2: { len: 28, next: 19, hits: [box(11, 14, 0, 60, 21, 26, 1.6, 0)] },
+      a3: { len: 42, next: 99, go: [[6, 14, 1.8]], hits: [box(15, 19, -4, 64, 44, 70, 6, 5.5, { guard: 45 })] },
+      run: { len: 42, next: 99, go: [[0, 20, 4]], hits: [box(8, 20, 0, 58, 38, 70, 6.5, 4.8, { guard: 45 })] },
+      air: { hits: [box(8, 60, -14, 52, 46, 70, 3, 3)] }
+    },
+    specials: {
+      tap: { name: 'Shoulder charge', cost: 125, len: 68, next: 99, go: [[13, 36, 5.6]], armour: [8, 34], hits: [box(13, 36, 0, 52, 38, 70, 7, 4.6, { guard: 45 })] },
+      up: { name: 'Big uppercut', cost: 130, len: 56, next: 99, go: [[6, 14, 3.4]], armour: [2, 13], hits: [box(14, 20, -6, 62, 88, 70, 2.6, 11.4, { zr: 20, guard: 45 })] },
+      down: { name: 'Ground pound', cost: 110, len: 48, next: 99, armour: [2, 18], on: { 18: s => s.quake(120, 44, 46) } },
+      hold: { name: 'Clinch and hurl', cost: 155, len: 40, next: 99, seize: { a: 10, b: 16, x1: 66, then: 'clinch' } }
+    }
+  },
+  striker: {
+    name: 'Lok', style: 'Kung fu striker', line: 'Fast hands, faster feet', hp: 520, walk: 2.5, run: 4.9, jump: 7.9, size: 1, armour: 0, reach: 46, like: 40,
     moves: {
       a1: { len: 17, next: 9, hits: [box(5, 7, 4, 56, 16, 20, 1.2, 0)] },
       a2: { len: 17, next: 9, hits: [box(5, 7, 4, 56, 16, 20, 1.2, 0)] },
-      a3: { len: 21, next: 12, hits: [box(6, 9, 4, 58, 20, 22, 1.4, 0)] },
-      a4: { len: 36, next: 99, go: [[4, 12, 2.2]], hits: [box(9, 13, 4, 62, 46, 70, 5, 5.2)] },
+      a3: { len: 21, next: 12, hits: [box(6, 9, 4, 60, 20, 22, 1.4, 0)] },
+      a4: { len: 36, next: 99, go: [[4, 12, 2.2]], hits: [box(9, 13, 4, 64, 46, 70, 5, 5.2)] },
       run: { len: 36, next: 99, go: [[0, 15, 4.4]], hits: [box(6, 15, 4, 60, 44, 70, 5.5, 4.6)] },
       air: { hits: [box(5, 60, 0, 52, 36, 46, 3, 3)] }
     },
     specials: {
-      tap: { name: 'Fist wave', cost: 60, len: 27, next: 99, on: { 9: s => s.shot('wave', 34, 62, 6.4, 38, box(0, 0, 0, 0, 30, 30, 2.5, 0, { guard: 14 })) } },
-      up: { name: 'Rising uppercut', cost: 115, len: 68, next: 99, inv: [1, 11], on: { 5: s => { s.f.vy = 8.4; s.f.y = 1; s.f.vx = s.f.face * 1.6; } },
+      tap: { name: 'Flying side kick', cost: 85, len: 44, next: 99, go: [[5, 24, 7.4]], on: { 5: s => { s.f.vy = 4.3; s.f.y = 1; } }, hits: [box(7, 24, 0, 58, 48, 70, 7, 4.6, { guard: 26 })] },
+      up: { name: 'Rising knee', cost: 115, len: 68, next: 99, inv: [1, 11], on: { 5: s => { s.f.vy = 8.4; s.f.y = 1; s.f.vx = s.f.face * 1.6; } },
         hits: [box(4, 16, -4, 52, 82, 70, 2.4, 10.5, { zr: 19 })] },
-      down: { name: 'Flurry', cost: 95, len: 70, next: 99, go: [[4, 52, 1.1]],
+      down: { name: 'Rapid punches', cost: 95, len: 70, next: 99, go: [[4, 52, 1.1]],
         hits: [box(6, 46, 4, 62, 13, 7, 0.8, 0, { every: 6, guard: 6 }), box(52, 56, 4, 66, 42, 70, 6, 5)] },
-      hold: { name: 'Charging straight', cost: 120, len: 54, next: 99, go: [[12, 27, 8.6]], armour: [2, 28],
-        hits: [box(12, 28, 0, 58, 76, 70, 9, 5, { guard: 45, crack: 1 })] }
-    }
-  },
-  heavy: {
-    name: 'Heavy', line: 'Shrugs off hits, throws people', hp: 540, walk: 1.7, run: 3.5, jump: 6.9, size: 1.16, armour: 30, reach: 50, like: 34,
-    moves: {
-      a1: { len: 27, next: 18, hits: [box(11, 14, 0, 58, 19, 26, 1.6, 0)] },
-      a2: { len: 29, next: 19, hits: [box(11, 14, 0, 58, 21, 26, 1.6, 0)] },
-      a3: { len: 42, next: 99, go: [[6, 14, 1.8]], hits: [box(15, 19, -4, 62, 44, 70, 6, 5.5, { guard: 45 })] },
-      run: { len: 42, next: 99, go: [[0, 20, 4]], hits: [box(8, 20, 0, 56, 38, 70, 6.5, 4.8, { guard: 45 })] },
-      air: { hits: [box(8, 60, -20, 46, 46, 70, 3, 3)] }
-    },
-    specials: {
-      tap: { name: 'Shoulder charge', cost: 125, len: 68, next: 99, go: [[13, 36, 5.6]], armour: [8, 34], hits: [box(13, 36, 0, 52, 38, 70, 7, 4.6, { guard: 45 })] },
-      up: { name: 'Sky slam', cost: 130, len: 40, next: 99, seize: { a: 10, b: 15, x1: 62, then: 'slam' } },
-      down: { name: 'Ground pound', cost: 110, len: 48, next: 99, armour: [2, 18], on: { 18: s => s.quake(120, 44, 46) } },
-      hold: { name: 'Giant swing', cost: 160, len: 40, next: 99, seize: { a: 10, b: 16, x1: 66, then: 'swing' } }
+      hold: { name: 'One-inch punch', cost: 125, len: 50, next: 99, on: { 16: s => s.burst() }, hits: [box(16, 19, 0, 56, 92, 70, 12.5, 5, { zr: 20, guard: 60, crack: 1 })] }
     }
   },
   archer: {
-    name: 'Archer', line: 'Keeps everyone at a distance', hp: 455, walk: 2.4, run: 4.6, jump: 7.9, size: 0.98, armour: 0, reach: 44, like: 215,
+    name: 'Elin', style: 'Olympic archer', line: 'Keeps everyone at a distance', hp: 455, walk: 2.4, run: 4.6, jump: 7.9, size: 0.98, armour: 0, reach: 44, like: 215,
     moves: {
       shoot: { len: 33, next: 25, on: { 14: s => s.shot('arrow', 26, 66, 9.5, 34, box(0, 0, 0, 0, 17, 18, 1.6, 0)) } },
       a1: { len: 20, next: 12, hits: [box(6, 8, 0, 52, 13, 25, 1.6, 0)] },
@@ -68,8 +68,8 @@ const CLASSES = {
       hold: { name: 'Power shot', cost: 130, len: 48, next: 99, on: { 22: s => s.shot('power', 28, 66, 13, 34, box(0, 0, 0, 0, 54, 70, 9.5, 4.4, { guard: 45 }), { pierce: 1 }) } }
     }
   },
-  mage: {
-    name: 'Frost mage', line: 'Freezes people, blocks the way', hp: 510, walk: 2.3, run: 4.5, jump: 7.8, size: 0.98, armour: 0, reach: 44, like: 185,
+  wizard: {
+    name: 'Alder', style: 'Wizard', line: 'Freezes people, blocks the way', hp: 510, walk: 2.3, run: 4.5, jump: 7.8, size: 0.98, armour: 0, reach: 44, like: 185,
     moves: {
       a1: { len: 19, next: 11, hits: [box(5, 8, 0, 56, 17, 25, 1.2, 0)] },
       a2: { len: 19, next: 11, hits: [box(5, 8, 0, 56, 17, 25, 1.2, 0)] },
@@ -78,14 +78,14 @@ const CLASSES = {
       air: { hits: [box(5, 60, -6, 50, 28, 46, 3, 3)] }
     },
     specials: {
-      tap: { name: 'Frost ball', cost: 75, len: 31, next: 99, on: { 14: s => s.shot('frost', 32, 58, 4.8, 76, box(0, 0, 0, 0, 28, 20, 1, 0, { ice: 1, zr: 20 })) } },
+      tap: { name: 'Freezing bolt', cost: 75, len: 31, next: 99, on: { 14: s => s.shot('frost', 32, 58, 4.8, 76, box(0, 0, 0, 0, 28, 20, 1, 0, { ice: 1, zr: 20 })) } },
       up: { name: 'Ice spikes', cost: 110, len: 40, next: 99, on: { 12: s => s.spikes() } },
       down: { name: 'Ice wall', cost: 80, len: 30, next: 99, on: { 12: s => s.wall() } },
       hold: { name: 'Blizzard', cost: 180, len: 46, next: 99, on: { 20: s => s.blizzard() } }
     }
   }
 };
-const ORDER = ['boxer', 'heavy', 'archer', 'mage'];
+const ORDER = ['boxer', 'striker', 'archer', 'wizard'];
 const LEVELS = {
   practice: { think: 30, block: 0, spec: 0, hit: 0 },
   easy: { think: 34, block: 0.1, spec: 0.2, hit: 0.45, dmg: 0.7 },
@@ -94,7 +94,8 @@ const LEVELS = {
 };
 
 function create(opt) {
-  // opt: { fighters: [{cls, human}], level, seed }
+  // opt: { fighters: [{cls, human, team, name}], level, seed, w, d }. w and d are the arena's length and depth.
+  const W = opt.w || LONG, D = opt.d || DEEP;
   let seed = (opt.seed || 1) >>> 0;
   const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const lvl = LEVELS[opt.level] || LEVELS.normal, practice = opt.level === 'practice';
@@ -103,9 +104,9 @@ function create(opt) {
   const say = (k, o) => S.ev.push(Object.assign({ k }, o));
 
   opt.fighters.forEach((o, i) => {
-    const c = CLASSES[o.cls], x = n === 1 ? W / 2 : W / 2 + (i - (n - 1) / 2) * (n === 2 ? 260 : 190);
+    const c = CLASSES[o.cls], x = n === 1 ? W / 2 : W / 2 + (i - (n - 1) / 2) * Math.min(n === 2 ? 260 : 190, (W - 160) / (n - 1));
     S.f.push({
-      id: i, cls: o.cls, c, human: !!o.human, name: o.name || c.name, x, z: D * (i % 2 ? 0.7 : 0.35), y: 0, vx: 0, vy: 0, vz: 0,
+      id: i, team: o.team === undefined ? i : o.team, cls: o.cls, c, human: !!o.human, auto: false, name: o.name || c.name, x, z: D * (i % 2 ? 0.7 : 0.35), y: 0, vx: 0, vy: 0, vz: 0,
       face: x < W / 2 ? 1 : -1, hp: c.hp, cap: c.hp, max: c.hp, mp: practice ? 500 : 230, st: 'free', t: 0, mv: null, mk: '', hit: {}, landed: false,
       fall: 0, guard: 0, poise: c.armour, poiseT: 0, inv: 0, hs: 0, cd: 0, chain: 0, chainT: 0, chill: 0, running: false, ph: 0,
       vic: null, by: null, knees: 0, thrown: null, juggle: 0, flash: 0, last: null, dealt: 0, kos: 0, used: {},
@@ -115,7 +116,7 @@ function create(opt) {
   });
 
   const alive = f => f.st !== 'ko' && f.hp > 0;
-  const foes = f => S.f.filter(o => o !== f && alive(o));
+  const foes = f => S.f.filter(o => o.team !== f.team && alive(o));
   const set = (f, st) => { f.st = st; f.t = 0; f.mv = null; f.mk = ''; };
   const free = f => { set(f, 'free'); f.running = false; };
 
@@ -130,6 +131,7 @@ function create(opt) {
       say('quake', { x: f.x, z: f.z, r: rx });
       for (const o of foes(f)) if (Math.abs(o.x - f.x) < rx && Math.abs(o.z - f.z) < rz && o.y < 12) strike(f, o, box(0, 0, 0, 0, dmg, 70, 4, 7, { guard: 45 }), f.x);
     },
+    burst() { say('burst', { x: f.x + f.face * 44, y: 56 * f.c.size, z: f.z, dir: f.face }); },
     rain() {
       let best = null, bd = 400;
       for (const o of foes(f)) { const d = (o.x - f.x) * f.face; if (d > 20 && d < bd) { bd = d; best = o; } }
@@ -273,7 +275,7 @@ function create(opt) {
         if (I.atk > 0) { attack(f); break; }
         if (I.jump > 0) { I.jump = 0; f.vy = c.jump; f.y = 1; if (f.running) f.vx = f.face * c.run * 1.12; set(f, 'air'); f.leap = Math.abs(f.vx) > 3; say('jump', { x: f.x, z: f.z }); break; }
         if (I.def) { if (f.running) { set(f, 'roll'); say('swing', { x: f.x, z: f.z }); } else { set(f, 'block'); f.vx *= 0.4; f.vz = 0; } break; }
-        if (Math.abs(I.mx) > 0.3) for (const o of foes(f)) { // walk into someone dizzy to grab them; Heavy can also grab a blocker
+        if (Math.abs(I.mx) > 0.3) for (const o of foes(f)) { // walk into someone dizzy to grab them; the Boxer can also grab a blocker
           const dx = (o.x - f.x) * f.face;
           if (dx > 0 && dx < 52 && Math.abs(o.z - f.z) < 15 && o.y < 2 && (o.st === 'dizzy' || (c.armour && o.st === 'block'))) {
             seize(f, o); set(f, 'grab'); f.knees = 0; f.left = 150; say('grab', { x: o.x, z: o.z }); break;
@@ -302,7 +304,7 @@ function create(opt) {
               if (strike(f, o, g, f.x - f.face * 4)) { f.hit[key] = 1; f.landed = true; }
             }
           }
-          for (const w of S.fields) if (w.kind === 'wall' && w.o !== f && !f.hit['w' + turn] && (w.x - f.x) * f.face > -10 && (w.x - f.x) * f.face < h.x1 + 14 && Math.abs(w.z - f.z) < 38) { f.hit['w' + turn] = 1; chip(w, h.stun >= 46 ? 2 : 1); f.hs = 3; }
+          for (const w of S.fields) if (w.kind === 'wall' && w.o.team !== f.team && !f.hit['w' + turn] && (w.x - f.x) * f.face > -10 && (w.x - f.x) * f.face < h.x1 + 14 && Math.abs(w.z - f.z) < 38) { f.hit['w' + turn] = 1; chip(w, h.stun >= 46 ? 2 : 1); f.hs = 3; }
         });
         if (mv.seize && t >= mv.seize.a && t <= mv.seize.b) for (const o of foes(f)) {
           const dx = (o.x - f.x) * f.face;
@@ -337,34 +339,25 @@ function create(opt) {
           I.atk = 0;
           if (far || f.knees >= 3) { const p = f.c.armour ? [10.5, 5.6, 62] : [8, 5.2, 42]; toss(f, Math.abs(I.mx) > 0.3 ? sgn(I.mx) : f.face, I.mz, p[0], p[1], p[2]); set(f, 'hurl'); }
           else { f.knees++; f.kneeT = 15; hurt(f, o, 16 * (o.human && !f.human ? lvl.dmg : 1)); o.hs = 0; o.jolt = 8; f.jolt = 10; say('hit', { x: o.x, y: 48, z: o.z, dir: f.face }); if (o.hp <= 0) { toss(f, f.face, 0, 5, 5.5, 0); set(f, 'hurl'); } }
-        } else if (I.sp && f.c.armour && (I.sp === 'up' || I.sp === 'hold') && f.mp >= f.c.specials[I.sp].cost && f.cd <= 0) {
-          const k = I.sp; I.sp = null; if (!practice) f.mp -= f.c.specials[k].cost; f.cd = 32; f.st = k === 'up' ? 'slam' : 'swing'; f.t = 0; f.hit = {};
+        } else if (I.sp === 'hold' && f.c.armour && f.mp >= f.c.specials.hold.cost && f.cd <= 0) {
+          I.sp = null; if (!practice) f.mp -= f.c.specials.hold.cost; f.cd = 32; set(f, 'clinch');
         }
         break;
       }
       case 'hurl': f.vx = 0; if (f.t > 22) free(f); break;
       case 'held': { const b = f.by; if (!b || b.vic !== f) { free(f); break; } f.vx = f.vy = f.vz = 0; break; }
-      case 'slam': { // lift, leap, crash down
-        const o = f.vic; f.inv = Math.max(f.inv, 1); if (!o) { free(f); break; }
-        if (f.t === 14) { f.vy = 7.2; f.y = 1; f.vx = f.face * 1.8; }
-        if (f.t > 20 && f.y <= 0) {
-          const v = o; f.vic = null; v.by = null; v.y = 0; v.inv = 0; v.st = 'free';
-          strike(f, v, box(0, 0, 0, 0, 100, 70, 3, 5.5), f.x - f.face * 4); say('quake', { x: f.x, z: f.z, r: 80 });
-          for (const p of foes(f)) if (p !== v && Math.abs(p.x - f.x) < 84 && Math.abs(p.z - f.z) < 34 && p.y < 12) strike(f, p, box(0, 0, 0, 0, 36, 70, 4, 6), f.x);
-          set(f, 'hurl');
+      case 'clinch': { // three body blows up close, then hurl them across the roof
+        const o = f.vic; if (!o) { free(f); break; } f.inv = Math.max(f.inv, 1); f.vx = f.vz = 0;
+        if (f.t === 10 || f.t === 19 || f.t === 28) {
+          hurt(f, o, 16 * (o.human && !f.human ? lvl.dmg : 1)); o.jolt = 8; f.jolt = 7; f.blow = (f.blow || 0) + 1; say('hit', { x: o.x, y: 50, z: o.z, dir: f.face });
+          if (o.hp <= 0) { toss(f, f.face, 0, 7, 6, 0); set(f, 'hurl'); break; }
         }
-        break;
-      }
-      case 'swing': {
-        const o = f.vic; if (!o) { free(f); break; } f.inv = Math.max(f.inv, 1); f.vx = I.mx * 1.2; f.vz = I.mz * 0.8;
-        if (f.t % 9 === 0) say('swing', { x: f.x, z: f.z, big: 1 });
-        for (const p of foes(f)) if (p !== o && !f.hit[p.id] && Math.abs(p.x - f.x) < 84 && Math.abs(p.z - f.z) < 24) { if (strike(f, p, box(0, 0, 0, 0, 40, 70, 7, 5), f.x)) { f.hit[p.id] = 1; f.hs = 3; } }
-        if (f.t > 62) { toss(f, Math.abs(I.mx) > 0.2 ? sgn(I.mx) : f.face, I.mz, 12, 5.4, 74); set(f, 'hurl'); }
+        if (f.t > 40) { toss(f, Math.abs(I.mx) > 0.2 ? sgn(I.mx) : f.face, I.mz, 12, 5.4, 66); set(f, 'hurl'); }
         break;
       }
       case 'fall': {
         const T = f.thrown;
-        if (T) for (const o of S.f) if (o !== f && o !== T.by && alive(o) && !T.seen[o.id] && Math.abs(o.x - f.x) < 30 && Math.abs(o.z - f.z) < 20 && Math.abs(o.y - f.y) < 60) {
+        if (T) for (const o of S.f) if (o !== f && o.team !== T.by.team && alive(o) && !T.seen[o.id] && Math.abs(o.x - f.x) < 30 && Math.abs(o.z - f.z) < 20 && Math.abs(o.y - f.y) < 60) {
           T.seen[o.id] = 1; if (strike(T.by, o, box(0, 0, 0, 0, 44, 70, Math.abs(f.vx) * 0.7, 5), f.x - sgn(f.vx) * 8, { shot: 1 })) { f.vx *= 0.6; f.hs = 6; }
         }
         break;
@@ -379,9 +372,7 @@ function create(opt) {
     if (f.st === 'move' && f.y <= 0 && !(f.mv && f.mv.go && f.mv.go.some(g => f.t >= g[0] && f.t <= g[1]))) f.vx *= 0.82;
     if (f.st === 'held') {
       const b = f.by, s = b.c.size; f.z = b.z - 0.5; f.face = -b.face;
-      if (b.st === 'grab') { f.x = b.x + b.face * 33 * s; f.y = 0; }
-      else if (b.st === 'slam') { f.x = b.x + b.face * 6; f.y = b.y + Math.min(1, b.t / 12) * 66; }
-      else if (b.st === 'swing') { const a = b.t * 0.42; f.x = b.x + Math.cos(a) * 56; f.z = clamp(b.z + Math.sin(a) * 14, 0, D); f.y = 26; f.spin = a; }
+      f.x = b.x + b.face * 33 * s; f.y = 0;
     } else {
       f.x += f.vx; f.z += f.vz;
       if (f.y > 0 || f.vy > 0) {
@@ -392,7 +383,7 @@ function create(opt) {
             if (f.thrown) { const T = f.thrown; f.thrown = null; if (T.dmg && alive(f)) hurt(T.by, f, T.dmg * (f.human && !T.by.human ? lvl.dmg : 1)); }
             say('land', { x: f.x, z: f.z, big: v < -5 });
             if (!f.bounced && v < -4.5) { f.bounced = true; f.vy = -v * 0.36; f.y = 0.5; f.vx *= 0.6; f.vz = 0; }
-            else if (f.hp <= 0) { set(f, 'ko'); f.vz = 0; S.place.unshift(f); if (f.last && f.last !== f) f.last.kos++; say('ko', { x: f.x, z: f.z, id: f.id, human: f.human }); }
+            else if (f.hp <= 0) { set(f, 'ko'); f.vz = 0; f.outT = S.t; S.place.unshift(f); if (f.last && f.last !== f) f.last.kos++; say('ko', { x: f.x, z: f.z, id: f.id, human: f.human }); }
             else { set(f, 'down'); f.vz = 0; }
           } else if (f.st === 'air' || f.mk === 'air') { free(f); f.vx *= 0.5; f.vz = 0; say('step', { x: f.x, z: f.z }); }
           else f.vx *= 0.3;
@@ -401,7 +392,7 @@ function create(opt) {
     }
     const wide = 26; if (f.x < wide) { f.x = wide; if (f.st === 'fall') f.vx = Math.abs(f.vx) * 0.5; } if (f.x > W - wide) { f.x = W - wide; if (f.st === 'fall') f.vx = -Math.abs(f.vx) * 0.5; }
     f.z = clamp(f.z, 0, D);
-    for (const w of S.fields) if (w.kind === 'wall' && w.o !== f && f.st !== 'held' && f.y < 60 && Math.abs(f.z - w.z) < 32 && Math.abs(f.x - w.x) < 20) f.x = w.x + (f.x < w.x ? -20 : 20);
+    for (const w of S.fields) if (w.kind === 'wall' && w.o.team !== f.team && f.st !== 'held' && f.y < 60 && Math.abs(f.z - w.z) < 32 && Math.abs(f.x - w.x) < 20) f.x = w.x + (f.x < w.x ? -20 : 20);
   }
   function seize(f, o) { drop(o); if (o.st === 'frozen') say('shatter', { x: o.x, y: 50, z: o.z }); f.vic = o; o.by = f; set(o, 'held'); o.vx = o.vy = o.vz = 0; f.z = clamp(f.z, 0, D); }
   function chip(w, n2) { w.hp -= n2; say('chip', { x: w.x, y: 40, z: w.z }); if (w.hp <= 0) { w.life = 0; say('shatter', { x: w.x, y: 40, z: w.z, big: 1 }); } }
@@ -410,7 +401,7 @@ function create(opt) {
     for (const p of S.shots) {
       p.t++; p.x += p.vx; p.y += p.vy; p.z += p.vz; if (p.y < 4) { p.life = 0; continue; }
       if (p.z < -6 || p.z > D + 6 || p.x < 0 || p.x > W) p.life = 0;
-      for (const w of S.fields) if (w.kind === 'wall' && w.o !== p.o && Math.abs(p.x - w.x) < 14 && Math.abs(p.z - w.z) < 34) { chip(w, p.pierce ? 2 : 1); p.life = 0; }
+      for (const w of S.fields) if (w.kind === 'wall' && w.o.team !== p.o.team && Math.abs(p.x - w.x) < 14 && Math.abs(p.z - w.z) < 34) { chip(w, p.pierce ? 2 : 1); p.life = 0; }
       for (const o of foes(p.o)) {
         if (p.life <= 0) break;
         if (p.seen[o.id] || Math.abs(o.x - p.x) > 15 * o.c.size + Math.abs(p.vx) / 2 || Math.abs(o.z - p.z) > p.h.zr || p.y < o.y - 6 || p.y > o.y + 108 * o.c.size) continue;
@@ -456,7 +447,7 @@ function create(opt) {
       if (f.st === 'held') { if (rnd() < lvl.hit) I.atk = 4; A.t = 9; return; }
       // danger close by
       const threat = foes(f).find(q => q.st === 'move' && Math.abs(q.x - f.x) < 96 && Math.abs(q.z - f.z) < 24 && sgn(f.x - q.x) === q.face);
-      const shot = S.shots.find(p => p.o !== f && Math.abs(p.z - f.z) < 20 && sgn(f.x - p.x) === sgn(p.vx) && Math.abs(p.x - f.x) < 190);
+      const shot = S.shots.find(p => p.o.team !== f.team && Math.abs(p.z - f.z) < 20 && sgn(f.x - p.x) === sgn(p.vx) && Math.abs(p.x - f.x) < 190);
       if ((threat || shot) && rnd() < lvl.block) {
         const from = threat ? threat.x : shot.x; if (cls === 'archer' && threat && can('down')) { f.face = sgn(from - f.x); I.sp = 'down'; I.spT = 10; return; }
         if (shot && rnd() < 0.5) { A.mz = f.z > D / 2 ? -1 : 1; A.t = 12; return; }
@@ -465,11 +456,11 @@ function create(opt) {
       const lined = az < 14, soft = o.st === 'down' || o.st === 'rise' || o.inv > 8;
       if (soft && ax < 110) { A.mx = -dir * 0.8; A.mz = rnd() < .5 ? A.side : 0; A.t = 14; return; }
       if (lined && !soft) {
-        if (cls === 'boxer') {
-          if (ax < 62 && (o.y > 14 || o.mk === 'sp_tap' && o.cls === 'heavy') && can('up')) return use('up'); if (ax < 62 && rnd() < 0.5 && can('down')) return use('down'); if (ax < 56 && rnd() < 0.35 && can('up')) return use('up');
-          if (ax > 90 && ax < 170 && rnd() < 0.5 && can('hold')) return use('hold'); if (ax > 90 && ax < 230 && rnd() < 0.4 && can('tap')) return use('tap');
-        } else if (cls === 'heavy') {
-          if (ax < 60 && can(rnd() < 0.5 ? 'up' : 'hold')) return use(f.mp >= 160 && rnd() < 0.5 ? 'hold' : 'up');
+        if (cls === 'striker') {
+          if (ax < 62 && (o.y > 14 || o.mk === 'sp_tap' && o.cls === 'boxer') && can('up')) return use('up'); if (ax < 50 && rnd() < (o.st === 'block' || o.st === 'dizzy' ? 0.7 : 0.25) && can('hold')) return use('hold');
+          if (ax < 62 && rnd() < 0.5 && can('down')) return use('down'); if (ax < 56 && rnd() < 0.35 && can('up')) return use('up'); if (ax > 80 && ax < 190 && rnd() < 0.5 && can('tap')) return use('tap');
+        } else if (cls === 'boxer') {
+          if (ax < 60 && can(rnd() < 0.5 ? 'up' : 'hold')) return use(f.mp >= 155 && rnd() < 0.5 ? 'hold' : 'up');
           if (ax < 100 && foes(f).filter(q => Math.abs(q.x - f.x) < 115 && Math.abs(q.z - f.z) < 40).length > 1 && can('down')) return use('down'); if (ax > 70 && ax < 175 && can('tap')) return use('tap');
         } else if (cls === 'archer') {
           if (ax < 56 && can('down')) return use('down'); if (ax > 110 && ax < 380 && rnd() < 0.4 && can('hold')) return use('hold'); if (ax > 90 && ax < 330 && rnd() < 0.5 && can('tap')) return use('tap');
@@ -479,12 +470,12 @@ function create(opt) {
         }
       }
       if (cls === 'archer' && ax > 100 && ax < 380 && rnd() < 0.3 && can('up')) return use('up');
-      if (cls === 'mage' && ax < 240 && az < 40 && rnd() < 0.3 && can('hold')) return use('hold');
+      if (cls === 'wizard' && ax < 240 && az < 40 && rnd() < 0.3 && can('hold')) return use('hold');
       const like = f.c.like;
       if (like > 100) { // ranged: line up, keep away
         if (cls === 'archer' && lined && ax > 62 && ax < 310) { if (rnd() < lvl.hit) { f.face = dir; I.atk = 8; } A.t = Math.max(A.t, 16); if (ax < 120) { A.mx = -dir; } return; }
         if (ax < 58 && lined) { f.face = dir; if (rnd() < lvl.hit) I.atk = 8; A.t = Math.min(A.t, 11); return; }
-        if (cls === 'mage' && f.mp < 120 && !soft) { A.mx = dir * (ax > 60 ? 1 : 0); A.mz = clamp(dz / 12, -1, 1); A.run = ax > 160; return; }
+        if (cls === 'wizard' && f.mp < 120 && !soft) { A.mx = dir * (ax > 60 ? 1 : 0); A.mz = clamp(dz / 12, -1, 1); A.run = ax > 160; return; }
         if (ax < like - 70) { const edge = f.x < 90 || f.x > W - 90; A.mx = edge ? dir : -dir; A.run = rnd() < 0.5; A.mz = edge ? A.side : clamp(dz / 20, -1, 1) * 0.6; }
         else { A.mx = ax > like + 40 ? dir : 0; A.mz = clamp(dz / 12, -1, 1); A.run = ax > 330; }
         return;
@@ -493,7 +484,7 @@ function create(opt) {
       if (ax < f.c.reach + 10 && az < 17) { if (rnd() < lvl.hit) { f.face = dir; I.atk = 8; } A.t = Math.min(A.t, S.level === 'hard' ? 8 : S.level === 'normal' ? 11 : 17); return; }
       A.mx = ax > 34 ? dir : 0; A.mz = clamp(dz / 10, -1, 1); A.run = ax > 190 && rnd() < 0.8;
       if (A.run && ax < 260 && az < 14 && rnd() < 0.4) { I.atk = 0; A.t = 20; }
-      if (cls === 'boxer' && ax < 130 && ax > 80 && rnd() < 0.12) I.jump = 6;
+      if (cls === 'striker' && ax < 130 && ax > 80 && rnd() < 0.12) I.jump = 6;
     }
     if (f.running && A.tgt && Math.abs(A.tgt.x - f.x) < 84 && Math.abs(A.tgt.z - f.z) < 17 && rnd() < 0.3) I.atk = 6;
     if (f.st === 'air' && A.tgt && Math.abs(A.tgt.x - f.x) < 60 && f.vy < 1) I.atk = 4;
@@ -504,18 +495,26 @@ function create(opt) {
   S.press = (f, k) => { if (k === 'atk') f.in.atk = 12; else if (k === 'jump') f.in.jump = 10; else { f.in.sp = k; f.in.spT = 16; } };
   S.step = () => {
     S.t++;
-    for (const f of S.f) if (!f.human && !S.over && alive(f)) think(f); 
+    for (const f of S.f) if ((!f.human || f.auto) && !S.over && alive(f)) think(f);
     for (const f of S.f) step(f);
     for (const a of S.f) for (const b of S.f) if (a.id < b.id && SOLID[a.st] && SOLID[b.st] && a.y < 20 && b.y < 20 && a.hs <= 0 && b.hs <= 0) { const dx = b.x - a.x, gap = 19 * (a.c.size + b.c.size) + (a.c.armour || b.c.armour ? 5 : 0); if (Math.abs(dx) < gap && Math.abs(a.z - b.z) < 12) { const p = (gap - Math.abs(dx)) * 0.16 * (dx < 0 ? -1 : 1); a.x = clamp(a.x - p, 26, W - 26); b.x = clamp(b.x + p, 26, W - 26); } }
     stepShots(); stepFields();
     if (!S.over && !practice) {
       const left = S.f.filter(f => f.st !== 'ko' && f.hp > 0);
-      if (left.length <= 1 && S.f.every(f => f.hp > 0 || f.st === 'ko')) { S.over = true; S.endT = S.t; S.winner = left[0] || null; if (left[0]) { drop(left[0]); S.place.unshift(left[0]); } say('over', {}); }
+      if (new Set(left.map(f => f.team)).size <= 1 && S.f.every(f => f.hp > 0 || f.st === 'ko')) { S.over = true; S.endT = S.t; S.winner = left[0] || null; for (const f of left) { drop(f); S.place.unshift(f); } say('over', {}); }
     }
-    if (S.over && S.winner && S.winner.st === 'free' && S.t > S.endT + 20) set(S.winner, 'win');
-    if (S.over && S.winner) Object.assign(S.winner.in, S.winner.human ? { atk: 0, jump: 0, sp: null } : { mx: 0, mz: 0, run: false, def: false, atk: 0, jump: 0, sp: null });
+    if (S.over) for (const f of S.f) if (alive(f)) {
+      if (f.st === 'free' && S.t > S.endT + 20) set(f, 'win');
+      Object.assign(f.in, f.human && !f.auto ? { atk: 0, jump: 0, sp: null } : { mx: 0, mz: 0, run: false, def: false, atk: 0, jump: 0, sp: null });
+    }
   };
   return S;
 }
-root.RULES = { create, CLASSES, ORDER, LEVELS, W, D };
+// Finishing order of a fight that is over: [{ f, place }], best first. Knocked out at the same moment = same place.
+function ranking(S) {
+  const out = [];
+  S.place.forEach((f, i) => { const up = out[i - 1]; out.push({ f, place: up && up.f.outT && up.f.outT === f.outT ? up.place : i + 1 }); });
+  return out;
+}
+root.RULES = { create, ranking, CLASSES, ORDER, LEVELS, W: LONG, D: DEEP };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
