@@ -1,0 +1,14 @@
+{
+  "name": "legends-abroad",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "check": "wrangler deploy --dry-run",
+    "test": "node tests/rules.test.mjs"
+  },
+  "devDependencies": {
+    "qrcode-generator": "^2.0.4",
+    "wrangler": "^4.177.0"
+  }
+}

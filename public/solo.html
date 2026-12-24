@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Legends Abroad</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+@font-face{font-family:"Dela Gothic One";src:url(/fonts/dela.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(/fonts/barlow-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(/fonts/barlow-700.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--ink:#221a33;--cream:#fff6e4;--sun:#ffd23f;--red:#e5343f;--night:#3b2947}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#2a1d36;color:var(--cream);font:500 16px/1.3 "Barlow Semi Condensed","Arial Narrow",sans-serif;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;transform-origin:0 0;overflow:hidden;background:#8fc0ae;font-size:calc(var(--u)*13)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.layer{position:absolute;inset:0;display:grid;place-items:center}
+.layer[hidden],[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:calc(var(--u)*2.5) solid #fff;outline-offset:calc(var(--u)*1.5)}
+h1,h2{font:400 calc(var(--u)*29)/1 "Dela Gothic One",Impact,sans-serif;color:var(--cream);-webkit-text-stroke:calc(var(--u)*5) var(--ink);paint-order:stroke fill}
+h2{font-size:calc(var(--u)*24)}
+.btn{min-height:calc(var(--u)*40);padding:0 calc(var(--u)*15);border-radius:calc(var(--u)*9);background:var(--night);box-shadow:0 0 0 calc(var(--u)*2.5) var(--ink);font-weight:700;font-size:calc(var(--u)*14.5)}
+.btn[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.go{background:var(--red);font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;font-size:calc(var(--u)*21)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="Legends Abroad fight"></canvas>
+
+  <style>
+  #menu .in{position:relative;width:calc(var(--u)*600);height:calc(var(--u)*360)}
+  #menu .in>*{position:absolute}
+  #menu h1{left:calc(var(--u)*16);top:calc(var(--u)*13)}
+  #how-open{right:calc(var(--u)*16);top:calc(var(--u)*9)}
+  #cast{left:calc(var(--u)*16);top:calc(var(--u)*58);display:flex;gap:calc(var(--u)*7)}
+  #cast button{width:calc(var(--u)*85);height:calc(var(--u)*186);border-radius:calc(var(--u)*11);box-shadow:inset 0 0 0 calc(var(--u)*3) var(--ink);display:flex;align-items:flex-end;justify-content:center;font:400 calc(var(--u)*12.5)/1.1 "Dela Gothic One",Impact,sans-serif;padding-bottom:calc(var(--u)*11)}
+  #cast button[aria-pressed=true]{box-shadow:inset 0 0 0 calc(var(--u)*5) var(--sun),0 0 0 calc(var(--u)*2.5) var(--ink);color:var(--sun)}
+  #about{right:calc(var(--u)*16);top:calc(var(--u)*58);width:calc(var(--u)*199);height:calc(var(--u)*186);background:rgba(34,26,51,.9);border-radius:calc(var(--u)*11);padding:calc(var(--u)*12) calc(var(--u)*13)}
+  #about b{display:block;font:400 calc(var(--u)*17)/1.1 "Dela Gothic One",Impact,sans-serif;color:var(--sun)}
+  #about p{font-size:calc(var(--u)*13);margin:calc(var(--u)*3) 0 calc(var(--u)*8)}
+  .moves{display:grid;gap:calc(var(--u)*5);list-style:none;padding:0}
+  .moves li{display:grid;grid-template-columns:calc(var(--u)*58) 1fr;gap:calc(var(--u)*8);align-items:center;font-size:calc(var(--u)*13);font-weight:700;line-height:1.1}
+  .moves span{background:#4250c8;border-radius:calc(var(--u)*5);text-align:center;padding:calc(var(--u)*4) 0;font-size:calc(var(--u)*12)}
+  #opts{left:calc(var(--u)*16);bottom:calc(var(--u)*13);display:flex;align-items:flex-end;gap:calc(var(--u)*13)}
+  .seg div{display:flex;border-radius:calc(var(--u)*9);overflow:hidden;box-shadow:0 0 0 calc(var(--u)*2.5) var(--ink)}
+  .seg p{font-size:calc(var(--u)*13);font-weight:700;color:var(--cream);margin-bottom:calc(var(--u)*5)}
+  .seg button{min-height:calc(var(--u)*40);min-width:calc(var(--u)*40);padding:0 calc(var(--u)*10);background:var(--night);font-weight:700;font-size:calc(var(--u)*14)}
+  .seg button+button{border-left:calc(var(--u)*1.5) solid var(--ink)}
+  .seg button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+  #fight{right:calc(var(--u)*16);bottom:calc(var(--u)*13);width:calc(var(--u)*128);height:calc(var(--u)*60);font-size:calc(var(--u)*25)}
+  </style>
+  <div id="menu" class="layer"><div class="in">
+    <h1>Legends Abroad</h1>
+    <button class="btn" id="how-open">How to play</button>
+    <div id="cast" role="group" aria-label="Choose your fighter"></div>
+    <div id="about"><b id="a-name"></b><p id="a-line"></p><ul class="moves" id="a-moves"></ul></div>
+    <div id="opts">
+      <div class="seg"><p>Opponents</p><div id="foes"></div></div>
+      <div class="seg"><p>Level</p><div id="level"></div></div>
+    </div>
+    <button class="btn go" id="fight">Fight</button>
+  </div></div>
+
+  <style>
+  .sheet{background:rgba(34,26,51,.95);border-radius:calc(var(--u)*14);padding:calc(var(--u)*17) calc(var(--u)*20);width:calc(var(--u)*540);max-height:100%}
+  #how{background:rgba(34,26,51,.55)}
+  #how .cols{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*9) calc(var(--u)*24);margin:calc(var(--u)*13) 0 calc(var(--u)*15)}
+  #how p{font-size:calc(var(--u)*14);line-height:1.28}#how p b{color:var(--sun)}
+  .row{display:flex;gap:calc(var(--u)*10);flex-wrap:wrap;align-items:center}
+  #pause{background:rgba(34,26,51,.62)}
+  #pause .sheet{display:grid;grid-template-columns:calc(var(--u)*176) 1fr;gap:calc(var(--u)*24);width:calc(var(--u)*530)}
+  #pause .acts{display:grid;gap:calc(var(--u)*9);align-content:start}
+  #pause .seg{margin-top:calc(var(--u)*13)}#pause .seg button{flex:1}
+  #pause .btn{width:100%}
+  #pause-open{position:absolute;top:calc(var(--u)*4);right:calc(var(--pad)*1px - var(--u)*4);width:calc(var(--u)*44);height:calc(var(--u)*44)}
+  #pause-open i{display:block;margin:auto;width:calc(var(--u)*15);height:calc(var(--u)*17);border:solid var(--cream);border-width:0 calc(var(--u)*5.5);filter:drop-shadow(0 0 calc(var(--u)*2) var(--ink))}
+  #end{place-items:end center;padding-bottom:calc(var(--u)*13);pointer-events:none}
+  #end .sheet{pointer-events:auto;width:auto;display:flex;gap:calc(var(--u)*18);align-items:center;padding:calc(var(--u)*12) calc(var(--u)*16)}
+  #end h2{font-size:calc(var(--u)*21);white-space:nowrap}#end p{font-size:calc(var(--u)*13.5);margin-top:calc(var(--u)*4)}
+  </style>
+  <button id="pause-open" aria-label="Pause" hidden><i></i></button>
+  <div id="pause" class="layer" hidden><div class="sheet">
+    <div class="acts"><h2>Paused</h2><button class="btn go" id="resume">Resume</button><button class="btn" id="restart">Restart fight</button><button class="btn" id="change">Change fighter</button></div>
+    <div><ul class="moves" id="p-moves"></ul><div class="seg"><p>Special moves</p><div id="style"></div></div><div class="seg"><p>Sound</p><div id="sound"></div></div></div>
+  </div></div>
+  <div id="how" class="layer" hidden><div class="sheet"><h2>How to play</h2>
+    <div class="cols">
+      <p><b>Move:</b> left thumb anywhere on the left. Push past the ring to run.</p>
+      <p><b>Special:</b> tap, flick up, flick down or hold. Four moves, paid for with blue mana.</p>
+      <p><b>Attack:</b> a few quick hits leave someone dizzy. One more knocks them down.</p>
+      <p><b>Defend:</b> blocks hits from the front. While running, it rolls you clear.</p>
+      <p><b>Grab:</b> walk into someone dizzy. Attack hits them; push the stick and Attack to throw. If you're grabbed, tap Attack fast.</p>
+      <p><b>Running:</b> Attack and Jump both hit harder and go further.</p>
+    </div>
+    <div class="row"><button class="btn go" id="how-go">Got it</button></div>
+  </div></div>
+  <div id="end" class="layer" hidden><div class="sheet"><div><h2 id="e-title"></h2><p id="e-line"></p></div><button class="btn go" id="again">Rematch</button><button class="btn" id="change2">Change fighter</button></div></div>
+</div>
+
+<style>
+#turn{position:fixed;inset:0;background:#d92f3a;display:grid;place-content:center;justify-items:center;gap:26px;text-align:center;padding:24px;color:var(--cream)}
+#turn svg{width:min(56vw,230px);height:auto}
+#turn h2{font:400 29px/1.1 "Dela Gothic One",Impact,sans-serif;-webkit-text-stroke:0}
+#turn p{font-size:17px;max-width:19em}
+#turn button{min-height:52px;padding:0 28px;border-radius:12px;background:var(--sun);color:var(--ink);font-weight:700;font-size:18px}
+</style>
+<div id="turn" hidden>
+  <svg viewBox="0 0 230 190" fill="none" stroke-linejoin="round" stroke-linecap="round"><rect x="24" y="22" width="78" height="146" rx="14" fill="#a3202c" stroke="#221a33" stroke-width="5"/><rect x="66" y="84" width="146" height="78" rx="14" fill="#fff6e4" stroke="#221a33" stroke-width="5"/><rect x="82" y="93" width="114" height="60" rx="5" fill="#55908f"/><circle cx="101" cy="137" r="9" fill="#fff6e4"/><circle cx="180" cy="138" r="8" fill="#ffd23f"/><circle cx="162" cy="142" r="6" fill="#ffd23f"/><path d="M122 34c26-4 48 8 58 30" stroke="#ffd23f" stroke-width="8"/><path d="M187 46l-5 21-19-9" stroke="#ffd23f" stroke-width="8"/></svg>
+  <h2>Turn your phone sideways</h2>
+  <p>The game stays sideways even if your screen rotation is locked.</p>
+  <button id="turned">I've turned it</button>
+</div>
+
+<script src="js/rules.js"></script>
+<script src="js/picture.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/solo.js"></script>
+</body>
+</html>
