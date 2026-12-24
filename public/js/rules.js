@@ -17,7 +17,7 @@ const box = (a, b, x0, x1, dmg, stun, kx, ky, o) =>
 
 const CLASSES = {
   boxer: {
-    name: 'Duke', style: 'Heavyweight boxer', line: 'Slow, huge and hard to stop', hp: 540, walk: 1.7, run: 3.5, jump: 6.9, size: 1.16, armour: 16, reach: 50, like: 34,
+    name: 'Frank', style: 'Heavyweight boxer', line: 'Slow, huge and hard to stop', hp: 540, walk: 1.7, run: 3.5, jump: 6.9, size: 1.16, armour: 16, reach: 50, like: 34,
     moves: {
       a1: { len: 25, next: 17, hits: [box(10, 13, 0, 60, 19, 26, 1.6, 0)] },
       a2: { len: 28, next: 19, hits: [box(11, 14, 0, 60, 21, 26, 1.6, 0)] },
@@ -33,7 +33,7 @@ const CLASSES = {
     }
   },
   striker: {
-    name: 'Lok', style: 'Kung fu striker', line: 'Fast hands, faster feet', hp: 550, walk: 2.5, run: 4.9, jump: 7.9, size: 1, armour: 0, reach: 46, like: 40,
+    name: 'Sing', style: 'Kung fu striker', line: 'Fast hands, faster feet', hp: 550, walk: 2.5, run: 4.9, jump: 7.9, size: 1, armour: 0, reach: 46, like: 40,
     moves: {
       a1: { len: 17, next: 9, hits: [box(5, 7, 4, 56, 18, 20, 1.2, 0)] },
       a2: { len: 17, next: 9, hits: [box(5, 7, 4, 56, 18, 20, 1.2, 0)] },

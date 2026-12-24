@@ -27,18 +27,18 @@ The owner rejected the first simple look (thick black outlines, round cartoon fa
 - Never ask for an API key in chat, and never put one in this repo. The repo is public.
 
 ## The four fighters
-Names are working names. The owner can change them.
+The owner chose the names Sing and Frank. Kai and Alder are still working names.
 
 | Folder | Fighter | Look | Avoid |
 |---|---|---|---|
-| `striker` | **Lok**, Kung fu striker. Young man, lean, quick | Thick black hair swept back in spikes. White traditional Chinese jacket, hip length: high collar, four white knotted buttons down the front, wide sleeves with turned-back cuffs, two square hip pockets. Very loose black trousers ending above the ankle, white socks, black slip-on cloth shoes with pale soles. Second colours: slate blue jacket, charcoal trousers | Yellow tracksuit, nunchucks, bare chest, hats, chin-length hair |
-| `boxer` | **Duke**, Heavyweight boxer. Huge chest and arms, thick neck | Close-cropped black hair, short beard, plaster across the nose. White button-up shirt, open at the neck, sleeves rolled to the forearm, curved hem worn loose over the trousers. Stone-coloured chinos, brown leather shoes. Bare hands, very large fists, no gloves. Second colours: light blue shirt, grey trousers, black shoes | Shaved head, face tattoos, yellow or bleached hair, gold teeth |
+| `striker` | **Sing**, Kung fu striker. Young man, lean, quick | Thick black hair swept back in spikes. White traditional Chinese jacket, hip length: high collar, four white knotted buttons down the front, wide sleeves with turned-back cuffs, two square hip pockets. Very loose black trousers ending above the ankle, white socks, black slip-on cloth shoes with pale soles. Second colours: slate blue jacket, charcoal trousers | Yellow tracksuit, nunchucks, bare chest, hats, chin-length hair |
+| `boxer` | **Frank**, Heavyweight boxer. Huge chest and arms, thick neck | Close-cropped black hair, short beard, plaster across the nose. White button-up shirt, open at the neck, sleeves rolled to the forearm, curved hem worn loose over the trousers. Stone-coloured chinos, brown leather shoes. Bare hands, very large fists, no gloves. Second colours: light blue shirt, grey trousers, black shoes | Shaved head, face tattoos, yellow or bleached hair, gold teeth |
 | `archer` | **Kai**, Olympic archer. Young man, calm stare | Short messy black hair pushed up by a white headband tied at the back. White long-sleeved team top, grey chest guard on a black strap, black arm guard, navy trousers, white shoes, black quiver at the hip. Black recurve bow with pale limbs, a long front rod with a blue tip and two short side rods | Real team badges, flags, maker's names, Olympic rings |
 | `wizard` | **Alder**, Wizard. Young adult, sharp and aloof | Long untidy silver hair with one ice-blue streak. Long blue coat with gold cuffs, plum waistcoat with gold buttons, brown belt and tall brown boots. Plain wooden wand with an ice-blue glow | Round glasses, forehead scar, house scarf, school robe, pointed hat |
 
-The clothes for Lok, Duke and Kai come from photos the owner supplied. The owner can attach them in the art chat, for clothes and gear only. **The faces and hair are our own:** never aim for the actor, the boxer or the athlete in the photos. The photos are not in this repo, because they are other people's pictures. The owner has not commented on the wizard yet.
+The clothes for Sing, Frank and Kai come from photos the owner supplied. The owner can attach them in the art chat, for clothes and gear only. **The faces and hair are our own:** never aim for the actor, the boxer or the athlete in the photos. This matters most for Sing and Frank, because their names and clothes together already echo two film characters. Keep Sing's spiky swept-back hair and Frank's cropped hair, beard and nose plaster. The photos are not in this repo, because they are other people's pictures. The owner has not commented on the wizard yet.
 
-**To settle with the owner:** Lok, Duke and Kai now all wear white tops. Keep them apart by trousers and build, and by the kind of white: warm for Lok, cool for Duke, plain for Kai under his grey chest guard. If they still blur together on a TV, ask whether Kai's top can take a colour.
+**To settle with the owner:** Sing, Frank and Kai now all wear white tops. Keep them apart by trousers and build, and by the kind of white: warm for Sing, cool for Frank, plain for Kai under his grey chest guard. If they still blur together on a TV, ask whether Kai's top can take a colour.
 
 ## What is in the repo
 | Where | What |
