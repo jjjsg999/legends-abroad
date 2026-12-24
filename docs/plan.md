@@ -26,7 +26,7 @@ Agreed order:
 1. **Playtest fixes and one matching look.** Fix what the playtest finds. Redraw the rooftop and hit effects in code so they match the fighters.
 2. **Co-op basics.** 1 to 4 players on one team against waves of enemies, in a stage that moves along. Difficulty follows the number of players.
 3. **Enemies and a boss.** A few enemy types that fight differently, and one boss.
-4. **First chapter.** A short run of stages with light story, one city and one mystical place.
+4. **First chapter.** A short run of stages with light story, one city and one mystical place. City chosen by the owner: Central, Hong Kong, in front of IFC. Draft: `docs/coop-design.md`.
 
 It ends at a second playtest. Milestones 2 to 4 wait for the co-op design.
 
