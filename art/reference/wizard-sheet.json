@@ -1,5 +1,6 @@
 {
  "fighter": "wizard",
+ "background": "pink",
  "pixelsPerUnit": 5.8,
  "size": [
   1344,
@@ -180,6 +181,22 @@
    "to": [
     1292,
     504
+   ]
+  },
+  "back": {
+   "box": [
+    672,
+    672,
+    336,
+    336
+   ],
+   "from": [
+    840,
+    840
+   ],
+   "to": [
+    840,
+    910
    ]
   },
   "skirt": {

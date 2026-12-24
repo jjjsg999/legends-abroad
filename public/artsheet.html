@@ -3,9 +3,10 @@
 <body><canvas id="c"></canvas><script src="js/rules.js"></script><script src="js/figure.js"></script>
 <script>
 // Lays one fighter's body parts out on a flat pink sheet, to be painted over. /artsheet?f=striker
+// The archer's sheet is green, because his bow is pink.
 // window.cells says where each part is and where its two joints are, in pixels. tools/cut_sheet.py uses that.
 const f = FIGURE.LOOK[new URLSearchParams(location.search).get('f')] ? new URLSearchParams(location.search).get('f') : 'striker', F = FIGURE, L = F.LOOK[f], S = f === 'boxer' ? 5 : 5.8, c = document.getElementById('c'), x = c.getContext('2d');
-c.width = 1344; c.height = 1008; x.fillStyle = '#ff33cc'; x.fillRect(0, 0, 1344, 1008);
+c.width = 1344; c.height = 1008; x.fillStyle = f === 'archer' ? '#19c24a' : '#ff33cc'; x.fillRect(0, 0, 1344, 1008);
 const big = 336, small = 168, cells = {}, rest = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], bow = [0, 0, 0, 0, 0, 90, 90, 0, 0, 0, 0, 0], wand = [0, 0, 0, 90, 104, 0, 0, 0, 0, 0, 0, 0];
 const J = (() => { const y = document.createElement('canvas').getContext('2d'); return p => { const r = F.figure(y, f, p, { face: 1, size: 1, plain: true }); return r; }; })();
 function put(name, X, Y, w, p, only, mood, pts, mid, scale) {
@@ -19,6 +20,6 @@ const half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], pair = (a, b) => 
 put('torso', 0, big, big, rest, 'torso', '', j => [j.hip, j.neck], j => [0, (j.hip[1] + j.neck[1]) / 2 + 5]);
 [['upperArm', 'nS', 'nE'], ['foreArm', 'nE', 'nH'], ['hand', 'nH', 'nP'], ['thigh', 'nHip', 'nK'], ['shin', 'nK', 'nF'], ['foot', 'nF', 'nT']].forEach(([n, a, b], i) => { const [pts, mid] = pair(a, b); put(n, big + i * small, big, small, rest, n, '', pts, n === 'hand' ? j => j.nH : mid); });
 if (f === 'archer') { put('back', 0, big * 2, big, rest, 'back', '', j => [j.neck, j.hip], j => [j.neck[0] - 15, j.neck[1] + 24]); put('farForeArm', big * 2, big * 2, small, rest, 'farForeArm', '', ...pair('fE', 'fH')); put('prop', big, big * 2, big, bow, 'prop', '', j => { const h = j.fH; return [[h[0] - 7, h[1] - 35], [h[0] - 7, h[1] + 35]]; }, j => [j.fH[0] + 12, j.fH[1]], 4.3); }
-if (f === 'wizard') { put('skirt', 0, big * 2, big, rest, 'skirt', '', (j, r) => [j.hip, r.E], (j, r) => half(j.hip, r.E)); put('prop', big, big * 2, big, wand, 'prop', '', j => { const a = Math.atan2(j.nH[1] - j.nE[1], j.nH[0] - j.nE[0]); return [j.nH, [j.nH[0] + Math.cos(a) * 24, j.nH[1] + Math.sin(a) * 24]]; }, j => [j.nH[0] + 12, j.nH[1]]); }
-window.cells = { fighter: f, pixelsPerUnit: S, size: [1344, 1008], cells }; window.ready = true;
+if (f === 'wizard') { put('back', big * 2, big * 2, big, rest, 'back', '', j => [[j.hip[0] - 9, j.hip[1] + 5], [j.hip[0] - 9, j.hip[1] + 17]], j => [j.hip[0] - 9, j.hip[1] + 5]); put('skirt', 0, big * 2, big, rest, 'skirt', '', (j, r) => [j.hip, r.E], (j, r) => half(j.hip, r.E)); put('prop', big, big * 2, big, wand, 'prop', '', j => { const a = Math.atan2(j.nH[1] - j.nE[1], j.nH[0] - j.nE[0]); return [j.nH, [j.nH[0] + Math.cos(a) * 24, j.nH[1] + Math.sin(a) * 24]]; }, j => [j.nH[0] + 12, j.nH[1]]); }
+window.cells = { fighter: f, background: f === 'archer' ? 'green' : 'pink', pixelsPerUnit: S, size: [1344, 1008], cells }; window.ready = true;
 </script></body></html>

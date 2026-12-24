@@ -69,7 +69,7 @@ const CLASSES = {
     }
   },
   wizard: {
-    name: 'Alder', style: 'Wizard', line: 'Freezes people, blocks the way', hp: 510, walk: 2.3, run: 4.5, jump: 7.8, size: 0.98, armour: 0, reach: 44, like: 185,
+    name: 'Doctor', style: 'Wizard', line: 'Freezes people, blocks the way', hp: 510, walk: 2.3, run: 4.5, jump: 7.8, size: 0.98, armour: 0, reach: 44, like: 185,
     moves: {
       a1: { len: 19, next: 11, hits: [box(5, 8, 0, 56, 17, 25, 1.2, 0)] },
       a2: { len: 19, next: 11, hits: [box(5, 8, 0, 56, 17, 25, 1.2, 0)] },

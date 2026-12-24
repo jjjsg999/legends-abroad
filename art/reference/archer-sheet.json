@@ -1,5 +1,6 @@
 {
  "fighter": "archer",
+ "background": "green",
  "pixelsPerUnit": 5.8,
  "size": [
   1344,

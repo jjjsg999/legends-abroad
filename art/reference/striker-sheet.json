@@ -1,5 +1,6 @@
 {
  "fighter": "striker",
+ "background": "pink",
  "pixelsPerUnit": 5.8,
  "size": [
   1344,

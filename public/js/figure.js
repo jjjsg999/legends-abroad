@@ -15,12 +15,12 @@ function mix(a, b, k) { const key = a + b + k; if (cache[key]) return cache[key]
 const LOOK = {
   boxer: { ua: 15, fa: 13, th: 17, sh: 16, to: 27, hd: 13, hr: 10.5, arm: 8, leg: 8.2, chest: 20, hip: 12.5, skin: '#7c4a2c', top: '#e9eef6', low: '#a39a80', boot: '#6a3a22', hand: '#7c4a2c', trim: '#b9c3d4', hair: '#1d1a22' },
   striker: { ua: 13, fa: 12, th: 17, sh: 15, to: 25, hd: 12.5, hr: 6, arm: 5.8, leg: 7.4, chest: 14.5, hip: 10.5, skin: '#e2a677', top: '#f7f4ea', low: '#2e2c36', boot: '#26242c', hand: '#e2a677', trim: '#a79f8a', cuff: '#fffdf4', hair: '#2a2630' },
-  archer: { ua: 13, fa: 12, th: 17, sh: 15, to: 25, hd: 12.5, hr: 5.8, arm: 5.2, leg: 6.8, chest: 14, hip: 10, skin: '#ecb78d', top: '#eceef2', low: '#2b3a63', boot: '#e4e6ec', hand: '#ecb78d', trim: '#8a919e', hair: '#2b2220' },
-  wizard: { ua: 13, fa: 12, th: 16, sh: 15, to: 25, hd: 12.5, hr: 5.8, arm: 6, leg: 6.6, chest: 14, hip: 10.5, skin: '#e8b890', top: '#3a4a86', low: '#4a3f55', boot: '#6b4630', hand: '#e8b890', trim: '#c79a45', hair: '#b9c2da' }
+  archer: { ua: 13, fa: 12, th: 17, sh: 15, to: 25, hd: 12.5, hr: 5.8, arm: 5.2, leg: 6.8, chest: 14, hip: 10, skin: '#ecb78d', top: '#2a3a68', low: '#7b8291', boot: '#e4e6ec', hand: '#ecb78d', trim: '#93abd9', bow: '#ee62a8', guard: '#ff5d6c', cap: '#5b5a5e', hair: '#2b2220' },
+  wizard: { ua: 13, fa: 12, th: 16, sh: 15, to: 25, hd: 12.5, hr: 5.8, arm: 6, leg: 6.6, chest: 14, hip: 10.5, skin: '#e8b890', top: '#64489a', low: '#393643', boot: '#2f2c38', hand: '#e8b890', trim: '#cfd6e2', hair: '#b9c2da' }
 };
 // A second set of colours, used when two players pick the same fighter.
 const ALT = {
-  boxer: { top: '#8fb2d6', low: '#5a5f6e', boot: '#2b2a33', trim: '#5f82a8' }, striker: { top: '#46587c', low: '#3a3742', trim: '#f1ece0', cuff: '#f1ece0' }, archer: { top: '#3f7fc0', low: '#e4e6ec', trim: '#2b2a33' }, wizard: { top: '#7a2f45', low: '#33403c', trim: '#d8d2c4', hair: '#6d4a33' }
+  boxer: { top: '#8fb2d6', low: '#5a5f6e', boot: '#2b2a33', trim: '#5f82a8' }, striker: { top: '#46587c', low: '#3a3742', trim: '#f1ece0', cuff: '#f1ece0' }, archer: { top: '#b5472f', low: '#3a4256', trim: '#e2dccb', bow: '#3fa9e0', guard: '#f0c93a', cap: '#2b2a33' }, wizard: { top: '#2f7a5c', low: '#4a3f38', trim: '#e6d9b0', hair: '#6d4a33' }
 };
 
 /* ---------- poses ----------
@@ -176,10 +176,9 @@ function head(x, cls, L, mood, tail) { // around 0,0, facing right in three-quar
     spikes(x, [[-8, 4], [-12, 1], [-14 - w, -4], [-19 - w, -5], [-15 - w, -10], [-20 - w, -14], [-13, -16], [-15 - w * .6, -22], [-7, -20], [-5, -26], [1, -21], [6, -25], [8, -19], [14, -19], [13, -12], [15.6, -7], [11.6, -7.4], [11, -2.6], [8, -7.6], [6.4, -3.4], [3, -8], [-.4, -3], [-3, -7], [-6, -1]], H, 4.6, 1.5);
     for (const [a, b] of [[[-10, -11], [-2, -17]], [[-5, -9], [4, -16]], [[1, -10], [9, -14]]]) line(x, [a, b], 1.1, lt(H, .22));
   }
-  if (cls === 'archer') { // short messy black hair pushed up by a white headband
-    spikes(x, [[-7.6, 5], [-11, 2], [-12, -6], [-15 - w * .5, -9], [-12, -13], [-13, -18], [-7, -18], [-4, -23], [1, -19.4], [6, -22], [8, -17], [13.4, -15], [11.6, -9], [-8, -8], [-7, -2]], H, 4, 1.5);
-    shape(x, [[-11.4, -8], [-10.6, -12.6], [1, -14], [10.6, -12], [11.4, -7.4], [1, -9], [-10.4, -4.4]], '#f2f4f8', 1.6); line(x, [[-10, -6.6], [1, -10.8], [11, -9]], .9, '#a9c4de');
-    shape(x, [[-11, -8], [-17 - w, -5 + w * .4], [-20 - w * 1.5, 1 + w], [-15 - w, -1], [-14 - w, 4], [-10, -4]], '#e2e6ee', 1.4); spikes(x, [[-1, -14], [5, -16], [9, -13], [7.4, -8.4], [5, -11.6], [2.6, -7.6]], H, 1.4);
+  if (cls === 'archer') { // plain cap over messy black hair
+    spikes(x, [[-6.4, 6], [-10, 8], [-11 - w * .4, 3], [-15 - w, 3], [-12.6 - w * .5, -2], [-15 - w, -6], [-10, -9], [-3, -9], [-4, -3], [-7, -1]], H, 2.4); spikes(x, [[-3, -8], [3, -8], [1.6, -3.4], [-.6, -5.4], [-2.4, -1.6]], H, 1.2);
+    shape(x, [[-12, -6.4], [-12, -13], [-7, -18.6], [1, -20], [8, -18], [11.6, -12.6], [12, -7], [2, -8.4]], L.cap, 4.4, 1.7); line(x, [[0, -19.6], [1.6, -14], [1.8, -9]], .9, dk(L.cap, .45)); shape(x, [[1, -9.8], [11.8, -9.6], [18.4, -6.6], [20, -4], [12, -5.6], [1, -6.4]], lt(L.cap, .1), 1.4); line(x, [[1, -6.6], [12, -5.8], [19.4, -4.2]], 1, dk(L.cap, .5));
   }
   if (cls === 'wizard') { // long untidy silver hair with one ice-blue streak
     spikes(x, [[-7, 8], [-12, 5], [-13 - w * .5, -3], [-18 - w, -8], [-14, -12], [-17 - w * .6, -19], [-9, -19], [-6, -26], [0, -21], [7, -26], [8, -19.6], [15, -18], [13, -11], [16, -5], [11.4, -5.6], [10.6, 1], [7.6, -6], [5, -1.4], [2, -7], [-1.6, 0], [-4, -6], [-6.4, 2]], H, 4.6, 1.5);
@@ -211,36 +210,40 @@ function body(x, cls, L, J, art, o) { // every part, back to front
     const thigh = () => bone('thigh', h, k, far, () => limb(x, h, k, L.leg + .6, L.leg + wide, L.low, far));
     const shoe = () => bone('foot', f, t, far, () => { const a = Math.atan2(t[1] - f[1], t[0] - f[0]), c = c4(L.boot, far), y = L.leg * .1; x.save(); x.translate(f[0], f[1]); x.rotate(a); shape(x, [[-6.4, -5], [2, -5.4], [7, -2.6], [13, -.6], [14.4, 3], [13.6, 6], [-6.6, 6]], c, 2.2, 1.8); line(x, [[-6.4, 5.6 + y], [13.4, 5.6 + y]], 1.5, cls === 'striker' ? c4('#e8e3d6', far) : dk(c, .4)); if (cls === 'archer') line(x, [[1, -2.6], [5, 2.6]], 1.5, c4('#4a78b8', far)); if (cls === 'boxer') { line(x, [[3, -4], [5.4, -1]], 1, dk(c, .45)); line(x, [[5.6, -2.8], [7.4, .2]], 1, dk(c, .45)); } x.restore(); });
     const shin = () => bone('shin', k, f, far, () => {
-      if (cls === 'wizard') { limb(x, k, f, L.leg, L.leg * .8, L.low, far); limb(x, mid(k, f, .3), f, L.leg * 1.04, L.leg * .98, L.boot, far); const q = mid(k, f, .24), z = mid(k, f, .4); limb(x, q, z, L.leg * 1.2, L.leg * 1.1, lt(L.boot, .14), far); }
+      if (cls === 'wizard') { limb(x, k, f, L.leg, L.leg * .8, L.low, far); limb(x, mid(k, f, .4), f, L.leg * .96, L.leg * .94, L.boot, far); line(x, [mid(k, f, .36), mid(k, f, .4)], L.leg * 1.9, c4(lt(L.boot, .2), far)); }
       else { if (cls === 'striker') limb(x, mid(k, f, .6), f, 4.6, 4.6, '#e9e4d8', far); tube(x, mid(k, f, .3), mid(k, f, cls === 'striker' ? .74 : 1), L.leg + wide, L.leg + wide * .8, L.low, far, true); limb(x, k, mid(k, f, .52), L.leg + wide, L.leg + wide * .9, L.low, far); const a = mid(k, f, .1), b = mid(k, f, .72); line(x, [[a[0] - 1.6, a[1]], [b[0] - 2.4, b[1]]], 1, dk(L.low, .5)); }
     });
     shoe(); thigh(); shin();
   };
   const arm = (s, e, h, t, far) => {
-    const a = Math.atan2(h[1] - e[1], h[0] - e[0]), r = L.arm, sleeve = cls !== 'boxer';
-    bone('upperArm', s, e, far, () => limb(x, s, e, r * 1.14, r * (cls === 'archer' ? .9 : 1.04), L.top, far));
+    const a = Math.atan2(h[1] - e[1], h[0] - e[0]), r = L.arm, sleeve = cls !== 'boxer' && cls !== 'archer';
+    bone('upperArm', s, e, far, () => { if (cls === 'archer') { limb(x, s, e, r, r * .86, L.skin, far); limb(x, s, mid(s, e, .58), r * 1.2, r * 1.24, L.top, far); } else limb(x, s, e, r * 1.14, r * 1.04, L.top, far); });
     bone('foreArm', e, h, far, () => {
       limb(x, e, h, r * (sleeve ? .98 : .9), r * (cls === 'wizard' ? 1.16 : cls === 'striker' ? 1.08 : .74), sleeve ? L.top : L.skin, far);
       if (cls === 'striker') limb(x, mid(e, h, .6), mid(e, h, .86), r * 1.18, r * 1.24, L.cuff, far); // turned-back cuffs
       if (cls === 'wizard') limb(x, mid(e, h, .66), mid(e, h, .84), r * 1.24, r * 1.28, L.trim, far);
       if (cls === 'boxer') { limb(x, e, mid(e, h, .3), r * 1.06, r * 1.06, L.top, far); const q = mid(e, h, .3), nx2 = Math.cos(a + Math.PI / 2) * r * .95, ny2 = S2(a + Math.PI / 2) * r * .95; line(x, [[q[0] - nx2, q[1] - ny2], [q[0] + nx2, q[1] + ny2]], 1.1, c4(L.trim, far)); } // rolled-up sleeve
-      if (cls === 'archer' && far) limb(x, mid(e, h, .12), mid(e, h, .72), r * 1.02, r * .92, '#3a3c46', false);
+      if (cls === 'archer' && far) { for (const k of [.2, .62]) limb(x, mid(e, h, k), mid(e, h, k + .06), r * .98, r * .96, '#23242c', false); line(x, [mid(e, h, .06), mid(e, h, .8)], r * .95, dk(L.guard, .2)); line(x, [mid(e, h, .08), mid(e, h, .78)], r * .5, L.guard); }
     });
     if (cls === 'wizard' && !far && show('prop')) { const e2 = [h[0] + Math.cos(a - .25) * 24, h[1] + S2(a - .25) * 24]; if (art.prop) part(x, art.prop, h, e2); else { line(x, [h, e2], 2.8, '#5d3a22'); line(x, [[h[0], h[1] - .5], [e2[0], e2[1] - .5]], 1.2, '#a8733f'); x.fillStyle = '#7fd4f5'; x.beginPath(); x.arc(e2[0], e2[1], 2.6, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(e2[0] + .3, e2[1] - .3, 1.3, 0, 7); x.fill(); } J.tip = e2; }
     bone(!far && o.open && art.handOpen ? 'handOpen' : 'hand', h, t, far, () => fist(x, h, L.hr, a, L.hand, far));
   };
   if (show('back')) { // archer: quiver at the hip, behind the body
-    if (art.back) part(x, art.back, J.neck, J.hip); else if (cls === 'archer') { const q = B(-13, 17), w = B(-15, L.to + 12); for (const i of [-3, 0, 3]) { const a = [q[0] + i, q[1]], b = [q[0] + i - 4, q[1] - 11]; line(x, [a, b], 1.4, '#c9ccd6'); line(x, [b, mid(b, a, .4)], 2.6, i ? '#3f9fcf' : '#e8d44a'); } limb(x, q, w, 5, 4, '#33353f'); }
+    if (art.back && cls !== 'wizard') part(x, art.back, J.neck, J.hip); else if (cls === 'archer') { const q = B(-13, 17), w = B(-15, L.to + 12); for (const i of [-3, 0, 3]) { const a = [q[0] + i, q[1]], b = [q[0] + i - 4, q[1] - 11]; line(x, [a, b], 1.4, '#c9ccd6'); line(x, [b, mid(b, a, .4)], 2.6, i ? '#3f9fcf' : '#e8d44a'); } limb(x, q, w, 5, 4, '#33353f'); }
   }
   if (cls === 'wizard' && !art.skirt && !art.torso && !o.only) shape(x, [[J.hip[0] + qx * 11, J.hip[1] + qy * 11], [E[0] + qx * 18 + wv, E[1] + qy * 18], [E[0] - qx * 16, E[1] - qy * 16], [J.hip[0] - qx * 11, J.hip[1] - qy * 11]], dk(L.top, .45), 3);
   arm(J.fS, J.fE, J.fH, J.fP, true);
   if (cls === 'archer' && show('prop')) { // a modern recurve, always in the far hand
     const e = J.fE, h = J.fH, l = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1, rx = (h[0] - e[0]) / l, ry = (h[1] - e[1]) / l, px = -ry, py = rx, at = (u, f) => [h[0] + px * u + rx * f, h[1] + py * u + ry * f], t1 = at(35, -7), t2 = at(-35, -7);
-    if (!o.only) line(x, o.draw ? [t1, J.nH, t2] : [t1, t2], .9, '#e8ecf4');
-    if (art.prop) part(x, art.prop, t2, t1); else {
-      for (const s of [1, -1]) { for (const [w, c] of [[3.4, '#b9bfcb'], [1.4, '#eef1f6']]) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(...at(13 * s, 4)); x.quadraticCurveTo(...at(27 * s, 6), ...at(33 * s, -5)); x.stroke(); } line(x, [at(33 * s, -5), at(35.5 * s, -9)], 2, '#8a919e'); }
-      line(x, [at(-15, 3), at(-7, 6.4), at(0, 3), at(7, 6.4), at(15, 3)], 5, '#23242c'); line(x, [at(-12, 4.4), at(-6, 6), at(0, 3.4), at(6, 6), at(12, 4.4)], 1.4, '#5b6070'); // riser
-      line(x, [at(0, 5), at(-1, 34)], 2.4, '#23242c'); line(x, [at(-1, 30), at(-1, 34.6)], 3.8, '#3f6fb0'); line(x, [at(-1, 9), at(9, -3)], 1.8, '#23242c'); line(x, [at(-1, 9), at(-11, -3)], 1.8, '#23242c'); line(x, [at(-9, 7), at(-10, 11)], 2.4, '#5b6070'); // long rod, side rods, sight
+    if (!o.only) line(x, o.draw ? [t1, J.nH, t2] : [t1, t2], .9, '#e7a7ad');
+    if (art.prop) part(x, art.prop, t2, t1); else { // Olympic takedown recurve. Up the bow is minus, forward is plus
+      const P = L.bow, D = dk(P, .3), K = '#23242c', W = '#c9ced8';
+      for (const s of [-1, 1]) { x.lineCap = 'round'; for (const [w, c, f] of [[3.8, K, 0], [1.1, '#e9edf4', -1.1]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(...at(15 * s, 5 + f)); x.quadraticCurveTo(...at(27 * s, 7 + f), ...at(32.6 * s, -4 + f)); x.stroke(); } line(x, [at(32.4 * s, -4), at(35.4 * s, -8), at(36.4 * s, -5.6)], 2, K); } // bolted-on limbs with curled tips
+      line(x, [at(9, 5), at(9, 15)], 2.6, K); line(x, [at(9, 14), at(8, 33)], 2.2, K); line(x, [at(8, 30), at(8, 35)], 3.8, P); // extender and long front rod
+      line(x, [at(9, 14), at(12.4, -13)], 2.2, K); line(x, [at(12.4, -10), at(12.8, -15.6)], 4, W); line(x, [at(9, 14), at(15, 20)], 2, K); line(x, [at(14, 19), at(16, 21)], 3.6, P); // side rods with weights
+      line(x, [at(-17, 4), at(-11, 7), at(-5, 5.6), at(-1, 2.6), at(4, 3.4), at(9, 6.4), at(14, 4.6), at(17, 4)], 5.4, D); line(x, [at(-17, 4.4), at(-11, 7.4), at(-5, 6), at(-1, 3), at(4, 3.8), at(9, 6.8), at(14, 5), at(17, 4.4)], 3.4, P); // machined handle
+      for (const [a, b] of [[-13.4, -10], [-8, -5], [5.6, 8], [11, 13.4]]) line(x, [at(a, a < -9 || a > 9 ? 5.8 : 6), at(b, 6.2)], 1.5, dk(P, .62)); for (const s of [-1, 1]) line(x, [at(16.6 * s, 5.4), at(16.8 * s, 5.4)], 4, K); // cut-outs and limb bolts
+      line(x, [at(-9, 5), at(-9.6, 18)], 2, K); line(x, [at(-15, 18), at(-5, 18)], 2.6, K); line(x, [at(-14, 17.4), at(-6, 17.4)], .9, W); line(x, [at(-9.6, 18), at(-9.6, 21)], 1.6, W); line(x, [at(15, 3), at(15, -2)], 3, P); // sight on its bar, damper
     }
     if (o.draw) line(x, [J.nH, at(0, 12)], o.draw > 1 ? 2.8 : 1.6, o.draw > 1 ? '#fff3a8' : '#e9e2c8');
   }
@@ -255,15 +258,17 @@ P2([[-5, -2], [9.6, -2], [8, 5], [5, 12], [-1, 6]], L.skin, 2); P2([[-9.4, -3], 
       P2([[-6, -1], [7, -1], [C, 4], [C + .4, 11], [Hp + 2, T - 5], [Hp + 3.6, T + 8], [-Hp - 3.6, T + 8], [-Hp - 1.8, T - 5], [-C, 11], [-C, 4]], L.top, 5, 0);
       const d = L.cuff === '#fffdf4' ? L.trim : dk(L.top, .5); L2([[4, 1], [4.6, 12], [4.4, T + 8]], 1.1, d); for (const q of [5, 11, 17, 23]) { L2([[.6, q], [8.4, q]], 1.4, L.trim); L2([[4.4, q], [4.6, q]], 2.3, L.trim); }
       L2([[-10, T - 5], [-2.4, T - 5], [-2.4, T + 4.6], [-11, T + 4.6]], 1, d); L2([[8, T - 5], [12.4, T - 5]], 1, d); L2([[8, T - 5], [8, T + 4.6], [13, T + 4.6]], 1, d); L2([[-10, 11], [-5, 15]], 1, d); P2([[-5, -3.6], [6, -3.6], [7, 1.6], [4, 3], [-5.4, 1.6]], L.top, 1.8); L2([[-5.2, 1.8], [4, 3.2], [7, 1.8]], 1, d);
-    } else if (cls === 'archer') { // white team top, grey chest guard on a black strap
-      P2([[-6, -1], [6, -1], [C, 4], [C, 11], [Hp + 1, T - 6], [Hp + 2, T + 4], [-Hp - 2, T + 4], [-Hp - 1, T - 6], [-C, 11], [-C, 4]], L.top, 5, 0); const d = dk(L.top, .3); L2([[-8, 14], [-4, 19]], 1, d); L2([[-9, T], [-5, T - 5]], 1, d); L2([[-10, 5], [-13, 16]], 1.6, '#33353f'); L2([[-13, 16], [2, 19]], 1.8, '#33353f');
-      P2([[2, 2], [9, 1.4], [13.4, 6], [12.4, 15], [9, 20], [1, 18.6], [.4, 9]], L.trim, 2.4, 1.6); L2([[9.6, 2], [12.8, 7], [11.8, 15], [9, 19.6]], 1.6, '#33353f'); P2([[-3.4, -2], [5.4, -2], [6.6, 2], [2, 4], [-4, 2]], '#f6f7fa', 1.6);
-    } else { // long coat over a waistcoat
-      P2([[-6, -1], [6, -1], [C, 4], [C, 11], [Hp + 1, T - 5], [Hp + 1.6, T + 3], [-Hp - 1.6, T + 3], [-Hp - 1, T - 5], [-C, 11], [-C, 4]], L.top, 5, 1.8); P2([[1, 0], [7.6, 0], [9.4, 12], [8.4, T + 2], [2, T + 2], [1, 12]], '#8a4260', 2); P2([[1.6, -1], [7, -1], [4.6, 7]], '#f1ece0', .8); for (const q of [11, 16, 21]) L2([[5, q], [5.1, q]], 2, L.trim); L2([[.6, 0], [.6, 12], [1.6, T + 2]], 1.4, L.trim); L2([[8, 1], [10, 12], [9, T + 2]], 1.4, L.trim); const d = dk(L.top, .5); L2([[-9, 13], [-5, 17]], 1, d); P2([[-Hp - 1.4, T - 4], [Hp + 1.4, T - 4], [Hp + 1.4, T - .4], [-Hp - 1.4, T - .4]], '#5d3a22', 2); P2([[3, T - 5], [7, T - 5], [7, T + .4], [3, T + .4]], L.trim, 1);
+    } else if (cls === 'archer') { // plain team top, chest guard on a black strap
+      P2([[-6, -1], [6, -1], [C, 4], [C, 11], [Hp + 1.4, T - 6], [Hp + 2.4, T + 5], [-Hp - 2.4, T + 5], [-Hp - 1.4, T - 6], [-C, 11], [-C, 4]], L.top, 5, 1.8); const d = dk(L.top, .5); L2([[-8, 14], [-4, 19]], 1, d); L2([[-9, T + 1], [-5, T - 5]], 1, d); L2([[-10, 4], [-13, 16]], 1.8, '#23242c'); L2([[-13, 16], [2, 20]], 2, '#23242c');
+      P2([[1.6, 1.6], [8.6, .8], [13.6, 6], [13, 16], [10, 22], [.6, 20.4], [-.6, 10]], L.trim, 2.6, 1.6); P2([[1.6, 1.6], [8.6, .8], [10.4, 2.8], [1.2, 4.6]], '#f1f3f8', .8); P2([[10.6, 8], [13.4, 7], [13, 16], [10.6, 21]], mix(L.trim, '#f1f3f8', .55), .8); L2([[-3.6, -1.4], [1, 1], [5.6, -1.4]], 1.4, dk(L.top, .4));
+    } else { // the Doctor: long coat, dark waistcoat, cream neckcloth, bag on a strap
+      P2([[-6, -1], [6, -1], [C, 4], [C, 11], [Hp + 1, T - 5], [Hp + 1.6, T + 3], [-Hp - 1.6, T + 3], [-Hp - 1, T - 5], [-C, 11], [-C, 4]], L.top, 5, 1.8); P2([[1, 0], [7.6, 0], [9.6, 12], [9, T + 3], [2, T + 3], [1, 12]], '#34313f', 2, 1.6); for (const q of [13, 18, 23]) L2([[5.2, q], [5.3, q]], 1.9, L.trim); P2([[1, -2], [7.6, -2], [8, 3], [5.4, 9.6], [2, 5]], '#f4efe2', 1.4); L2([[2.6, 2.6], [6.8, 2.2]], 1, '#b9b2a0');
+      P2([[-3, 1], [1.4, 0], [2, 12], [-1.4, 15]], lt(L.top, .16), 1); L2([[1.4, 0], [2, 12], [1.8, T + 3]], 1.3, L.trim); L2([[8, 1], [10, 12], [9.6, T + 3]], 1.3, L.trim); const d = dk(L.top, .5); L2([[-9, 13], [-5, 17]], 1, d); L2([[-10, T], [-6, T - 4]], 1, d); L2([[11, 3], [-9, T - 1]], 1.7, '#3b2a22');
     }
   } }
   if (show('skirt')) { if (art.skirt) part(x, art.skirt, J.hip, E); else if (cls === 'wizard' && (!art.torso || o.only)) { const M = [J.hip[0] + knees[0] / kl * 22, J.hip[1] + knees[1] / kl * 22], at = (q, k, w) => [q[0] + qx * k + (w || 0), q[1] + qy * k]; shape(x, [at(J.hip, 1), at(M, -3, wv * .4), at(M, -8, wv * .6), at(M, -19, wv), at(J.hip, -12)], L.top, 4, 1.8); line(x, [at(J.hip, 1), at(M, -3, wv * .4)], 1.4, L.trim); line(x, [at(J.hip, -6), at(M, -12, wv * .8)], 1, dk(L.top, .5)); } }
-  if (show('head')) { const hp = art[{ x: 'headOut', o: 'headHurt', '!': 'headShout' }[o.mood]] || art.head; if (hp) part(x, hp, J.neck, J.head); else { x.save(); x.translate(J.head[0], J.head[1]); x.rotate(J.tilt); head(x, cls, L, o.mood, o.tail); x.restore(); if (cls === 'wizard') shape(x, [B(-8, -4), B(-3, 1), B(4, 3), B(9, -2), B(9, 4), B(-7, 5)], L.top, 2, 1.6); } }
+  if (cls === 'wizard' && show('back')) { const q = [J.hip[0] - 9 + wv * .4, J.hip[1] + 5]; if (art.back) part(x, art.back, q, [q[0], q[1] + 12]); else { shape(x, [[q[0] - 9, q[1] - 5], [q[0] + 7, q[1] - 5], [q[0] + 8, q[1] + 6], [q[0] - 10, q[1] + 6]], '#4a3026', 2.6, 1.7); line(x, [[q[0] - 9, q[1] - 1], [q[0] + 7.4, q[1] - 1]], 1, '#2a1a14'); line(x, [[q[0] - 4, q[1] - 5], [q[0] - 3, q[1] - 8], [q[0] + 2, q[1] - 8], [q[0] + 3, q[1] - 5]], 1.4, '#2a1a14'); for (const a of [0, 1.05, 2.1]) line(x, [[q[0] - 1 - Math.cos(a) * 2.6, q[1] + 2.4 - S2(a) * 2.6], [q[0] - 1 + Math.cos(a) * 2.6, q[1] + 2.4 + S2(a) * 2.6]], .9, '#bfeaff'); } } // snowflake clasp
+  if (show('head')) { const hp = art[{ x: 'headOut', o: 'headHurt', '!': 'headShout' }[o.mood]] || art.head; if (hp) part(x, hp, J.neck, J.head); else { x.save(); x.translate(J.head[0], J.head[1]); x.rotate(J.tilt); head(x, cls, L, o.mood, o.tail); x.restore(); } }
   arm(J.nS, J.nE, J.nH, J.nP, false);
 }
 

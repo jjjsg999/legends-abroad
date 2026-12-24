@@ -1,5 +1,6 @@
 {
  "fighter": "boxer",
+ "background": "pink",
  "pixelsPerUnit": 5,
  "size": [
   1344,

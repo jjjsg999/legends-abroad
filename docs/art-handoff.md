@@ -27,25 +27,32 @@ The owner rejected the first simple look (thick black outlines, round cartoon fa
 - Never ask for an API key in chat, and never put one in this repo. The repo is public.
 
 ## The four fighters
-The owner chose the names Sing and Frank. Kai and Alder are still working names.
+The owner chose the names Sing, Frank and Doctor. Kai is still a working name.
 
 | Folder | Fighter | Look | Avoid |
 |---|---|---|---|
 | `striker` | **Sing**, Kung fu striker. Young man, lean, quick | Thick black hair swept back in spikes. White traditional Chinese jacket, hip length: high collar, four white knotted buttons down the front, wide sleeves with turned-back cuffs, two square hip pockets. Very loose black trousers ending above the ankle, white socks, black slip-on cloth shoes with pale soles. Second colours: slate blue jacket, charcoal trousers | Yellow tracksuit, nunchucks, bare chest, hats, chin-length hair |
 | `boxer` | **Frank**, Heavyweight boxer. Huge chest and arms, thick neck | Close-cropped black hair, short beard, plaster across the nose. White button-up shirt, open at the neck, sleeves rolled to the forearm, curved hem worn loose over the trousers. Stone-coloured chinos, brown leather shoes. Bare hands, very large fists, no gloves. Second colours: light blue shirt, grey trousers, black shoes | Shaved head, face tattoos, yellow or bleached hair, gold teeth |
-| `archer` | **Kai**, Olympic archer. Young man, calm stare | Short messy black hair pushed up by a white headband tied at the back. White long-sleeved team top, grey chest guard on a black strap, black arm guard, navy trousers, white shoes, black quiver at the hip. Black recurve bow with pale limbs, a long front rod with a blue tip and two short side rods | Real team badges, flags, maker's names, Olympic rings |
-| `wizard` | **Alder**, Wizard. Young adult, sharp and aloof | Long untidy silver hair with one ice-blue streak. Long blue coat with gold cuffs, plum waistcoat with gold buttons, brown belt and tall brown boots. Plain wooden wand with an ice-blue glow | Round glasses, forehead scar, house scarf, school robe, pointed hat |
+| `archer` | **Kai**, Olympic archer. Young man, calm stare | Plain charcoal cap with a curved brim over messy black hair. Navy short-sleeved team top, pale blue chest guard with a white edge on a black strap, bare forearms, coral-pink arm guard with two black straps on the bow arm. Grey trousers, white shoes, black quiver at the hip. **Bow: a modern takedown Olympic recurve**, described below. Second colours: rust top, blue bow | Any logo or maker's name, tattoos, blond hair, chin beard, team badges, flags, Olympic rings |
+| `wizard` | **Doctor**, Wizard. A travelling physician who works with frost. Young adult, sharp and aloof | Long untidy silver hair with one ice-blue streak, clean-shaven. Long purple coat with silver edging and pale cuffs, dark waistcoat with silver buttons, cream neckcloth. Brown doctor's bag with a snowflake clasp at the hip, on a strap across the chest. Charcoal trousers, tall black boots. Plain wooden wand with an ice-blue glow. Second colours: green coat, brown hair | Anything taken from a film, comic or TV sorcerer or doctor. All his magic is ice: pale blue and white |
 
-The clothes for Sing, Frank and Kai come from photos the owner supplied. The owner can attach them in the art chat, for clothes and gear only. **The faces and hair are our own:** never aim for the actor, the boxer or the athlete in the photos. This matters most for Sing and Frank, because their names and clothes together already echo two film characters. Keep Sing's spiky swept-back hair and Frank's cropped hair, beard and nose plaster. The photos are not in this repo, because they are other people's pictures. The owner has not commented on the wizard yet.
+The clothes for Sing, Frank and Kai come from photos the owner supplied. The owner can attach them in the art chat, for clothes and gear only. **The faces and hair are our own:** never aim for the actor, the boxer or the athlete in the photos. This matters most for Sing and Frank, because their names and clothes together already echo two film characters. Keep Sing's spiky swept-back hair and Frank's cropped hair, beard and nose plaster. The photos are not in this repo, because they are other people's pictures. 
 
-**To settle with the owner:** Sing, Frank and Kai now all wear white tops. Keep them apart by trousers and build, and by the kind of white: warm for Sing, cool for Frank, plain for Kai under his grey chest guard. If they still blur together on a TV, ask whether Kai's top can take a colour.
+**The Doctor is an original design** by the build chat. The owner's own references for him showed a film character, which this game does not copy, so do not use them. If the owner wants him changed, change this design.
+
+**Kai's bow,** from the owner's photo. It must read as sporting equipment, not a fantasy or hunting bow:
+- A machined metal handle in bright pink, slightly wavy, with long cut-out windows.
+- Two slim black limbs bolted to the ends of the handle, curling forward at the tips. A thin pale-red string.
+- A sight on a black bar sticking out in front of the upper handle, with a small upright scale at its end.
+- Below the grip: a long black rod pointing forward with a pink tip, and a shorter one angled back towards the archer with a silver weight.
+- No wheels or cables (that would be a compound bow) and no maker's name.
 
 ## What is in the repo
 | Where | What |
 |---|---|
 | `art/reference/<fighter>-poses.png` | The fighter in 10 key poses, in the simple look. The right proportions and feel to build on |
 | `art/reference/<fighter>-joints.png` | The same, with the joints shown |
-| `art/reference/<fighter>-sheet.png` | Every body part laid out on flat pink. **This is what gets painted over** |
+| `art/reference/<fighter>-sheet.png` | Every body part laid out on a flat background: pink, or green for the archer because his bow is pink. **This is what gets painted over** |
 | `art/reference/<fighter>-sheet.json` | Where each part and its two joints are on that sheet |
 | `tools/cut_sheet.py` | Cuts a painted sheet into parts and installs them |
 | `public/art/<fighter>/` | Where finished parts go. The game picks them up by itself |
@@ -67,7 +74,7 @@ If the tool will not keep the sheet's layout, make the parts one at a time inste
 
 ### Parts
 Needed: `head`, `headHurt`, `headOut` (knocked out), `headShout`, `torso`, `upperArm`, `foreArm`, `hand`, `thigh`, `shin`, `foot`.
-Archer also: `back` (quiver), `prop` (bow, without its string), `farForeArm` (arm guard). Wizard also: `skirt` (coat tail), `prop` (wand).
+Archer also: `back` (quiver), `prop` (bow, without its string), `farForeArm` (arm guard). Wizard also: `skirt` (coat tail), `prop` (wand), `back` (doctor's bag).
 - Any missing part falls back to the simple look, so parts can arrive one by one.
 - The far arm and leg reuse the near ones, shaded darker. For a different far limb, add `farUpperArm`, `farForeArm`, `farHand`, `farThigh`, `farShin` or `farFoot`.
 - Limbs need rounded ends that run past each joint, or gaps show when they bend.
