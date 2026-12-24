@@ -34,7 +34,7 @@ It ends at a second playtest.
 ### After the co-op playtest, 24 December 2026
 The owner played co-op alone on a TV with a phone: "it's wonderful". Asked for a punishing Hard, with Easy kept for family play. Built and live since 25 December 2026, see `docs/coop-design.md`. Not tested yet by the owner: co-op with two or more people.
 
-**Chapter 2** (Tsim Sha Tsui promenade, Peak Tram, the Peak) was built on 25 December 2026 on the branch `coop`. It goes live when the owner says so. Next after that: a playtest, then agree chapter 3.
+**Chapter 2** (Tsim Sha Tsui promenade, Peak Tram, the Peak) was built on 25 December 2026 and published to `main` with the owner's approval. The version before it is commit `5a566ba`. Next: a playtest, then agree chapter 3.
 
 ## Frozen requirement
 **A PC is always present.** Decided by the owner on 24 December 2026. Design for the big screen with phones as controllers. The solo phone game that is already live stays as it is, and gets no new features.
