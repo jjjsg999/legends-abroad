@@ -1,10 +1,10 @@
 // pad.js: a phone as a controller. It sends thumbs and choices to the big screen and shows what comes back.
 // It never decides anything about the fight.
 {
-const $ = id => document.getElementById(id === 'stage' ? 'stage-pick' : id), stage = document.getElementById('stage'), canvas = $('c'), x = canvas.getContext('2d');
+const $ = id => document.getElementById(id), stage = document.getElementById('stage'), canvas = $('c'), x = canvas.getContext('2d');
 const R = RULES, P = PICTURE, C = CONTROLS, CARD = ['#e0a800', '#d9483c', '#3f9fcf', '#7fb53c'];
 const GEST = { tap: 'Tap', up: 'Flick up', down: 'Flick down', hold: 'Hold' };
-const CHOICES = { mode: [['coop', 'Co-op'], ['cup', 'Cup of 3'], ['single', 'One fight']], stage: [[0, '1'], [1, '2'], [2, '3']], size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
+const CHOICES = { mode: [['coop', 'Co-op'], ['cup', 'Cup of 3'], ['single', 'One fight']], chap: [[1, '1'], [2, '2']], no: [[1, '1'], [2, '2'], [3, '3']], size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
 let id = null; try { id = sessionStorage.getItem('la-pad'); } catch (e) { /* private mode */ } if (!/^[a-z0-9]{16}$/.test(id || '')) { id = NET.id(); try { sessionStorage.setItem('la-pad', id); } catch (e) { /* private mode */ } }
 let code = (new URLSearchParams(location.search).get('c') || '').toUpperCase(), net = null, st = null, asked = false, screenOn = true, fit = { w: 0 }, T = 0, wake = null;
 const me = { c: R.CLASSES.striker, hp: 100, mp: 230 }; C.fighter = me; C.style = 'flick';
@@ -34,7 +34,7 @@ function thumbs(now) { // send on every press, on changes up to 30 times a secon
 }
 
 /* ---------- what to show ---------- */
-const team = () => st.set.mode === 'coop', fits = (k, v) => !(team() && (k === 'size' || v === 'practice') || !team() && k === 'stage'); // as in screen.js
+const team = () => st.set.mode === 'coop', fits = (k, v) => !(team() && (k === 'size' || v === 'practice') || !team() && (k === 'chap' || k === 'no')); // as in screen.js
 const playing = () => !!st && st.phase === 'fight' && st.in && !st.out;
 function say(title, text, go, other, codeBox) { $('say').hidden = false; $('s-title').textContent = title; $('s-text').textContent = text || ''; $('s-go').hidden = !go; $('s-other').hidden = !other; if (go) $('s-go').textContent = go; if (other) $('s-other').textContent = other; $('s-code').hidden = !codeBox; }
 function show() {
@@ -48,13 +48,13 @@ function show() {
   if (!seated) return asked ? say('All four places are taken', 'You can join when someone leaves.', 'Try again') : say('Legends Abroad', 'This phone is your controller. Hold it sideways and watch the big screen.', 'Join');
   if (picking) {
     const c = R.CLASSES[st.cls], lobby = st.phase === 'lobby', others = st.seats.filter(s => s && !s.r && !s.a).length; $('pick').style.setProperty('--c', P.PLAYER[st.seat]); $('pick').style.setProperty('--card', CARD[st.seat]);
-    $('who').innerHTML = `Player ${st.seat + 1}<small>${lobby ? '' : team() ? `Stage ${st.fight[0] - 1} of ${st.fight[1]} is clear` : `${st.points} points after fight ${st.fight[0] - 1} of ${st.fight[1]}`}</small>`; $('i-name').textContent = c.name; $('i-line').textContent = c.style + '. ' + c.line + '.'; $('i-moves').innerHTML = Object.keys(GEST).map(k => `<li><span>${GEST[k]}</span>${c.specials[k].name}</li>`).join('');
+    $('who').innerHTML = `Player ${st.seat + 1}<small>${lobby ? '' : team() && st.co ? `Stage ${st.co.no} of 3 is clear` : `${st.points} points after fight ${st.fight[0] - 1} of ${st.fight[1]}`}</small>`; $('i-name').textContent = c.name; $('i-line').textContent = c.style + '. ' + c.line + '.'; $('i-moves').innerHTML = Object.keys(GEST).map(k => `<li><span>${GEST[k]}</span>${c.specials[k].name}</li>`).join('');
     const go = st.ready && lobby && st.can; $('ready').textContent = go ? (team() ? 'Start' : 'Start fight') : 'Ready'; $('ready').hidden = st.ready && !go; $('unready').hidden = !st.ready; $('sets-open').hidden = !lobby;
     $('wait').textContent = st.ready && !go ? `Waiting for ${others} more player${others === 1 ? '' : 's'}.` : go ? 'Everyone is ready. More players can still join.' : '';
     for (const k in CHOICES) $(k).parentNode.hidden = !fits(k); for (const k in CHOICES) $(k).innerHTML = CHOICES[k].filter(([v]) => fits(k, v)).map(([v, t]) => `<button data-v="${v}" aria-pressed="${st.set[k] === v}">${t}</button>`).join('');
   }
   if (st.phase === 'paused') say('Paused', st.why, 'Resume', 'End game');
-  else if (st.phase === 'podium') say(team() ? 'Chapter 1 complete' : st.fight[1] > 1 ? `You scored ${st.points} points` : st.place ? 'You came ' + ['1st', '2nd', '3rd', '4th'][st.place - 1] : 'Fight over', 'Look at the big screen.', 'Play again', 'Change game');
+  else if (st.phase === 'podium') say(st.co ? `Chapter ${st.co.ch} complete` : st.fight[1] > 1 ? `You scored ${st.points} points` : st.place ? 'You came ' + ['1st', '2nd', '3rd', '4th'][st.place - 1] : 'Fight over', 'Look at the big screen.', st.co && st.co.more ? 'Chapter ' + st.co.more : 'Play again', 'Change game');
   else if (st.phase === 'fight' && !st.in) say('Next fight', 'A fight is on. You join the next one.');
   else if (st.phase === 'fight' && st.out && team()) say('You are down', st.others ? 'A team-mate can stand beside you to help you up.' : 'Starting again from the last checkpoint.');
   else if (st.phase === 'fight' && st.out) say('Knocked out', 'Watch the big screen. The next fight starts soon.');
@@ -71,7 +71,7 @@ $('prev').onclick = () => act({ k: 'turn', d: -1 }); $('nextf').onclick = () => 
 $('ready').onclick = () => { awake(); act(st.ready ? { k: 'go' } : { k: 'ready', on: true }); }; $('unready').onclick = () => act({ k: 'ready', on: false });
 $('leave').onclick = () => { asked = false; act({ k: 'leave' }); }; $('pause-open').onclick = () => act({ k: 'pause' });
 $('sets-open').onclick = () => $('sets').hidden = false; $('sets-go').onclick = () => $('sets').hidden = true;
-for (const k in CHOICES) $(k).onclick = e => { const b = e.target.closest('button'); if (b) act({ k: 'set', key: k, v: k === 'size' || k === 'stage' ? +b.dataset.v : b.dataset.v }); };
+for (const k in CHOICES) $(k).onclick = e => { const b = e.target.closest('button'); if (b) act({ k: 'set', key: k, v: k === 'size' || k === 'chap' || k === 'no' ? +b.dataset.v : b.dataset.v }); };
 async function awake() { // keep the phone from sleeping, and fill the screen where the phone allows it
   try { if (!wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch (e) { /* not allowed right now */ }
   try { if (!document.fullscreenElement && document.documentElement.requestFullscreen && matchMedia('(pointer:coarse)').matches) { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } } catch (e) { /* iPhone */ }

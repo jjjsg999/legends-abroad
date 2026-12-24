@@ -1,14 +1,14 @@
 // screen.js: the big screen. It runs the whole game: who is playing, the fight, the cup, the co-op chapter and the picture.
 // Phones only send thumbs and choices (see pad.js).
 {
-const $ = id => document.getElementById(id === 'stage' ? 'stage-pick' : id), stage = document.getElementById('stage'), canvas = $('c'), x = canvas.getContext('2d');
+const $ = id => document.getElementById(id), stage = document.getElementById('stage'), canvas = $('c'), x = canvas.getContext('2d');
 const R = RULES, P = PICTURE, C = CONTROLS, A = SOUND, F = FIGURE;
 const ARENA = { w: 1000, d: 130, m: 40, big: true }, POINTS = [5, 3, 2, 1], CUP = 3, KEYS = 'keys';
 const CARD = ['#e0a800', '#d9483c', '#3f9fcf', '#7fb53c'];
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
-const CHOICES = { mode: [['coop', 'Co-op'], ['cup', 'Cup of 3'], ['single', 'One fight']], stage: COOP.CHAPTER.map((d, i) => [i, String(i + 1)]), size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
-const set = { mode: 'coop', stage: 0, size: 4, level: 'easy' }, coop = () => set.mode === 'coop'; // stage = where a co-op game starts
-const fits = (k, v) => !(coop() && (k === 'size' || v === 'practice') || !coop() && k === 'stage'); // which choices belong to this kind of game
+const CHOICES = { mode: [['coop', 'Co-op'], ['cup', 'Cup of 3'], ['single', 'One fight']], chap: [[1, '1'], [2, '2']], no: [[1, '1'], [2, '2'], [3, '3']], size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
+const set = { mode: 'coop', chap: 1, no: 1, size: 4, level: 'easy' }, coop = () => set.mode === 'coop'; // chap, no = the chapter and stage where a co-op game starts
+const fits = (k, v) => !(coop() && (k === 'size' || v === 'practice') || !coop() && (k === 'chap' || k === 'no')); // which choices belong to this kind of game
 { const old = store('la-set') || {}; for (const k in CHOICES) if (CHOICES[k].some(c => c[0] === old[k])) set[k] = old[k]; }
 
 /* ---------- who is here ----------
@@ -54,7 +54,7 @@ function act(i, m) { // a choice made on a phone or the keyboard
   const s = seats[i];
   if (m.k === 'turn' && phase !== 'fight') turn(s, m.d < 0 ? -1 : 1); else if (m.k === 'ready') { s.ready = !!m.on; if (phase === 'board' && allReady()) return next(); if (pre > 40 && m.on) pre = 40; }
   else if (m.k === 'set' && phase === 'lobby') return choose(m.key, m.v);
-  else if (m.k === 'go') { if (phase === 'lobby') { if (allReady()) return begin(); } else if (phase === 'podium') return begin(); }
+  else if (m.k === 'go') { if (phase === 'lobby') { if (allReady()) return begin(); } else if (phase === 'podium') return again(); }
   else if (m.k === 'lobby' && phase === 'podium') return lobby();
   else if (m.k === 'pause') return pause('Player ' + (i + 1) + ' paused the game.'); else if (m.k === 'resume') return resume();
   else if (m.k === 'quit' && paused) return quit(); else if (m.k === 'leave') return leave(i); else return;
@@ -62,7 +62,7 @@ function act(i, m) { // a choice made on a phone or the keyboard
 }
 function tell(hud) { // to every phone: what it should show. hud = just the numbers that move
   if (!online || !pads.size) return; const now = performance.now(), out = [];
-  const base = hud ? null : { k: 'state', phase: paused ? 'paused' : phase, set, can: allReady(), fight: game ? [game.i + 1, game.n] : [0, 0], why: paused, seats: seats.map((s, i) => s ? { c: s.cls, r: s.ready, a: s.away } : phase === 'lobby' && i >= cpuFrom() ? null : 0) };
+  const base = hud ? null : { k: 'state', phase: paused ? 'paused' : phase, set, can: allReady(), fight: game && !game.coop ? [game.i + 1, game.n] : [0, 0], co: game && game.coop ? { ch: was().ch, no: was().no, more: more() ? more().ch : 0 } : null, why: paused, seats: seats.map((s, i) => s ? { c: s.cls, r: s.ready, a: s.away } : phase === 'lobby' && i >= cpuFrom() ? null : 0) };
   for (const id of pads.keys()) {
     const i = seats.findIndex(s => s && s.who === id), s = seats[i], f = S && S.f.find(q => q.seat === i);
     if (hud) { if (s) out.push([id, { k: 'hud', hp: f ? Math.round(100 * Math.max(0, f.hp) / f.max) : 0, mp: f ? Math.round(f.mp) : 0, e: s.echo, w: Math.round(now - s.echoAt) }]); }
@@ -73,7 +73,7 @@ function tell(hud) { // to every phone: what it should show. hud = just the numb
 const cpuFrom = () => coop() ? people().length : Math.max(set.size, people().length), STORY = 460;
 
 /* ---------- the game: one fight, a cup of three, or a co-op chapter ---------- */
-function begin() { if (!people().length) return; if (coop()) { game = { coop: true, n: COOP.CHAPTER.length, i: set.stage, men: [null, null, null, null] }; return stageNow(); } game = { n: set.mode === 'cup' && set.level !== 'practice' ? CUP : 1, i: 0, men: [null, null, null, null] }; fightNow(); }
+function begin() { if (!people().length) return; if (coop()) { game = { coop: true, i: COOP.CHAPTER.findIndex(d => d.ch === set.chap && d.no === set.no), men: [null, null, null, null] }; return stageNow(); } game = { n: set.mode === 'cup' && set.level !== 'practice' ? CUP : 1, i: 0, men: [null, null, null, null] }; fightNow(); }
 function fightNow() {
   const free = R.ORDER.filter(c => !people().some(s => s.cls === c)).sort(() => Math.random() - .5), total = Math.max(set.size, people().length);
   let need = total - people().length;
@@ -93,7 +93,13 @@ function stageNow() { // co-op: everyone here, on one team, in the next stage
   S = COOP.start({ stage: game.i, men: game.men.filter(Boolean), level: set.level, seed: Math.random() * 1e9 | 0 }); dress();
   P.arena({ w: d.w, d: d.d, m: ARENA.m, big: true, stage: d.key }); start(STORY);
 }
-function cleared() { for (const f of COOP.heroes(S)) { const m = game.men[f.seat]; if (!m) continue; m.k = f.kos; m.h = S.co.helps[f.id] || 0; m.d = Math.round(f.dealt); m.mp = f.mp; m.kos += m.k; m.helps += m.h; m.dealt += m.d; m.alt = f.alt; } game.tries = (game.tries || 0) + S.co.tries; game.i++; go(game.i < game.n ? 'board' : 'podium'); }
+const was = () => COOP.CHAPTER[Math.max(0, game.i - (phase === 'fight' ? 0 : 1))], more = () => COOP.CHAPTER[game.i]; // the stage just played, and the one to come
+function again() { // from the last page: on to the next chapter, or the same game once more
+  if (!people().length) return; if (!game || !game.coop || !more()) return begin(); set.chap = more().ch; set.no = 1; store('la-set', set); for (const m of game.men) if (m) m.kos = m.helps = m.dealt = 0; stageNow();
+}
+function cleared() { for (const f of COOP.heroes(S)) { const m = game.men[f.seat]; if (!m) continue; const k = f.kos, h = S.co.helps[f.id] || 0, q = Math.round(f.dealt), on = game.on; m.k = k + (on ? m.k || 0 : 0); m.h = h + (on ? m.h || 0 : 0); m.d = q + (on ? m.d || 0 : 0); m.mp = f.mp; m.kos += k; m.helps += h; m.dealt += q; m.alt = f.alt; }
+  const d = S.co.d; game.on = !!d.on; game.i++; if (d.on) return stageNow(); go(more() && more().ch === d.ch ? 'board' : 'podium'); // d.on: straight on into the next room
+}
 function finish() {
   R.ranking(S).forEach(({ f, place }) => { const m = game.men[f.seat]; m.place = place; m.got = POINTS[place - 1]; m.points += m.got; m.kos += f.kos; m.dealt += f.dealt; m.k = f.kos; m.alt = f.alt; });
   game.i++; go(game.i < game.n ? 'board' : 'podium');
@@ -124,10 +130,10 @@ function draw() {
     [...$('seats').children].forEach((el, i) => seats[i] && portrait(el.querySelector('canvas'), seats[i].cls, { alt: seats.findIndex(s => s && s.cls === seats[i].cls) < i }));
     $('fight').disabled = !people().length; $('fight').textContent = people().length ? (coop() ? 'Start' : 'Fight') : 'Join first'; $('scan').textContent = online ? 'Scan to play' : 'Connecting';
   }
-  if (phase === 'fight' && S.co) { const d = S.co.d; $('st-when').textContent = `Stage ${game.i + 1} of ${game.n}. ${d.when}`; $('st-name').textContent = d.name; $('st-text').textContent = d.intro.join(' '); $('st-tip').textContent = d.tip + (S.earn ? ' Hard: hits hurt five times as much, and energy comes only from beaten Magpies.' : ''); }
+  if (phase === 'fight' && S.co) { const d = S.co.d; $('st-when').textContent = `Chapter ${d.ch}, stage ${d.no} of 3. ${d.when}`; $('st-name').textContent = d.name; $('st-text').textContent = d.intro.join(' '); $('st-tip').textContent = d.tip + (S.earn ? ' Hard: hits hurt five times as much, and energy comes only from beaten Magpies.' : ''); }
   if (phase === 'board') { $('b-head').innerHTML = (game.coop ? ['Fighter', 'Knockouts', 'Helped up', 'Damage'] : ['Fighter', 'Place', 'Knockouts', 'This fight', 'Points']).map(t => `<th>${t}</th>`).join(''); $('b-story').hidden = !game.coop; $('next').textContent = game.coop ? 'Next stage' : 'Next fight'; }
   if (phase === 'board' && game.coop) {
-    const was = COOP.CHAPTER[game.i - 1]; $('b-title').textContent = `${was.name} is clear`; $('b-story').textContent = was.outro;
+    $('b-title').textContent = `${was().name} is clear`; $('b-story').textContent = was().outro;
     $('b-rows').innerHTML = standing().map(m => `<tr style="--c:${P.PLAYER[m.seat]}"><td><i></i>${title(m)}</td><td>${m.k}</td><td>${m.h}</td><td>${m.d}</td></tr>`).join('');
   } else if (phase === 'board') {
     $('b-title').textContent = `After fight ${game.i} of ${game.n}`;
@@ -136,9 +142,9 @@ function draw() {
   if (phase === 'board') {
     $('b-hint').textContent = `Change fighter if you like, then press Ready. ${people().filter(s => s.ready).length} of ${people().length} ready.`;
   }
-  $('podium').classList.toggle('team', !!(game && game.coop));
+  $('podium').classList.toggle('team', !!(game && game.coop)); $('again').textContent = phase === 'podium' && game.coop && more() ? 'Chapter ' + more().ch : 'Play again';
   if (phase === 'podium' && game.coop) {
-    const st = standing(), best = k => Math.max(...st.map(m => m[k])), note = m => m.helps && m.helps === best('helps') ? `Helped up ${m.helps}` : `${m.kos} knockout${m.kos === 1 ? '' : 's'}`; $('p-title').textContent = 'Chapter 1 complete'; $('p-sub').textContent = COOP.CHAPTER[game.n - 1].outro;
+    const st = standing(), best = k => Math.max(...st.map(m => m[k])), note = m => m.helps && m.helps === best('helps') ? `Helped up ${m.helps}` : `${m.kos} knockout${m.kos === 1 ? '' : 's'}`; $('p-title').textContent = `Chapter ${was().ch} complete`; $('p-sub').textContent = was().outro;
     $('steps').innerHTML = st.map(m => `<div style="--c:${P.PLAYER[m.seat]};--h:52"><canvas></canvas><p><b>${title(m)}</b>${note(m)}</p></div>`).join(''); [...$('steps').children].forEach((el, i) => portrait(el.querySelector('canvas'), st[i].cls, { win: true, alt: st[i].alt }));
   } else if (phase === 'podium') {
     const st = standing(), cup = game.n > 1; $('p-title').textContent = title(st[0]) + (cup ? ' wins the cup' : ' wins'); $('p-sub').textContent = cup && st[1] && st[1].points === st[0].points ? 'Level on points, so ' + (st[0].kos > st[1].kos ? 'more knockouts' : 'more damage dealt') + ' decided it.' : '';
@@ -154,8 +160,8 @@ function drawFaces() {
     P.portrait(y, q.cls, q.cls === 'boxer' ? 46 : 50, H - 12 - up, (q.cls === 'boxer' ? .84 : 1) * Math.min(1.12, H / 122), T, null, q.o);
   }
 }
-for (const k in CHOICES) $(k).onclick = e => { const b = e.target.closest('button'); if (b) { A.event({ k: 'tap' }); choose(k, k === 'size' || k === 'stage' ? +b.dataset.v : b.dataset.v); } };
-$('fight').onclick = begin; $('next').onclick = next; $('again').onclick = begin; $('lobby-go').onclick = lobby; $('resume').onclick = resume; $('quit').onclick = quit;
+for (const k in CHOICES) $(k).onclick = e => { const b = e.target.closest('button'); if (b) { A.event({ k: 'tap' }); choose(k, k === 'size' || k === 'chap' || k === 'no' ? +b.dataset.v : b.dataset.v); } };
+$('fight').onclick = begin; $('next').onclick = next; $('again').onclick = again; $('lobby-go').onclick = lobby; $('resume').onclick = resume; $('quit').onclick = quit;
 $('how-open').onclick = () => $('how').hidden = false; $('how-go').onclick = () => $('how').hidden = true;
 function drawCode() {
   $('code').textContent = room.code; const q = qrcode(0, 'M'); q.addData(`${location.origin}/pad?c=${room.code}`); q.make(); const n = q.getModuleCount(), c = $('qr'), s = 12; c.width = c.height = n * s; const y = c.getContext('2d'); y.fillStyle = '#fff6e4'; y.fillRect(0, 0, n * s, n * s); y.fillStyle = '#221a33'; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (q.isDark(a, b)) y.fillRect(b * s, a * s, s, s);
@@ -191,7 +197,7 @@ function advance() {
 }
 function together() { // one step of a co-op stage
   COOP.step(S); let news = false;
-  for (const e of S.ev) { P.event(e, S); A.event(e); if (e.k === 'ko') { const f = S.f.find(q => q.id === e.id); if (e.boss) slow = 70; else if (f && f.team === 0) { slow = 14; news = true; } } if (e.k === 'revive' || e.k === 'wipe') news = true; if (e.k === 'clear') after = S.co.d.boss ? 330 : 260; }
+  for (const e of S.ev) { P.event(e, S); A.event(e); if (e.k === 'ko') { const f = S.f.find(q => q.id === e.id); if (e.boss) slow = 70; else if (f && f.team === 0) { slow = 14; news = true; } } if (e.k === 'revive' || e.k === 'wipe') news = true; if (e.k === 'clear') after = S.co.d.boss === 'kite' ? 430 : S.co.d.boss ? 330 : S.co.d.on ? 170 : 260; }
   S.ev.length = 0; P.tick(S); if (news) changed();
 }
 let shots = 0, busy = 0;
@@ -200,8 +206,10 @@ function team(mid) { // words over a co-op stage
   if (C.phase === 'walk' && C.t > 30 && (C.wave >= 0 || C.t > 240) && C.t % 60 < 42) P.go(x);
   if (C.phase === 'fight' && C.t < 130 && C.wave === d.waves.length - 1) P.label(x, d.boss ? RULES.CLASSES[d.boss].name : 'Last wave', mid, fit.h * .3, 30, '#ffd23f');
   if (C.phase === 'wipe') { P.label(x, 'Everyone is down', mid, fit.h * .34, 32, '#fff6e4'); P.label(x, 'Trying again from here', mid, fit.h * .34 + 30, 17, '#ffd23f'); }
-  if (C.phase === 'clear' && C.t > 40) P.label(x, d.boss ? 'The Strongbox is beaten' : 'Stage clear', mid, fit.h * .3, 34, '#ffd23f');
-  if (C.lamp === 'amber' && C.light < 470) P.label(x, 'Watch out, traffic!', mid, 86, 19, '#ff8a6a');
+  if (C.phase === 'clear' && C.t > 40) P.label(x, d.boss ? RULES.CLASSES[d.boss].name + ' is beaten' : d.on ? 'All aboard' : 'Stage clear', mid, fit.h * .3, 34, '#ffd23f');
+  if (C.lamp === 'amber' && C.light < 470) P.label(x, d.cases ? 'Suitcases!' : 'Watch out, traffic!', mid, 86, 19, '#ff8a6a');
+  if (C.gale.on === 'warn') P.label(x, 'The wind is coming', mid, 86, 19, '#cfe6ff');
+  if (C.lampman && C.lampman.hp > 0 && C.dark > 0 && C.dark < 1) P.label(x, 'Lights out', mid, fit.h * .3, 32, '#ffd23f');
 }
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(80, now - last || 16); last = now; T++;

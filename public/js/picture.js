@@ -17,8 +17,8 @@ const dk = (c, k) => mix(c, '#1b1436', k), lt = (c, k) => mix(c, '#ffe9c4', k); 
 const rng = s => () => (s = Math.imul(s ^ s >>> 15, 2246822507) + 0x9e3779b9 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296);
 function layer(w, h, s, draw) { const c = document.createElement('canvas'); c.width = Math.ceil(w * s); c.height = Math.ceil(h * s); const x = c.getContext('2d'); x.scale(s, s); draw(x); return { c, w, h }; }
 function buildStage() { // a co-op stage: a far layer that lags behind, the stage itself, and sometimes something in front
-  const s = Math.min(1.8, view.s), H = view.tall, dy = FY + view.oy - ST.top, far = ST.drift || full + (SW - full) * ST.par + 2, on = draw => x => { x.translate(0, dy); draw(x); };
-  BG = { P: { sky: ST.par, mid: 0 }, dy, far, sky: layer(far, H, s, x => { x.fillStyle = ST.sky; x.fillRect(0, 0, far, H); on(q => ST.far(q, far))(x); }), floor: layer(SW, H, s, on(ST.near)), front: ST.front && layer(SW, H, s, on(ST.front)) };
+  const s = Math.min(1.8, view.s), H = view.tall, dy = FY + view.oy - ST.top, L = ST.lean, far = L ? L.w : ST.drift || full + (SW - full) * ST.par + 2, on = draw => x => { x.translate(0, dy); draw(x); };
+  BG = { P: { sky: ST.par, mid: 0 }, dy, far, sky: L ? layer(far, L.h, Math.min(1.3, s), x => { x.translate(0, L.up); ST.far(x, far, L.h); }) : layer(far, H, s, x => { x.fillStyle = ST.sky; x.fillRect(0, 0, far, H); on(q => ST.far(q, far))(x); }), floor: layer(SW, H, s, on(ST.near)), front: ST.front && layer(SW, H, s, on(ST.front)) };
 }
 function build() {
   if (ST) return buildStage();
@@ -90,6 +90,12 @@ function event(e, S) {
   if (e.k === 'quake') { add({ k: 'wave', x: e.x, z: e.z, r: e.r, life: 22 }); puff(e.x, e.z, 16, 11); h(8); }
   if (e.k === 'freeze') { shards(e.x, 50, e.z, 6); } if (e.k === 'shatter') { shards(e.x, e.y, e.z, 14); h(4); } if (e.k === 'chip') shards(e.x, e.y, e.z, 5);
   if (e.k === 'spike') { shards(e.x, 12, e.z, 2); h(2); } if (e.k === 'drop') puff(e.x, e.z, 2, 2);
+  if (e.k === 'glare') { add({ k: 'star', x: e.x + e.dir * 60, y: 78, z: e.z + 1, life: 18, r: 40, c: '#fff3b0', a: .3 }); h(3); }
+  if (e.k === 'dazzle') add({ k: 'ring', x: e.x, y: 100, z: e.z, r: 18, life: 18, c: '#fff6c8' });
+  if (e.k === 'caught') { add({ k: 'star', x: e.x, y: e.y, z: e.z + 1, life: 22, r: 58, c: '#ffd23f', a: .4 }); add({ k: 'text', x: e.x, y: 170, z: e.z, s: 'Got him', life: 60, c: '#ffd23f' }); h(10); }
+  if (e.k === 'gust') { for (const r of [90, 180, 270]) add({ k: 'wave', x: e.x, z: e.z, r, life: 24 }); puff(e.x, e.z, 18, 14, '#e4dcf0'); h(7); }
+  if (e.k === 'takeoff') puff(e.x, e.z, 10, 8, '#e4dcf0');
+  if (e.k === 'swoop') h(3);
   if (e.k === 'bang') { add({ k: 'star', x: e.x, y: e.y, z: e.z + 1, life: 16, r: 36, c: '#ff8a4a', a: Math.random() * 6 }); for (let i = 0; i < 9; i++) add({ k: 'line', x: e.x, y: e.y, z: e.z, vx: (Math.random() - .5) * 12, vy: Math.random() * 9 - 2, life: 14, c: ['#ffd23f', '#ff5a4a', '#fff6d8'][i % 3] }); puff(e.x, e.z, 5, 6, '#d8d0d8'); h(4); }
   if (e.k === 'clang') { add({ k: 'star', x: e.x, y: e.y + 10, z: e.z + 1, r: 15, life: 10, c: '#dfe8f4', a: 1 }); add({ k: 'text', x: e.x, y: 150, z: e.z, s: 'Clang', life: 24, c: '#dfe8f4' }); }
   if (e.k === 'crash') { add({ k: 'star', x: e.x, y: 90, z: e.z + 1, life: 22, r: 60, c: '#ffd23f', a: .4 }); puff(e.x, e.z, 18, 12); h(14); }
@@ -118,7 +124,7 @@ function reset(S) { fx = []; let q = 1; if (!big) S.f.forEach(f => f.tint = f.hu
 function tick(S) {
   for (const f of S.f) if (f.hs <= 0) animate(f, S.t);
   if (big) { // keep everyone who is still in, with room around them
-    const C = S.co, l = C ? S.f.filter(f => f.team === 0 ? f.st !== 'ko' || S.f.every(o => o.team || o.st === 'ko') : f.c.boss && f.hp > 0 || !f.enter && f.hp > 0 && f.x > S.lo && f.x < S.hi) : S.f.filter(f => f.st !== 'ko' || f.t < 50), xs = (l.length ? l : S.f).map(f => f.x), a = Math.min(...xs), b = Math.max(...xs), w = clamp(b - a + (C ? 420 : 340), C ? 860 : CLOSE, full), left = C ? clamp(S.lo - M, -M, W + M - cam.w) : -M;
+    const C = S.co, l = C ? S.f.filter(f => f.team === 0 ? f.st !== 'ko' || S.f.every(o => o.team || o.st === 'ko') : f.c.boss && f.hp > 0 || !f.enter && f.hp > 0 && f.x > S.lo && f.x < S.hi) : S.f.filter(f => f.st !== 'ko' || f.t < 50), xs = (l.length ? l : S.f).map(f => f.x), a = Math.min(...xs), b = Math.max(...xs), w = clamp(b - a + (C ? 420 : 340), C ? ST && ST.wide ? full : 860 : CLOSE, full), left = C ? clamp(S.lo - M, -M, W + M - cam.w) : -M;
     cam.w += (w - cam.w) * (w > cam.w ? .08 : .025); cam.x += (clamp((a + b) / 2 - cam.w / 2, left, W + M - cam.w) - cam.x) * (C ? .06 : .09); cam.x = clamp(cam.x, -M, W + M - cam.w);
   } else {
     let me = S.f.find(f => f.human); if (!me || me.st === 'ko') { const l = S.f.filter(f => f.st !== 'ko'); if (l.length) me = { x: l.reduce((a, f) => a + f.x, 0) / l.length, face: 0, vx: 0 }; }
@@ -130,12 +136,15 @@ function tick(S) {
 function scene(x, S, T) {
   const cx = cam.x, oy = view.oy, sh = cam.shake, dx = sh ? (Math.random() - .5) * sh : 0, dy = sh ? (Math.random() - .5) * sh : 0, vw = cam.w, z = view.w / vw, top = big ? view.tall - view.h / z : 0;
   x.save(); x.scale(z, z); x.translate(0, -top);
-  if (ST) { const sail = ST.drift ? (BG.far - full) * (.5 - .5 * Math.cos(T * .0007)) : 0; x.save(); if (ST.drift) x.translate(0, calm ? 0 : S2(T * .018) * 5); put(x, BG.sky, (cx + M) * BG.P.sky + sail); x.restore(); } // aboard the ferry, the harbour slides past and rocks
+  if (ST && ST.lean) outside(x, S, cx, T);
+  else if (ST) { const sail = ST.drift ? (BG.far - full) * (.5 - .5 * Math.cos(T * .0007)) : 0; x.save(); if (ST.drift) x.translate(0, calm ? 0 : S2(T * .018) * 5); put(x, BG.sky, (cx + M) * BG.P.sky + sail); x.restore(); } // aboard the ferry, the harbour slides past and rocks
   else { put(x, BG.sky, (cx + M) * BG.P.sky); put(x, BG.mid, (cx + M) * BG.P.mid); }
   x.save(); x.translate(dx, dy); put(x, BG.floor, cx + M); if (ST && S && S.co) behind(x, S, cx, T);
   const X = v => v - cx, Y = (z, y) => FY + oy + z - y, on = (v, m) => v > cx - m && v < cx + vw + m;
   if (!S) { x.restore(); x.restore(); return; }
-  for (const f of S.f) if (on(f.x, 60) && f.st !== 'splash') { // shadow and ring
+  if (ST && ST.pool) mirror(x, S, X, Y);
+  for (const p of S.shots) if (p.mark) { const k = clamp(p.y / 178, 0, 1); x.strokeStyle = 'rgba(255,90,74,.9)'; x.lineWidth = 2.4; x.beginPath(); x.ellipse(X(p.x), Y(p.z, 0), 14 + 26 * k, 5 + 9 * k, 0, 0, 7); x.stroke(); x.fillStyle = 'rgba(255,90,74,.28)'; x.beginPath(); x.ellipse(X(p.x), Y(p.z, 0), 14, 5, 0, 0, 7); x.fill(); } // where a dropped firecracker will land
+  for (const f of S.f) if (on(f.x, 60) && f.st !== 'splash' && f.st !== 'off') { // shadow and ring
     const k = 1 - clamp(f.y / 150, 0, .6), w = (f.st === 'down' || f.st === 'ko' ? 40 : 23) * f.c.size; x.fillStyle = 'rgba(28,18,52,.42)'; x.beginPath(); x.ellipse(X(f.x), Y(f.z, -1), w * k, 7 * k, 0, 0, 7); x.fill();
     if (f.human && f.st !== 'ko') { x.strokeStyle = PLAYER[f.tint]; x.lineWidth = 2.6; x.beginPath(); x.ellipse(X(f.x), Y(f.z, -1), 27 * f.c.size, 9.4, 0, 0, 7); x.stroke(); }
   }
@@ -146,17 +155,21 @@ function scene(x, S, T) {
   const cars = S.co ? S.co.cars.map(c => ({ z: c.z + 9, car: c })) : [], items = cars.concat(S.f.map(f => ({ z: f.z + (f.st === 'held' ? -.1 : f.st === 'move' || f.st === 'hurl' ? 5 : f.human ? 2 : 0), f }))).concat(S.shots.map(p => ({ z: p.z + .2, p })), S.fields.filter(w => w.kind === 'wall').map(w => ({ z: w.z, w })), ...S.fields.filter(w => w.kind === 'spikes').map(w => w.list.map(s => ({ z: w.z + .1, s, w }))));
   items.sort((a, b) => a.z - b.z);
   for (const it of items) {
-    if (it.car) { if (on(it.car.x, 220)) root.STAGE_ART.vehicle(x, it.car.kind, X(it.car.x), Y(it.car.z, -12), Math.sign(it.car.v), 2.05); continue; }
+    if (it.car) { if (it.car.kind === 'case') root.STAGE_ART.suitcase(x, X(it.car.x), Y(it.car.z, 0), -it.car.x * .034, ['#b5563a', '#3f7f9c', '#8a5fae'][Math.round(it.car.z) % 3]); else if (on(it.car.x, 220)) root.STAGE_ART.vehicle(x, it.car.kind, X(it.car.x), Y(it.car.z, -12), Math.sign(it.car.v), 2.05); continue; }
     if (it.f && it.f.st === 'splash') { splash(x, it.f, X(it.f.x), Y(D, 0), T); continue; }
     if (it.f) {
       const f = it.f; if (!on(f.x, 110)) continue; if (f.inv > 0 && f.st === 'free' && T % 6 < 3) x.globalAlpha = .55; if (f.st === 'ko' && !f.c.boss) x.globalAlpha = S.co ? 1 : clamp(1.6 - f.t / 150, .28, 1); if (f.st === 'flee') x.globalAlpha = clamp(1.4 - Math.max(0, f.t - 60) / 60, 0, 1);
       const face = f.face;
       const jx = f.hs > 0 && f.flash > 0 ? (T % 2 ? 2 : -2) : 0;
-      x.save(); x.translate(X(f.x) + jx, Y(f.z, f.y));
-      const hand = figure(x, f.cls, f.v.p, { face, size: f.c.size, air: f.y > 2 && f.st !== 'fall' && f.st !== 'held', flash: f.flash > 1 && !f.c.boss, frozen: f.st === 'frozen', grey: f.st === 'ko' && !(S.co && f.team), tail: f.v.tail, mood: f.st === 'ko' || f.st === 'down' || f.st === 'flee' ? 'x' : ['hurt', 'fall', 'dizzy', 'frozen', 'held'].includes(f.st) ? 'o' : f.st === 'win' || f.st === 'clinch' || f.st === 'move' && !/^a[12]$|shoot/.test(f.mk) ? '!' : '', alt: f.alt, draw: f.cls === 'archer' && f.st === 'move' && /shoot|sp_tap|sp_up|sp_hold|air/.test(f.mk) && f.t < (f.mk === 'sp_hold' ? 22 : f.mk === 'sp_up' ? 20 : f.mk === 'air' ? 9 : 14) ? (f.mk === 'sp_hold' ? 2 : 1) : 0 });
+      x.save(); x.translate(X(f.x) + jx, Y(f.z, f.y) + (f.st === 'off' ? f.t * f.t * .05 : 0));
+      const hand = figure(x, f.cls, f.v.p, { face, size: f.c.size, air: f.y > 2 && f.st !== 'fall' && f.st !== 'held', wing: f.c.flies && wing(f, T), flash: f.flash > 1 && !f.c.boss, frozen: f.st === 'frozen', grey: f.st === 'ko' && !(S.co && f.team), tail: f.v.tail, mood: f.st === 'ko' || f.st === 'down' || f.st === 'flee' ? 'x' : f.st === 'dizzy' && f.stare ? '*' : ['hurt', 'fall', 'dizzy', 'frozen', 'held'].includes(f.st) ? 'o' : f.st === 'win' || f.st === 'clinch' || f.st === 'move' && !/^a[12]$|shoot/.test(f.mk) ? '!' : '', alt: f.alt, draw: f.cls === 'archer' && f.st === 'move' && /shoot|sp_tap|sp_up|sp_hold|air/.test(f.mk) && f.t < (f.mk === 'sp_hold' ? 22 : f.mk === 'sp_up' ? 20 : f.mk === 'air' ? 9 : 14) ? (f.mk === 'sp_hold' ? 2 : 1) : 0 });
       if (f.st === 'frozen') { const q = f.t > 60 && T % 4 < 2 ? 2 : 0; x.translate(q, 0); iceblock(x, f.c.size); }
       if (f.st === 'move') glow(x, f, hand, face);
-      if (f.st === 'dizzy') for (let i = 0; i < (f.c.boss ? 5 : 3); i++) { const z = f.c.boss ? 2 : 1, a = T * .12 + i * (f.c.boss ? 1.26 : 2.1); star(x, hand.head[0] + Math.cos(a) * 20 * z, hand.head[1] - 20 * z + S2(a) * 6 * z, 6 * z, '#ffd23f', a, 5); }
+      if (ST && ST.pool && inPool(f)) keep(f);
+      if (f.cls === 'lamp') { f.v.lamp = [X(f.x) + hand.near[0] + face * 26, Y(f.z, f.y) + hand.near[1]]; }
+      if (f.st === 'dizzy' && f.stare) for (let i = 0; i < 3; i++) { const q = (T * .03 + i * .34) % 1, u = hand.head[0] + (i - 1) * 17, v = hand.head[1] - 16 - q * 16, r = 7 * S2(q * Math.PI); x.fillStyle = i % 2 ? '#ffffff' : '#ffe98a'; x.beginPath(); for (let j = 0; j < 8; j++) { const m = j % 2 ? r * .28 : r, t = j * Math.PI / 4; x.lineTo(u + Math.cos(t) * m, v + S2(t) * m); } x.fill(); } // sparkles, not stars: he likes the light
+      else if (f.st === 'dizzy' && f.c.flies) { x.strokeStyle = '#fff3d8'; x.lineWidth = 2; for (let i = 0; i < 4; i++) { x.beginPath(); x.ellipse(S2(i * 2 + T * .04) * 5, -30 - i * 17, 34 - i * 3, 9, .3 - i * .2, 0, 7); x.stroke(); } for (let i = 0; i < 4; i++) { const a = T * .12 + i * 1.57; star(x, hand.head[0] + Math.cos(a) * 34, hand.head[1] - 34 + S2(a) * 10, 10, '#ffd23f', a, 5); } }
+      else if (f.st === 'dizzy') for (let i = 0; i < (f.c.boss ? 5 : 3); i++) { const z = f.c.boss ? 2 : 1, a = T * .12 + i * (f.c.boss ? 1.26 : 2.1); star(x, hand.head[0] + Math.cos(a) * 20 * z, hand.head[1] - 20 * z + S2(a) * 6 * z, 6 * z, '#ffd23f', a, 5); }
       if (f.st === 'block') { x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 3; x.beginPath(); x.ellipse(face * 26, -52, 9, 38, 0, face > 0 ? -1.3 : 1.84, face > 0 ? 1.3 : 4.44); x.stroke(); }
       x.restore(); x.globalAlpha = 1;
       if (f.human && f.st !== 'ko') { const y = Y(f.z, f.y) - 126 * f.c.size - S2(T * .1) * 2; poly(x, [[X(f.x) - 7, y], [X(f.x) + 7, y], [X(f.x), y + 9]], PLAYER[f.tint], 3.4); if (f.tag) label(x, f.tag, X(f.x), y - 9, 14, PLAYER[f.tint]); }
@@ -166,6 +179,7 @@ function scene(x, S, T) {
     else if (it.s) { const a = it.w.t - it.s.t; if (a > 0) { const h = a < 6 ? a / 6 : a > 34 ? clamp(1 - (a - 34) / 14, 0, 1) : 1; if (h > 0) { crystal(x, X(it.s.x) - 9, Y(it.z, -4), 7, 40 * h, -6, 1); crystal(x, X(it.s.x) + 9, Y(it.z, -4), 7, 46 * h, 7, 1); crystal(x, X(it.s.x), Y(it.z, -6), 10, 70 * h, 2, 1); } } }
     else { const w = it.w, h = Math.min(1, w.t / 7) * clamp(w.life / 16, 0, 1); for (const [a, z, q, l] of [[-8, -26, 70, -4], [6, -14, 84, 3], [-6, 0, 78, -3], [8, 14, 66, 4], [-3, 26, 52, 0]]) crystal(x, X(w.x) + a, Y(w.z + z, 0), 12, q * h * (w.hp < 2 ? .7 : 1), l, .94); }
   }
+  if (S.co && ST) night(x, S, X, Y, cx, T);
   if (BG.front) put(x, BG.front, cx + M);
   if (S.co && S.co.phase !== 'wipe') for (const f of S.f) if (f.team === 0 && f.st === 'ko' && f.t > 30) help(x, f, X(f.x), Y(f.z, 0), T);
   for (const w of S.fields) {
@@ -193,8 +207,49 @@ function scene(x, S, T) {
 function behind(x, S, cx, T) { // co-op: things on the ground or at the back of the stage that change
   const C = S.co, X = v => v - cx, y0 = FY + view.oy;
   if (ST.lamps) for (const a of ST.lamps) { const i = { red: 0, amber: 1, green: 2 }[C.lamp], c = ['#ff5a4a', '#ffc24a', '#5fe08a'][i], px = X(a) + 1, py = y0 - 77 + i * 9; if (C.lamp === 'amber' && T % 16 < 6) continue; x.fillStyle = c; x.beginPath(); x.arc(px, py, 3.4, 0, 7); x.fill(); x.globalAlpha = .35; x.beginPath(); x.arc(px, py, 9, 0, 7); x.fill(); x.globalAlpha = 1; }
-  if (C.lamp === 'amber') { const y = y0 + C.lane, k = .3 + .3 * Math.abs(S2(T * .16)), d = C.dir; x.fillStyle = `rgba(255,90,74,${k})`; x.fillRect(X(C.d.traffic.from) - 60, y - 20, C.d.traffic.to - C.d.traffic.from + 120, 40); x.fillStyle = `rgba(255,236,190,${k + .25})`; for (let i = 0; i < 12; i++) { const a = X(C.d.traffic.from) + ((i * 96 + T * 5 * d) % 1152 + 1152) % 1152 - 60; x.beginPath(); x.moveTo(a, y - 11); x.lineTo(a + 20 * d, y); x.lineTo(a, y + 11); x.lineTo(a + 9 * d, y); x.fill(); } } // which lane, and from which side
+  const D2 = C.d.traffic || C.d.cases, wind = C.wind || 0;
+  if (ST.tops) show(x, C, X, cx, y0, T); if (ST.flags) flags(x, C, cx, y0, T, wind); if (ST.lean) straps(x, C, cx, y0, T);
+  { const b = C.boss, K = b && b.fly; if (K && b.st === 'fly' && (K.mode === 'warn' || K.mode === 'swoop')) lane(x, X(S.lo), X(S.hi), y0 + K.z, K.dir, T, K.mode === 'warn' ? 1 : .5); }
+  if (C.phase === 'clear' && C.d.boss === 'kite') airship(x, 0, C.t, T);
+  if (C.lamp === 'amber' && C.d.cases) lane(x, X(0), X(1000), y0 + C.lane, C.dir, T, 1);
+  else if (C.lamp === 'amber') { const y = y0 + C.lane, k = .3 + .3 * Math.abs(S2(T * .16)), d = C.dir; x.fillStyle = `rgba(255,90,74,${k})`; x.fillRect(X(C.d.traffic.from) - 60, y - 20, C.d.traffic.to - C.d.traffic.from + 120, 40); x.fillStyle = `rgba(255,236,190,${k + .25})`; for (let i = 0; i < 12; i++) { const a = X(C.d.traffic.from) + ((i * 96 + T * 5 * d) % 1152 + 1152) % 1152 - 60; x.beginPath(); x.moveTo(a, y - 11); x.lineTo(a + 20 * d, y); x.lineTo(a, y + 11); x.lineTo(a + 9 * d, y); x.fill(); } } // which lane, and from which side
   if (C.van) root.STAGE_ART.vehicle(x, 'minibus', X(C.van.x), y0 + 6, C.phase === 'clear' ? 1 : -1, 2.05);
+}
+/* ---------- chapter 2: what moves in the scenery ---------- */
+function lane(x, a, b, y, d, T, k) { const q = (.24 + .14 * S2(T * .1)) * k; x.fillStyle = `rgba(255,90,74,${q})`; x.fillRect(a, y - 19, b - a, 38); x.fillStyle = `rgba(255,236,190,${q + .25 * k})`; const w = b - a + 90; for (let i = 0; i < 11; i++) { const u = a + ((i * w / 11 + T * 5 * d) % w + w) % w - 45; if (u < a || u > b - 20) continue; x.beginPath(); x.moveTo(u, y - 11); x.lineTo(u + 20 * d, y); x.lineTo(u, y + 11); x.lineTo(u + 9 * d, y); x.fill(); } } // which lane, and from which side
+function outside(x, S, cx, T) { // seen from the tram: the city leans as the line gets steeper, and the hillside goes by
+  const C = S && S.co, L = ST.lean, H = view.tall, dy = BG.dy, px = 540 - cx - M, py = 300 + dy; x.fillStyle = '#141d44'; x.fillRect(0, 0, cam.w, H); x.save(); x.translate(px, py); x.rotate((C ? C.tilt : .5) * .3); const sail = Math.min(L.w - 1500, T * .16); x.drawImage(BG.sky.c, -750 - sail, -300 - L.up, L.w, L.h);
+  if (!calm) for (let i = 0; i < 7; i++) { const w = 1700, a = ((i * 243 - T * (C && C.phase === 'clear' ? 3 : 8)) % w + w) % w - 850; if (i % 3 === 1) { x.fillStyle = '#0d1a2c'; x.fillRect(a, -220, 9, 420); x.fillRect(a - 26, -150, 60, 5); } x.fillStyle = i % 2 ? '#12302e' : '#1b443a'; for (const [u, v, r] of [[0, 60, 58], [58, 72, 46], [-52, 76, 44]]) { x.beginPath(); x.ellipse(a + u, v, r, r * .7, 0, 0, 7); x.fill(); } }
+  x.restore(); if (C && C.pass) { BG.car = BG.car || layer(1130, 420, Math.min(1.5, view.s), q => root.STAGE_ART.carriage(q, 60, 340, 1010, 262, [4, 7, 11])); x.drawImage(BG.car.c, 5 + C.pass.x - cx - 60, 428 + dy - 340, 1130, 420); } // the other tram alongside
+}
+function straps(x, C, cx, y0, T) { const top = y0 - 446 + 126; for (let i = 0; i < 13; i++) { const a = 60 + i * 76 - cx; if (a < -30 || a > cam.w + 30) continue; x.save(); x.translate(a, top); x.rotate((C.tilt * .3) + S2(T * .05 + i) * (calm ? 0 : .05)); x.strokeStyle = '#e8c98a'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, 58); x.stroke(); x.strokeStyle = '#f4f1e8'; x.lineWidth = 3.4; x.beginPath(); x.arc(0, 66, 8, 0, 7); x.stroke(); x.restore(); } x.fillStyle = '#d5dae6'; x.fillRect(-10, top - 3, cam.w + 20, 4); }
+function show(x, C, X, cx, y0, T) { // the light show: slow beams from the towers down to the walk
+  const al = 1 - C.dark; if (al <= .02) return; x.save(); x.globalCompositeOperation = 'lighter';
+  const top = i => [ST.tops[i][0] - (cx + M) * ST.par, ST.tops[i][1] + BG.dy];
+  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const [a, b] = top(i), t = -1.57 + S2(T * .006 + i * 1.7 + s) * .7, c = ['120,220,255', '255,150,220', '255,240,190', '190,150,255'][i], g = x.createLinearGradient(a, b, a + Math.cos(t) * 330, b + S2(t) * 330); g.addColorStop(0, `rgba(${c},${.34 * al})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.beginPath(); x.moveTo(a - 2, b); x.lineTo(a + Math.cos(t - .045) * 330, b + S2(t - .045) * 330); x.lineTo(a + Math.cos(t + .045) * 330, b + S2(t + .045) * 330); x.lineTo(a + 2, b); x.fill(); }
+  for (const b of C.beams) { const [u, v] = top(b.i ? 3 : 1), px = X(b.x), py = y0 + b.z, c = b.i ? '255,170,225' : '150,230,255', g = x.createLinearGradient(u, v, px, py); g.addColorStop(0, `rgba(${c},${.5 * al})`); g.addColorStop(1, `rgba(${c},${.2 * al})`); x.fillStyle = g; x.beginPath(); x.moveTo(u - 3, v); x.lineTo(px - 78, py); x.lineTo(px + 78, py); x.lineTo(u + 3, v); x.fill(); x.fillStyle = `rgba(${c},${.34 * al})`; x.beginPath(); x.ellipse(px, py, 78, 27, 0, 0, 7); x.fill(); x.fillStyle = `rgba(255,255,255,${.22 * al})`; x.beginPath(); x.ellipse(px, py, 52, 17, 0, 0, 7); x.fill(); }
+  x.restore();
+}
+function flags(x, C, cx, y0, T, wind) { ST.flags.forEach((q, i) => { const a = q - M - cx, top = y0 - 168; x.fillStyle = '#2f2c44'; x.fillRect(a - 2, top, 4, 112); x.fillStyle = '#e0b23c'; x.beginPath(); x.arc(a, top - 3, 4, 0, 7); x.fill(); const s = Math.abs(wind), d = wind < 0 ? -1 : 1, drop = 1.35 * (1 - Math.min(1, s * 1.15 + .12)), n = 8, up = [], dn = []; for (let j = 0; j <= n; j++) { const k = j / n * 54, w = S2(T * (.12 + s * .16) - j * .8 + i) * (2 + s * 4) * j / n, u = Math.cos(drop) * k * d, v = S2(drop) * k + w; up.push([a + u, top + 2 + v]); dn.push([a + u - S2(drop) * 8 * d, top + 32 + v * .96]); } poly(x, up.concat(dn.reverse()), ['#ff8a4a', '#3fb0a8', '#ffd23f', '#e0567a'][i % 4], 1.6); }); }
+function airship(x, a, t, T) { const u = cam.w * .52 + t * .7, v = 118 + BG.dy + 60 - t * .16 + S2(T * .03) * 4; x.save(); x.translate(u, v); const E = (a, b, r, q, c) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, r, q, 0, 0, 7); x.fill(); }; poly(x, [[-96, -8], [-128, -30], [-122, 0], [-128, 26]], '#8a4c9c', 2); E(0, 0, 104, 35, '#2a1f44'); E(0, 0, 102, 33, '#a85fb8'); E(0, -7, 96, 23, '#c98ad4'); E(-6, -13, 74, 11, '#e8b8ec'); for (const q of [-52, 0, 52]) { x.strokeStyle = 'rgba(70,30,90,.5)'; x.lineWidth = 2; x.beginPath(); x.ellipse(0, 0, Math.abs(q) + 1, 33, 0, q < 0 ? 1.57 : -1.57, q < 0 ? 4.71 : 1.57); x.stroke(); } poly(x, [[-30, 36], [34, 36], [28, 54], [-24, 54]], '#5a3a2c', 2); x.fillStyle = '#ffdf9a'; for (const q of [-18, -2, 14]) x.fillRect(q, 40, 9, 7); if (t > 74) { x.fillStyle = '#ffd23f'; x.fillRect(-4, 24, 12, 9); x.fillRect(0, 32, 4, 5); star(x, 2, 26, 8 + T % 12 * .3, '#fff3a8', T * .05, 4); } x.restore(); }
+function wing(f, T) { const K = f.fly || {}, m = f.st === 'fly' ? K.mode : f.mk === 'flap' ? 'flap' : f.st; if (m === 'flap') return f.t < 50 ? { spread: 1, lift: Math.min(1, f.t / 34) * .95, wave: 0 } : { spread: 1, lift: Math.max(-.5, .95 - (f.t - 50) * .24), wave: 1 }; if (m === 'swoop') return { spread: .92, lift: -.1 + S2(T * .3) * .04, wave: S2(T * .4) }; if (f.st === 'fly') return { spread: 1, lift: .22 + S2(T * .2) * .42, wave: S2(T * .16) }; if (f.st === 'dizzy' || f.st === 'ko') return { spread: .35, lift: -.5, wave: 0 }; return { spread: .5, lift: S2(T * .05) * .06, wave: S2(T * .05) }; }
+function mirror(x, S, X, Y) { // the black pool in front of the station shows the fight upside down
+  const q = ST.pool; if (!q || Math.abs(X(q.x) - cam.w / 2) > cam.w / 2 + q.rx) return; x.save(); x.beginPath(); x.ellipse(X(q.x), Y(q.z, 0), q.rx, q.rz, 0, 0, 7); x.clip(); x.globalAlpha = .34; for (const f of S.f) if (f.v && f.v.im && inPool(f)) { const B = f.v.imB; x.save(); x.translate(X(f.x), Y(f.z, -f.y) + 3); x.scale(f.face * f.c.size, -f.c.size); x.drawImage(f.v.im, -B.l, -B.t, B.l + B.r, B.t + B.b); x.restore(); } x.restore();
+}
+const inPool = f => Math.abs(f.x - ST.pool.x) < ST.pool.rx + 30 && f.z < ST.pool.z + ST.pool.rz;
+function keep(f) { const { c, b } = root.FIGURE.last(), im = f.v.im = f.v.im || document.createElement('canvas'), w = c.width >> 1, h = c.height >> 1; if (im.width !== w || im.height !== h) { im.width = w; im.height = h; } else im.getContext('2d').clearRect(0, 0, w, h); im.getContext('2d').drawImage(c, 0, 0, w, h); f.v.imB = b; } // a small copy of a fighter's sprite, for the reflection in the next frame
+let shade = null;
+function night(x, S, X, Y, cx, T) { // the stolen spotlight, the blackout, and the wind
+  const C = S.co, L = C.lampman, on = L && L.hp > 0 && L.v && L.v.lamp, dark = C.dark || 0; let cone = null;
+  if (on) { const [a, b] = L.v.lamp, d = L.face, g = L.mk === 'sp_tap' && L.st === 'move' ? L.t : -1, k = g < 0 ? .2 : g < 54 ? .2 + g / 54 * .25 : Math.max(.2, .85 - (g - 54) * .02), y = Y(L.z, 0); cone = [a, b, d, y, 280]; x.save(); x.globalCompositeOperation = 'lighter'; const q = x.createLinearGradient(a, 0, a + d * 290, 0); q.addColorStop(0, `rgba(255,244,196,${k})`); q.addColorStop(1, 'rgba(255,244,196,0)'); x.fillStyle = q; x.beginPath(); x.moveTo(a, b - 12); x.lineTo(a + d * 290, b - 84); x.lineTo(a + d * 290, y + 52); x.lineTo(a, b + 12); x.fill(); x.restore(); }
+  if (dark > .01) { // everything goes dark but the spotlight, the players and the white masks
+    const s = .3, w = Math.ceil(cam.w * s), h = Math.ceil(view.tall * s); shade = shade || document.createElement('canvas'); if (shade.width !== w || shade.height !== h) { shade.width = w; shade.height = h; } const c = shade.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); c.fillStyle = `rgba(5,7,24,${.86 * dark})`; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'destination-out'; c.setTransform(s, 0, 0, s, 0, 0);
+    const hole = (a, b, r, k) => { const g = c.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(0,0,0,${k})`); g.addColorStop(.5, `rgba(0,0,0,${k * .7})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(a - r, b - r, r * 2, r * 2); };
+    for (const f of S.f) if (f.st !== 'flee') { const y = Y(f.z, f.y) - 52 * f.c.size; if (f.team === 0) hole(X(f.x), y, 112, .95); else hole(X(f.x), y - 32 * f.c.size, 34, .75); }
+    if (cone) { const [a, b, d, y] = cone; hole(a, b, 120, .95); for (const [m, k] of [[1.15, .4], [1, .5], [.7, .5]]) { const g = c.createLinearGradient(a, 0, a + d * 300, 0); g.addColorStop(0, `rgba(0,0,0,${k})`); g.addColorStop(.55, `rgba(0,0,0,${k * .8})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(a, b - 10); c.lineTo(a + d * 290, b - 84 * m); c.lineTo(a + d * 290, y + 52 * m); c.lineTo(a, b + 10); c.fill(); } }
+    x.drawImage(shade, 0, 0, cam.w, view.tall);
+  }
+  if (ST.flags && Math.abs(C.wind) > .1 && !calm) { const s = Math.abs(C.wind), d = Math.sign(C.wind); x.lineCap = 'round'; for (let i = 0; i < 16; i++) { const w = cam.w + 300, a = ((i * 137 + T * d * (9 + i % 4 * 2)) % w + w) % w - 150, b = 150 + (i * 71 % 400) + BG.dy; x.strokeStyle = `rgba(255,255,255,${.34 * s})`; x.lineWidth = 2; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(a - d * 50, b - 7, a - d * 110, b + 3); x.stroke(); if (i % 3 === 0) { x.save(); x.translate(a, b + 20 + S2(T * .1 + i) * 12); x.rotate(T * .15 + i); x.fillStyle = i % 2 ? '#d9c15a' : '#8fae5a'; x.beginPath(); x.ellipse(0, 0, 7, 3, 0, 0, 7); x.fill(); x.restore(); } } }
 }
 function help(x, f, X, Y, T) { // a knocked-out player: a ring that fills while a team-mate stands beside them
   const k = clamp((f.help || 0) / 180, 0, 1), y = Y - 150; x.lineWidth = 6; x.strokeStyle = 'rgba(28,18,52,.75)'; x.beginPath(); x.arc(X, y, 17, 0, 7); x.stroke(); x.strokeStyle = PLAYER[f.tint]; x.lineWidth = 5; x.beginPath(); x.arc(X, y, 17, -1.57, -1.57 + 6.283 * k); x.stroke(); x.fillStyle = 'rgba(28,18,52,.6)'; x.beginPath(); x.arc(X, y, 14, 0, 7); x.fill(); poly(x, [[X - 7, y - 1], [X, y - 9], [X + 7, y - 1], [X + 2.6, y - 1], [X + 2.6, y + 8], [X - 2.6, y + 8], [X - 2.6, y - 1]], '#fff6e4', 2.4); label(x, 'Help ' + (f.tag || f.name), X, y - 30 - Math.abs(S2(T * .1)) * 3, 13, PLAYER[f.tint]);

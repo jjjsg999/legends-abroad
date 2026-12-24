@@ -101,6 +101,10 @@ const GANG = {
     moves: { swing: { len: 104, next: 999, hits: [box(58, 66, -14, 62, 36, 70, 8, 4.8, { zr: 26, guard: 30 })] }, stomp: { len: 118, next: 999, on: { 62: s => s.quake(175, 80, 30) } },
       charge: { len: 420, next: 999, go: [[62, 420, 5.8]], hits: [box(62, 420, -6, 44, 34, 70, 8, 5.4, { zr: 24, dy: 44, guard: 30 })] } } }
 };
+// Chapter 2: a big Magpie with a stolen spotlight. His glare stuns anyone in front of him, other Magpies too.
+GANG.lamp = Object.assign({}, GANG.bruiser, { name: 'Spotlight', hp: 600, size: 1.42, armour: 30, specials: { tap: { name: 'Glare', cost: 100, len: 100, next: 99, armour: [0, 60], on: { 54: s => s.glare() } } } });
+// The second boss. He flies: out of reach up high, open to any hit while he swoops, and after he lands.
+GANG.kite = { name: 'The Kite', style: 'Boss', hp: 1000, walk: 0, run: 0, jump: 0, size: 1.3, armour: 0, reach: 60, like: 60, boss: true, flies: true, specials: {}, moves: { flap: { len: 86, next: 999, on: { 50: s => s.gust() } } } };
 Object.assign(CLASSES, GANG);
 const ORDER = ['boxer', 'striker', 'archer', 'wizard'];
 const LEVELS = {
@@ -138,6 +142,8 @@ function create(opt) {
   S.revive = (f, share) => { f.hp = f.cap = Math.max(1, f.max * share); if (!S.earn) f.mp = Math.max(f.mp, 150); set(f, 'rise'); f.vx = f.vy = f.vz = f.y = 0; f.fall = f.guard = 0; f.inv = 110; f.thrown = null; say('revive', { x: f.x, z: f.z, id: f.id }); };
   const gain = (f, n) => { if (!S.earn || f.team !== 0) f.mp = Math.min(500, f.mp + n); }; // S.earn (co-op on Hard): heroes get energy only from beaten Magpies, see coop.js
   const WORLD = { team: -1, human: false, x: 0, hs: 0, mp: 0, dealt: 0, kos: 0 }; // who gets the credit for traffic
+  S.daze = (o, t, stare) => { drop(o); set(o, 'dizzy'); o.daze = t; o.vx = 0; o.stare = !!stare; }; // stare: a Magpie who cannot look away from a bright light
+  S.tip = o => { drop(o); set(o, 'off'); o.hp = 0; o.thrown = null; if (o.last && o.last.kos !== undefined) o.last.kos++; say('off', { x: o.x, z: o.z, id: o.id }); }; // out of the open end of the tram
   S.hit = (o, h, fromX) => strike(WORLD, o, box(0, 0, 0, 0, h.dmg, h.stun, h.kx, h.ky, h), fromX, { shot: 1 });
 
   const alive = f => f.st !== 'ko' && f.st !== 'splash' && f.hp > 0;
@@ -156,6 +162,11 @@ function create(opt) {
       say('quake', { x: f.x, z: f.z, r: rx });
       for (const o of foes(f)) if (Math.abs(o.x - f.x) < rx && Math.abs(o.z - f.z) < rz && o.y < 12) strike(f, o, box(0, 0, 0, 0, dmg, 70, 4, 7, { guard: 45 }), f.x);
     },
+    glare() {
+      say('glare', { x: f.x, z: f.z, dir: f.face });
+      for (const o of S.f) { const dx = (o.x - f.x) * f.face; if (o === f || !alive(o) || o.c.boss || o.enter || dx < 6 || dx > 270 || Math.abs(o.z - f.z) > 18 + dx * .12 || o.inv > 0 || ['fall', 'down', 'rise', 'held'].includes(o.st)) continue; if (o.team === f.team) S.daze(o, 110, true); else if (o.st === 'block' && o.face === -f.face) { o.guard += 14; say('block', { x: o.x + o.face * 20, y: 62, z: o.z }); } else { hurt(f, o, 7 * bite); if (o.hp > 0) { S.daze(o, 62); say('dizzy', { x: o.x, z: o.z }); } else knock(o, f.face * 4, 5); } }
+    },
+    gust() { say('gust', { x: f.x, z: f.z }); for (const o of foes(f)) if (Math.abs(o.x - f.x) < 270 && o.y < 60) strike(f, o, box(0, 0, 0, 0, 13, 70, 9.5, 4.6, { guard: 20 }), f.x, { shot: 1 }); },
     burst() { say('burst', { x: f.x + f.face * 44, y: 56 * f.c.size, z: f.z, dir: f.face }); },
     rain() {
       let best = null, bd = 400;
@@ -221,7 +232,12 @@ function create(opt) {
   }
   function hitBoss(a, o, h, fromX, o2) { // never staggered; only a missed charge leaves him open. The safe on his back shrugs hits off
     if (!alive(o) || o.inv > 0) return false;
-    const open = o.st === 'dizzy', clang = !open && (fromX >= o.x ? 1 : -1) !== o.face, big = h.stun >= 46, away = fromX <= o.x ? 1 : -1, dmg = h.dmg * (open ? 1.5 : clang ? 0.3 : 1);
+    if (o.c.flies && o.st === 'fly') { // only within reach while he swoops, and then any hit brings him down
+      if (o.fly.mode !== 'swoop' || o.y > 110) return false;
+      hurt(a, o, h.dmg * 1.5); set(o, 'dizzy'); o.daze = 230; o.vx *= .3; o.vy = 2; o.flash = 4; if (!(o2 && o2.shot)) a.hs = 6; say('caught', { x: o.x, y: o.y + 60, z: o.z, id: o.id });
+      if (o.hp <= 0) { set(o, 'ko'); if (a.kos !== undefined) a.kos++; say('ko', { x: o.x, z: o.z, id: o.id, boss: 1 }); } return true;
+    }
+    const open = o.st === 'dizzy', clang = !open && !o.c.flies && (fromX >= o.x ? 1 : -1) !== o.face, big = h.stun >= 46, away = fromX <= o.x ? 1 : -1, dmg = h.dmg * (open ? 1.5 : clang ? 0.3 : 1);
     hurt(a, o, dmg); gain(a, dmg * 0.4); o.flash = 4; if (!(o2 && o2.shot)) a.hs = big ? 6 : 4;
     say(clang ? 'clang' : 'hit', { x: o.x - away * 30, y: o.y + (h.sy || 74), z: o.z + 1, big: big && !clang, ko: o.hp <= 0, dir: away });
     if (o.hp <= 0) { drop(o); set(o, 'ko'); o.vx = 0; o.outT = S.t; if (a.kos !== undefined) a.kos++; say('ko', { x: o.x, z: o.z, id: o.id, boss: 1 }); }
@@ -402,6 +418,8 @@ function create(opt) {
       case 'flee': f.vx = f.t < 24 ? 0 : f.face * 5; f.ph += 0.26; if (f.t > 220 || f.x < S.lo - 70 || f.x > S.hi + 70) f.gone = true; break; // beaten Magpies pick themselves up and run
       case 'splash': f.vx = f.vz = 0; if (f.team !== 0) { if (f.t > 60) f.gone = true; } else if (f.t > 84) { f.z = D - 28; hurt(WORLD, f, Math.min(40, f.hp - 1)); set(f, 'rise'); f.inv = 80; } break;
       case 'win': f.vx = f.vz = 0; break;
+      case 'off': f.vx = -5; if (f.t > 50) f.gone = true; break;
+      case 'fly': f.vx = f.vz = f.vy = 0; break; // kiteThink moves him
     }
 
     /* movement and landing */
@@ -411,7 +429,7 @@ function create(opt) {
       f.x = b.x + b.face * 33 * s; f.y = 0;
     } else {
       f.x += f.vx; f.z += f.vz;
-      if (f.y > 0 || f.vy > 0) {
+      if (f.st !== 'fly' && (f.y > 0 || f.vy > 0)) {
         f.y += f.vy; f.vy -= G;
         if (f.y <= 0) {
           f.y = 0; const v = f.vy; f.vy = 0;
@@ -427,7 +445,7 @@ function create(opt) {
       }
     }
     if (S.edge && f.st === 'fall' && f.z > D - 16) { f.vz = Math.max(f.vz, 1); if (f.z >= D) { set(f, 'splash'); f.y = f.vy = 0; f.thrown = null; say('splash', { x: f.x, z: D, id: f.id }); if (f.team !== 0) { f.hp = 0; if (f.last && f.last.kos !== undefined) f.last.kos++; } } } // over the edge of the pier
-    const wide = f.c.boss ? 58 : 26, lo = f.enter || f.st === 'flee' ? -999 : S.lo + wide, hi = f.enter || f.st === 'flee' ? 99999 : S.hi - wide; if (f.enter && f.x > S.lo + 40 && f.x < S.hi - 40) f.enter = false;
+    const wide = f.c.boss ? 58 : 26, away = f.enter || f.st === 'flee' || f.st === 'off' || f.st === 'fly', lo = away ? -999 : S.lo + wide, hi = away ? 99999 : S.hi - wide; if (f.enter && f.x > S.lo + 40 && f.x < S.hi - 40) f.enter = false;
     if (f.x < lo || f.x > hi) { const left = f.x < lo; if (f.mk === 'charge' && f.t > 62) { set(f, 'dizzy'); f.daze = 230; say('crash', { x: left ? lo - 30 : hi + 30, z: f.z }); } f.x = left ? lo : hi; if (f.st === 'fall') f.vx = (left ? 1 : -1) * Math.abs(f.vx) * 0.5; }
     f.z = clamp(f.z, 0, D);
     for (const w of S.fields) if (w.kind === 'wall' && w.o.team !== f.team && f.st !== 'held' && f.y < 60 && Math.abs(f.z - w.z) < 32 && Math.abs(f.x - w.x) < 20) f.x = w.x + (f.x < w.x ? -20 : 20);
@@ -479,6 +497,34 @@ function create(opt) {
     if (ax < 112 && az < 30) { go(rnd() < 0.6 ? 'swing' : 'stomp'); return; }
     I.mx = ax > 90 ? sgn(dx) : 0; I.mz = clamp((best.z - f.z) / 14, -1, 1);
   }
+  function kiteThink(f) { // rest on the ground, beat the wings, take off, drop firecrackers, swoop along a lane or two, land again
+    const A = f.ai, K = f.fly = f.fly || { mode: 'rest', t: 0, plan: [], n: 0 }, near = () => foes(f).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0], to = (mode) => { K.mode = mode; K.t = 0; }, slow = S.level === 'easy' ? 1.25 : 1;
+    Object.assign(f.in, { mx: 0, mz: 0, run: false, def: false, atk: 0, sp: null }); K.t++;
+    const next = () => { const m = K.plan.shift(); if (m === 'swoop') { K.dir = f.x < (S.lo + S.hi) / 2 ? 1 : -1; to('away'); } else to(m || 'land'); if (K.mode === 'land') K.at = clamp(f.x, S.lo + 190, S.hi - 190); };
+    if (f.st !== 'fly') {
+      if (f.st !== 'free') { if (f.st === 'dizzy') { K.mode = 'rest'; A.rest = 24; } return; }
+      const o = near(); if (o && Math.abs(o.x - f.x) > 20) f.face = sgn(o.x - f.x); if (A.rest > 0) { A.rest--; return; }
+      if (K.mode === 'rest') { K.mode = 'flap'; begin(f, f.c.moves.flap, 'flap'); say('windup', { x: f.x, z: f.z, key: 'flap' }); return; }
+      set(f, 'fly'); K.n++; K.plan = f.hp < f.max / 2 ? ['drop', 'swoop', 'swoop', 'swoop'] : K.n % 2 ? ['swoop', 'swoop'] : ['drop', 'swoop']; to('rise'); say('takeoff', { x: f.x, z: f.z }); return;
+    }
+    const m = K.mode;
+    if (m === 'rise') { f.y += (205 - f.y) * .06; if (K.t > 62) next(); }
+    else if (m === 'drop') { // back and forth overhead; the shadow of each firecracker shows where it will land
+      if (K.t === 1) K.dir = f.x < (S.lo + S.hi) / 2 ? 1 : -1; f.face = K.dir; f.x += K.dir * 5.4; f.y = 205 + Math.sin(K.t * .12) * 8;
+      if (K.t % 30 === 12 && f.x > S.lo + 40 && f.x < S.hi - 40) { const o = near(), z = o ? o.z : D / 2; S.shots.push({ kind: 'cracker', o: f, x: f.x, y: 178, z: clamp(z + (rnd() - .5) * 30, 6, D - 6), vx: K.dir * .6, vy: 0, vz: 0, t: 0, life: 200, g: .12, bang: 1, mark: 1, h: box(0, 0, 0, 0, 18, 50, 2.5, 3), seen: {} }); say('shoot', { kind: 'cracker', x: f.x, z }); }
+      if (f.x < S.lo + 30 && K.dir < 0 || f.x > S.hi - 30 && K.dir > 0) next();
+    } else if (m === 'away') { // out of sight on one side, then a warning along the lane
+      K.side = -K.dir; f.face = K.side; f.x += K.side * 8; f.y += (170 - f.y) * .05; if (f.x < S.lo - 210 || f.x > S.hi + 210) { const o = near(); K.z = clamp(o ? o.z : D / 2, 12, D - 12); f.z = K.z; f.face = K.dir; to('warn'); say('windup', { x: K.dir > 0 ? S.lo : S.hi, z: K.z, key: 'swoop' }); }
+    } else if (m === 'warn') { f.z = K.z; if (K.t > 66 * slow) { to('swoop'); say('swoop', { x: f.x, z: f.z }); K.seen = {}; K.x0 = f.x; } }
+    else if (m === 'swoop') {
+      f.x += K.dir * 10.5; f.z = K.z; const u = clamp((f.x - S.lo) / (S.hi - S.lo), 0, 1); f.y = 24 + 150 * Math.pow(Math.abs(2 * u - 1), 5);
+      if (f.y < 90) for (const o of foes(f)) if (!K.seen[o.id] && Math.abs(o.x - f.x) < 46 && Math.abs(o.z - f.z) < 21 && o.y < 70) { if (strike(f, o, box(0, 0, 0, 0, 34, 70, 7, 6, { guard: 34 }), f.x - K.dir * 30, { shot: 1 })) K.seen[o.id] = 1; }
+      if (f.x < S.lo - 200 && K.dir < 0 || f.x > S.hi + 200 && K.dir > 0) { next(); }
+    } else if (m === 'land') {
+      const dx = K.at - f.x; f.face = sgn(dx || 1); f.x += clamp(dx * .06, -8, 8); f.z += (D * .5 - f.z) * .05; if (Math.abs(dx) < 60 || K.t > 160) f.y -= 3.4; else f.y += (150 - f.y) * .05;
+      if (f.y <= 0) { f.y = 0; f.x = clamp(f.x, S.lo + 60, S.hi - 60); set(f, 'free'); K.mode = 'rest'; A.rest = (S.level === 'easy' ? 190 : S.level === 'normal' ? 165 : 130) - (f.hp < f.max / 2 ? 30 : 0); say('land', { x: f.x, z: f.z, big: true }); }
+    }
+  }
   function think(f) {
     const A = f.ai, I = f.in, lv = f.lv || lvl;
     if (f.enter) { const right = f.x < S.lo + 40; f.face = right ? 1 : -1; Object.assign(I, { mx: f.face, mz: 0, run: true, def: false }); return; } // coming in from off screen
@@ -489,7 +535,7 @@ function create(opt) {
       let best = null, bs = 1e9;
       for (const o of foes(f)) {
         const crowd = S.f.filter(q => q !== f && !q.human && q.ai.tgt === o && alive(q)).length;
-        let s = Math.abs(o.x - f.x) + Math.abs(o.z - f.z) * 1.5 + crowd * (S.level === 'easy' && o.human ? 320 : 130) + (o === A.tgt ? -70 : 0) + (o === f.last ? -60 : 0) + (o.st === 'down' || o.st === 'rise' ? 120 : 0);
+        let s = Math.abs(o.x - f.x) + Math.abs(o.z - f.z) * 1.5 + crowd * (S.level === 'easy' && o.human ? 320 : 130) + (o === A.tgt ? -70 : 0) + (o === f.last ? -60 : 0) + (o.st === 'down' || o.st === 'rise' ? 120 : 0) + (o.st === 'fly' ? 400 : 0);
         if (s < bs) { bs = s; best = o; }
       }
       A.tgt = best; if (!best || practice) return;
@@ -548,7 +594,7 @@ function create(opt) {
   S.press = (f, k) => { if (k === 'atk') f.in.atk = 12; else if (k === 'jump') f.in.jump = 10; else { f.in.sp = k; f.in.spT = 16; } };
   S.step = () => {
     S.t++;
-    for (const f of S.f) if ((!f.human || f.auto) && !S.over && alive(f)) (f.c.boss ? bossThink : think)(f);
+    for (const f of S.f) if ((!f.human || f.auto) && !S.over && alive(f)) (f.c.flies ? kiteThink : f.c.boss ? bossThink : think)(f);
     for (const f of S.f) step(f);
     for (const a of S.f) for (const b of S.f) if (a.id < b.id && SOLID[a.st] && SOLID[b.st] && a.y < 20 && b.y < 20 && a.hs <= 0 && b.hs <= 0) { const dx = b.x - a.x, gap = 19 * (a.c.size + b.c.size) + (a.c.armour || b.c.armour ? 5 : 0); if (Math.abs(dx) < gap && Math.abs(a.z - b.z) < 12) { const p = (gap - Math.abs(dx)) * 0.16 * (dx < 0 ? -1 : 1); if (!a.c.boss && !a.enter) a.x = clamp(a.x - p, S.lo + 26, S.hi - 26); if (!b.c.boss && !b.enter) b.x = clamp(b.x + p, S.lo + 26, S.hi - 26); } }
     stepShots(); stepFields();

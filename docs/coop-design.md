@@ -59,17 +59,17 @@ Easy stays as it is, because this is a family game. Normal is unchanged too. Har
 ## Kept out of this chapter
 Pick-up weapons, levelling up, shops, saved progress, computer team-mates, voices.
 
-# Chapter 2, Hong Kong: draft, not agreed yet
+# Chapter 2, Hong Kong: built 25 December 2026
 
-The owner chose the three places on 24 December 2026, and sent photos of the promenade and the tram station on 25 December. The twists and endings below are suggestions to settle together. Nothing is built.
+The owner chose the three places on 24 December 2026, and sent photos of the promenade and the tram station on 25 December. The owner said to build the suggested twists and endings. Scenery: `public/js/stages2.js`. Pictures from the game: `art/reference/coop-promenade.png`, `coop-station.png`, `coop-tram.png` and `coop-peak.png`.
 
-**Link from chapter 1:** the map in the safe is torn in half. The Magpies in Tsim Sha Tsui have the other half. (Chapter 1's last line then changes from "a map to the mountains" to "half a map".)
+**Link from chapter 1:** the map in the safe is torn in half. The Magpies in Tsim Sha Tsui have the other half.
 
 | | Place | Twist | Ends with |
 |---|---|---|---|
 | 1 | **Tsim Sha Tsui promenade, nightfall.** The whole skyline across the water under a deep blue sky | **The light show.** Beams from the towers sweep slowly along the promenade. Magpies love shiny things, so any caught in a beam stop and stare, wide open | **Blackout.** A big Magpie pulls the plug and the skyline goes dark. He swings a stolen spotlight, the only light left. Beat him, the city lights up again, and he drops the other half of the map: the Peak |
 | 2 | **Peak Tram station, night.** The curved stone front with glowing letters, the red ticket office, the queue posts, the black pool that mirrors the fight. Then on board | **The slope.** Once the tram leaves, the floor tilts and everyone slides towards the back. Suitcases roll down the aisle. A Magpie who slides out of the open end is out | Where the two trams pass each other, a second gang jumps across, led by two big Magpies |
-| 3 | **The Peak.** The viewing terrace above the city lights, just before dawn. No photo yet | **The wind.** Flags show which way it blows. A gust pushes everyone, carries jumps further, and bends arrows and firecrackers | **Second boss: the Kite** |
+| 3 | **The Peak.** The viewing terrace above the city lights, just before dawn: the pavilion with yellow tiles and red pillars, stone lions on the wall, the city far below | **The wind.** Flags show which way it blows. A gust pushes everyone, carries jumps further, and bends arrows and firecrackers | **Second boss: the Kite** |
 
 **From the photos**
 - The promenade must not feel like the pier again. There the water was at the front and people could fall in. Here it lies behind a railing at the back, and the skyline is the show.
@@ -81,6 +81,16 @@ The opposite of the Strongbox: thin, quick and up in the air on a big pair of ki
 - **Three attacks:** a swoop along one lane (his shadow shows which), firecrackers dropped from above, and a beat of his wings that blows everyone back.
 - **How to beat him:** he has to land for a moment after each swoop. A jump attack, an arrow or a special move while he swoops brings him down, tangled in his own strings.
 - **When he falls:** he really had the cup, but throws it up to a waiting airship. The chase leaves Hong Kong.
+
+### How it works
+- **Light show:** two beams move along the promenade. A Magpie who walks into one stands still for about two seconds, a big one for a little less. After that he is used to it for seven seconds. Players are not affected.
+- **Blackout:** the last big Magpie, the Spotlight, brings it. His glare takes a second to build, then stuns anyone in front of him, other Magpies too. Blocking stops it.
+- **The tram** is its own room. It follows the station straight away, without a results page, and has three fights that get steeper. A bell and a marked lane warn of a suitcase about 1.5 seconds ahead. A jump clears it.
+- **The Kite:** about a second of warning before a swoop. Any hit while he is low brings him down for nearly four seconds. He rests on the ground after each flight, then beats his wings before he takes off.
+- **Wind:** a flutter first, then about three seconds of gust.
+- On Hard the Kite has 20% less health than on the other levels, because he is out of reach most of the time.
+- Computer players finish the chapter in about 6 to 8 minutes on Easy and Normal, almost without restarts. On Hard a strong player tries again up to twice in most stages and up to about four times against the Kite.
+- After chapter 1 the last page offers chapter 2. The lobby has a chapter and a stage choice.
 
 # Later chapters: ideas only
 - **Chapter 3, another world city.** For example Singapore: a hawker centre, the giant garden trees at night, a boat on the river.

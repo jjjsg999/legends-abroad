@@ -233,6 +233,6 @@ const STAGES = {
   pier: { top: 432, under: 34, par: .34, sky: '#1f3566', far: pierSky, near: x => { promenade(x); shift(x, 1240, () => pierNear(x, 1090)); } },
   ferry: { top: 446, under: 80, par: 0, sky: '#cfc3a6', far: cabinSky, near: x => cabinNear(x, 1080), front: x => cabinFront(x, 1080), drift: 2100 }
 };
-root.STAGES = STAGES; root.STAGE_ART = { vehicle, kit };
+root.STAGES = STAGES; root.STAGE_ART = { vehicle, kit, dk, lt, sea, shift };
 
 })(globalThis);

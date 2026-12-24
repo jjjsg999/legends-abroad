@@ -5,7 +5,7 @@ Read `docs/plan.md` first: scope, content rule and what is left out on purpose. 
 - **Content rule:** no NSFW content, blood, gore or explicit violence, in the game, the art or any prompt.
 - `main` publishes to the live game through Cloudflare.
 - Plain scripts in `public/js`, no build step and no game libraries. `rules.js` is the fight and must stay free of drawing, touch and network code. It uses its own random numbers, so the same seed gives the same fight.
-- `coop.js` is the co-op chapter on top of `rules.js`, with the same limits. `stages.js` draws its scenery. Read `docs/coop-design.md` before changing either.
+- `coop.js` is the co-op chapters on top of `rules.js`, with the same limits. `stages.js` and `stages2.js` draw the scenery of chapters 1 and 2. Read `docs/coop-design.md` before changing either.
 - Pages: `/screen` (PC), `/pad` (phone as controller), `/solo` (one person on a phone), `/artcheck` and `/artsheet` (artwork tools).
 - The big screen runs the whole game. Phones only send thumbs and choices. `src/worker.js` only passes messages.
 - Body sizes, joints and poses in `figure.js` are fixed, because the artwork and the fight both depend on them.
