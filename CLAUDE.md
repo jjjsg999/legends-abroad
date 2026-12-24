@@ -1,6 +1,6 @@
 # Legends Abroad
 
-Read `docs/plan.md` first: scope, content rule and what is left out on purpose. For artwork, read `docs/art-handoff.md` (the plan) and `docs/art-parts-guide.md` (how to make and install it).
+Read `docs/plan.md` first: scope, content rule and what is left out on purpose. Painted artwork is deferred: all art is drawn in code, in `figure.js` and `picture.js`. Notes for later are in `docs/art-handoff.md` and `docs/art-parts-guide.md`.
 
 - **Content rule:** no NSFW content, blood, gore or explicit violence, in the game, the art or any prompt.
 - `main` publishes to the live game through Cloudflare.

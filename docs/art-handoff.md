@@ -1,5 +1,7 @@
 # Artwork handoff: plan first
 
+> **Deferred on 24 December 2026.** The owner is happy with the look drawn in code. Do not start this work unless the owner asks for it again.
+
 For a Claude chat that plans the artwork with the owner, while another chat builds the game. Read this whole file first.
 
 **Your job is to agree a plan with the owner, not to start painting.** Finish with `art/plan.md`: what gets painted, in what order, with which tool, for how much, and what "good enough" looks like. Only then move on to making it.

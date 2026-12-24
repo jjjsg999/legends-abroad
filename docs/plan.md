@@ -17,16 +17,28 @@ In:
 Out, for now: co-op, story, special enemies, bosses, pick-up items, more arenas, accounts, saved progress, multiplayer without a big screen.
 
 ## After it
+Agreed order:
 1. Playtest.
-2. Co-op stages, with their own design stage first.
+2. Co-op stages, with their own design stage first. Light story, and varied stages agreed with the owner before building.
 3. Decide on multiplayer without a big screen.
+
+### Next build: proposed, not agreed yet
+1. **Playtest fixes and one matching look.** Fix what the playtest finds. Redraw the rooftop and hit effects in code so they match the fighters.
+2. **Co-op basics.** 1 to 4 players on one team against waves of enemies, in a stage that moves along. Difficulty follows the number of players.
+3. **Enemies and a boss.** A few enemy types that fight differently, and one boss.
+4. **First chapter.** A short run of stages with light story, one city and one mystical place.
+
+It ends at a second playtest. Milestones 2 to 4 wait for the co-op design.
+
+## Deferred
+- **Painted artwork** (24 December 2026). The owner is happy with the look drawn in code, and separate artwork is not worth the effort for now. Do not start it unless the owner asks. The notes and tools stay in `docs/art-handoff.md` and `docs/art-parts-guide.md`.
 
 ## Rules for original art
 All fighters are our own: original faces, names and outfits. No real person's likeness, and no names, characters or signature costumes from films or other games.
 No code or art from Little Fighter 2 or from projects based on it.
 
 ## Status, 24 December 2026
-The first build is finished and waiting for a playtest. New artwork is optional and planned separately: see `docs/art-handoff.md`.
+The first build is finished and waiting for a playtest. It is live at https://legends-abroad.jjjsg999.workers.dev.
 
 How it differs from the first idea: phones talk to the PC through the Cloudflare room only. A direct phone-to-PC link over home Wi-Fi was planned as well, and is left out until a playtest shows that it is needed. The lobby shows each phone's delay.
 
