@@ -1,6 +1,6 @@
 # Co-op design: chapter 1, Hong Kong
 
-**Draft for the owner to review.** Agreed on 24 December 2026: the places for all three stages, and that stage 3 is a narrow fight against an easy, high-health first boss. The rest is still a proposal.
+**Agreed with the owner on 24 December 2026:** the three stages, chapter 1 ending with the ferry boss, and building for the PC with phones as controllers.
 
 Pictures: `art/reference/coop-central.png`, `coop-pier.png` and `coop-ferry.png`, or open `/concept?s=1`, `2` or `3`. They are drawn by `public/js/stages.js`.
 
@@ -43,8 +43,4 @@ Black and white clothes and a beaked mask, so nobody mistakes them for a player.
 Pick-up weapons, levelling up, shops, saved progress, computer team-mates, voices.
 
 ## Next chapter, not in this build
-The mystical place moves here. Proposal: a temple above the clouds at dawn, where drifting cloud hides part of the fight until someone rings the bell. The boss there would be Madam Magpie, the gang's leader, who steals one player's special move and uses it herself.
-
-## To settle
-1. Does chapter 1 end with the ferry boss, with the mystical place opening chapter 2?
-2. Should the chapter also be playable alone on a phone? Proposal: PC first, phone after the next playtest.
+The mystical place moves here. An idea to keep, which may change when chapter 2 is designed: a temple above the clouds at dawn, where drifting cloud hides part of the fight until someone rings the bell. The boss there would be Madam Magpie, the gang's leader, who steals one player's special move and uses it herself.

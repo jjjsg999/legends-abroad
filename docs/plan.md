@@ -20,17 +20,20 @@ Out, for now: co-op, story, special enemies, bosses, pick-up items, more arenas,
 Agreed order:
 1. Playtest.
 2. Co-op stages, with their own design stage first. Light story, and varied stages agreed with the owner before building.
-3. Decide on multiplayer without a big screen.
 
-### Next build: proposed, not agreed yet
+### Next build: agreed, 24 December 2026
 1. **Playtest fixes and one matching look.** Fix what the playtest finds. Redraw the rooftop and hit effects in code so they match the fighters.
 2. **Co-op basics.** 1 to 4 players on one team against waves of enemies, in a stage that moves along. Difficulty follows the number of players.
 3. **Enemies and a boss.** Three enemy types that fight differently, and an easy, high-health first boss.
 4. **First chapter: Hong Kong.** Three stages with a light story: the Central crossing in front of IFC, the Star Ferry pier, and the first boss on board the ferry. The mystical place moves to chapter 2. Draft: `docs/coop-design.md`.
 
-It ends at a second playtest. Milestones 2 to 4 wait for the co-op design.
+It ends at a second playtest.
+
+## Frozen requirement
+**A PC is always present.** Decided by the owner on 24 December 2026. Design for the big screen with phones as controllers. The solo phone game that is already live stays as it is, and gets no new features.
 
 ## Deferred
+- **Playing without a PC** (24 December 2026). Least urgent. That covers co-op alone on a phone, and several phones together. Alone on a phone is a small job, because `rules.js` and `coop.js` know nothing about screens. Several phones without a PC is a separate project: each phone would need its own live copy of the fight, kept in step over the internet.
 - **Painted artwork** (24 December 2026). The owner is happy with the look drawn in code, and separate artwork is not worth the effort for now. Do not start it unless the owner asks. The notes and tools stay in `docs/art-handoff.md` and `docs/art-parts-guide.md`.
 
 ## Rules for original art
