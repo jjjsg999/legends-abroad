@@ -62,6 +62,14 @@ function centralSky(x, W) {
 
   x.restore();
 }
+function peach(x, a, b, s) { // a plump fruit with a curved seam, a small tip at the bottom and two leaves
+  const draw = (c, f) => { x.fillStyle = c; x.beginPath(); f(); x.fill(); }; x.save(); x.translate(a, b); x.scale(s, s);
+  const fruit = () => { x.moveTo(-1, -13); x.bezierCurveTo(6, -21, 26, -18, 26, 1); x.bezierCurveTo(26, 15, 13, 22, 2, 27); x.bezierCurveTo(-11, 23, -26, 15, -26, 1); x.bezierCurveTo(-26, -18, -9, -21, -1, -13); };
+  draw('#ffffff', fruit); x.save(); x.beginPath(); fruit(); x.clip(); draw('#dfe7f6', () => { x.moveTo(-26, 4); x.bezierCurveTo(-20, 20, -4, 22, 2, 28); x.lineTo(-30, 30); x.lineTo(-30, 4); }); x.restore();
+  draw('#2d2c4c', () => { x.moveTo(-1.6, -14); x.bezierCurveTo(-13, -6, -13, 8, -4, 17); x.bezierCurveTo(-9, 7, -8, -5, .6, -13); }); // the seam
+  draw('#ffffff', () => { x.moveTo(1, -18); x.bezierCurveTo(4, -31, 17, -34, 28, -29); x.bezierCurveTo(23, -19, 12, -15, 1, -18); }); draw('#ffffff', () => { x.moveTo(-3, -18.4); x.bezierCurveTo(-7, -28, -17, -30, -25, -25); x.bezierCurveTo(-20, -17, -12, -15, -3, -18.4); });
+  x.strokeStyle = '#2d2c4c'; x.lineWidth = 1.1; x.beginPath(); x.moveTo(4, -19.4); x.quadraticCurveTo(13, -23, 22, -27); x.moveTo(-6, -19.4); x.quadraticCurveTo(-12, -21.6, -19, -24); x.stroke(); x.restore();
+}
 function centralNear(x, W) { // the junction: 1080 wide
   const { r, R, P, L, O, G } = kit(x, 57);
   /* stone blocks at each side */
@@ -82,8 +90,7 @@ function centralNear(x, W) { // the junction: 1080 wide
     R(a, 308, w, 10, '#f7f3ea'); R(a, 316, w, 3, '#b9b3ad'); R(a, 298, w, 10, 'rgba(150,200,205,.55)'); R(a, 360, w, 12, '#c8a56c'); for (let i = 0; i < 9; i++) { const q = a + 24 + i * 66; R(q, 354, 38, 3, '#a9713e'); R(q + 3, 357, 2, 9, '#86562f'); R(q + 33, 357, 2, 9, '#86562f'); for (let k = 0; k < 3; k++) R(q + 5 + k * 11, 350, 6, 4, '#5a6b8c'); }
     for (let i = 0; i < 38; i++) { const up = i < 13, q = a + 8 + r() * (w - 16), b = up ? 308 : 368, h = (up ? 13 : 17) + r() * 3, c = ['#3b3f5c', '#7a3f4e', '#2f5a63', '#54456e', '#6b5a4a'][Math.floor(r() * 5)]; O(q, b - h, 2.3, 2.6, '#6d4a3a'); R(q - 2.6, b - h + 2, 5.2, h * .55, c); R(q - 2, b - h * .5, 1.7, h * .5, '#2b2a40'); R(q + .5, b - h * .5, 1.7, h * .5, '#2b2a40'); }
     for (const q of [330, 418, 660, 748]) { R(q, 260, 9, 112, '#cfd2dc'); R(q, 260, 3, 112, '#9a9fb2'); } for (let q = a; q <= a + w; q += 37) { R(q, 260, 1.6, 112, '#6f7690'); R(q + 1.6, 260, .8, 112, '#fffdf0'); } P([[a + 40, 260], [a + 74, 260], [a + 22, 372], [a - 12 + 12, 372], [a, 350]], 'rgba(255,255,255,.12)'); P([[a + 420, 260], [a + 470, 260], [a + 400, 372], [a + 350, 372]], 'rgba(255,255,255,.12)'); }
-  { const a = 540, b = 304; R(a - 37, 260, 74, 112, 'rgba(40,36,66,.62)'); G(a, b, 74, '#ff9a4a', .85); R(a - 8, b - 30, 16, 4, '#7a4a22'); L(a, b - 40, a, b - 30, 1.6, '#e9d9a8'); // our own sign: a glowing paper lantern
-    for (const [w, c] of [[24, '#e5533a'], [17, '#f4804a'], [9, '#ffb869']]) O(a, b - 6, w, 21, c); for (const k of [-14, -7, 0, 7, 14]) { x.strokeStyle = 'rgba(140,40,30,.55)'; x.lineWidth = 1; x.beginPath(); x.ellipse(a, b - 6, Math.abs(k) + .5, 21, 0, 0, 7); x.stroke(); } R(a - 8, b + 13, 16, 4, '#7a4a22'); for (const k of [-4, 0, 4]) R(a + k - .8, b + 17, 1.6, 11, '#ffd76a'); }
+  R(503, 260, 74, 112, 'rgba(34,34,60,.78)'); peach(x, 540, 317, 1.12); G(540, 314, 84, '#cfe0ff', .5); // our own sign: a white, back-lit peach
   R(118, 372, 844, 12, conc); R(118, 372, 844, 3, lt(conc, .5)); R(118, 381, 844, 3, dk(conc, .4));
   // under the bridge: the road running away
   R(118, 384, 844, 50, '#1d1b31'); for (let a = 140; a < 950; a += 34) R(a, 387, 16, 2, '#ffe6a8'); P([[430, 432], [650, 432], [575, 396], [505, 396]], '#34344c'); R(500, 392, 80, 8, '#f0a77f'); R(500, 396, 80, 5, '#5a4f6d'); L(540, 398, 540, 432, 1.4, '#d9d4c0');
