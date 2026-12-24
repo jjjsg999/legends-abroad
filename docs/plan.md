@@ -31,6 +31,10 @@ It ends at a second playtest.
 
 **Status, 24 December 2026:** all four are built and live, published to `main` with the owner's approval. The version before co-op is commit `7e4cac3`.
 
+### After the co-op playtest, 24 December 2026
+The owner played co-op alone on a TV with a phone: "it's wonderful". Asked for a punishing Hard, with Easy kept for family play. Built, see `docs/coop-design.md`. Not tested yet by the owner: co-op with two or more people.
+Next: agree chapter 2, a draft is in `docs/coop-design.md`. Do not build it before the owner agrees.
+
 ## Frozen requirement
 **A PC is always present.** Decided by the owner on 24 December 2026. Design for the big screen with phones as controllers. The solo phone game that is already live stays as it is, and gets no new features.
 

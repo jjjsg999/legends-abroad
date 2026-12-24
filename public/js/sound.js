@@ -36,6 +36,7 @@ S.event = e => {
     case 'clang': [1180, 1710, 2430].forEach(q => tone('triangle', q, q * .99, .3, .16)); break;
     case 'crash': tone('sine', 90, 24, .6, 1); hiss('lowpass', 2400, 120, .5, 1); [900, 1340].forEach(q => tone('triangle', q, q * .98, .5, .2)); break;
     case 'windup': tone('sine', 130, e.key === 'charge' ? 260 : 190, .8, .3); break;
+    case 'energy': tone('sine', 660, 1180, .16, .14); break;
     case 'revive': [523, 659, 880].forEach((q, i) => tone('triangle', q, q, .2, .26, i * .08)); break;
     case 'go': [784, 1047].forEach((q, i) => tone('triangle', q, q, .16, .26, i * .12)); break;
     case 'clear': [523, 659, 784, 1047, 1319].forEach((q, i) => tone('triangle', q, q, .3, .3, i * .12)); break;

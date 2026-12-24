@@ -116,9 +116,9 @@ function create(opt) {
   const W = opt.w || LONG, D = opt.d || DEEP;
   let seed = (opt.seed || 1) >>> 0;
   const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const lvl = LEVELS[opt.level] || LEVELS.normal, practice = opt.level === 'practice';
+  const lvl = LEVELS[opt.level] || LEVELS.normal, practice = opt.level === 'practice', bite = opt.bite || lvl.dmg; // bite = how hard computer fighters hit people
   const n = opt.fighters.length;
-  const S = { t: 0, W, D, ev: [], f: [], shots: [], fields: [], over: false, winner: null, practice, level: opt.level, place: [], lo: 0, hi: W, edge: false };
+  const S = { t: 0, W, D, ev: [], f: [], shots: [], fields: [], over: false, winner: null, practice, level: opt.level, earn: !!opt.earn, place: [], lo: 0, hi: W, edge: false };
   const say = (k, o) => S.ev.push(Object.assign({ k }, o));
 
   let made = 0;
@@ -135,7 +135,8 @@ function create(opt) {
   };
   opt.fighters.forEach((o, i) => { const x = n === 1 ? W / 2 : W / 2 + (i - (n - 1) / 2) * Math.min(n === 2 ? 260 : 190, (W - 160) / (n - 1)); S.f.push(make(o, x, D * (i % 2 ? 0.7 : 0.35))); });
   S.add = o => { const f = make(o, o.x, o.z); if (o.face) f.face = o.face; f.enter = !!o.enter; f.ai.t = 6 + Math.floor(rnd() * 20); S.f.push(f); return f; };
-  S.revive = (f, share) => { f.hp = f.cap = Math.max(1, f.max * share); f.mp = Math.max(f.mp, 150); set(f, 'rise'); f.vx = f.vy = f.vz = f.y = 0; f.fall = f.guard = 0; f.inv = 110; f.thrown = null; say('revive', { x: f.x, z: f.z, id: f.id }); };
+  S.revive = (f, share) => { f.hp = f.cap = Math.max(1, f.max * share); if (!S.earn) f.mp = Math.max(f.mp, 150); set(f, 'rise'); f.vx = f.vy = f.vz = f.y = 0; f.fall = f.guard = 0; f.inv = 110; f.thrown = null; say('revive', { x: f.x, z: f.z, id: f.id }); };
+  const gain = (f, n) => { if (!S.earn || f.team !== 0) f.mp = Math.min(500, f.mp + n); }; // S.earn (co-op on Hard): heroes get energy only from beaten Magpies, see coop.js
   const WORLD = { team: -1, human: false, x: 0, hs: 0, mp: 0, dealt: 0, kos: 0 }; // who gets the credit for traffic
   S.hit = (o, h, fromX) => strike(WORLD, o, box(0, 0, 0, 0, h.dmg, h.stun, h.kx, h.ky, h), fromX, { shot: 1 });
 
@@ -185,7 +186,7 @@ function create(opt) {
     if (o.inv > 0 || o.st === 'down' || o.st === 'rise' || !alive(o)) return false;
     if (o.st === 'fall' && (o.juggle >= 3 || o.y < 8)) return false;
     if (o.st === 'held' && o.by !== a) { const by = o.by; if (by) { by.vic = null; free(by); } o.by = null; }
-    let dmg = h.dmg * (a.human || S.level === 'practice' ? 1 : (o.human ? lvl.dmg * (S.soft || 1) : 1));
+    let dmg = h.dmg * (a.human || S.level === 'practice' ? 1 : (o.human ? bite * (S.soft || 1) : 1));
     const front = (fromX >= o.x ? 1 : -1) === o.face, away = fromX <= o.x ? 1 : -1, shot = !!(o2 && o2.shot);
     const heavy = h.stun >= 46;
     if (o.st === 'block' && front) {
@@ -207,7 +208,7 @@ function create(opt) {
     const wasFrozen = o.st === 'frozen';
     drop(o);
     hurt(a, o, dmg * (wasFrozen ? 1.25 : 1));
-    a.mp = Math.min(500, a.mp + dmg * 0.4); o.mp = Math.min(500, o.mp + dmg * 0.25);
+    gain(a, dmg * 0.4); gain(o, dmg * 0.25);
     const stop = o.hp <= 0 ? 14 : heavy ? 8 : 4;
     if (!shot) a.hs = stop; o.hs = stop; o.flash = 5;
     say(wasFrozen ? 'shatter' : 'hit', { x: o.x - away * 6, y: o.y + (h.sy || 62), z: o.z, big: heavy, ko: o.hp <= 0, dir: away, ice: h.ice });
@@ -221,7 +222,7 @@ function create(opt) {
   function hitBoss(a, o, h, fromX, o2) { // never staggered; only a missed charge leaves him open. The safe on his back shrugs hits off
     if (!alive(o) || o.inv > 0) return false;
     const open = o.st === 'dizzy', clang = !open && (fromX >= o.x ? 1 : -1) !== o.face, big = h.stun >= 46, away = fromX <= o.x ? 1 : -1, dmg = h.dmg * (open ? 1.5 : clang ? 0.3 : 1);
-    hurt(a, o, dmg); a.mp = Math.min(500, a.mp + dmg * 0.4); o.flash = 4; if (!(o2 && o2.shot)) a.hs = big ? 6 : 4;
+    hurt(a, o, dmg); gain(a, dmg * 0.4); o.flash = 4; if (!(o2 && o2.shot)) a.hs = big ? 6 : 4;
     say(clang ? 'clang' : 'hit', { x: o.x - away * 30, y: o.y + (h.sy || 74), z: o.z + 1, big: big && !clang, ko: o.hp <= 0, dir: away });
     if (o.hp <= 0) { drop(o); set(o, 'ko'); o.vx = 0; o.outT = S.t; if (a.kos !== undefined) a.kos++; say('ko', { x: o.x, z: o.z, id: o.id, boss: 1 }); }
     return true;
@@ -289,7 +290,7 @@ function create(opt) {
     if (f.poiseT > 0) f.poiseT--; else if (f.poise < f.c.armour) f.poise = Math.min(f.c.armour, f.poise + 1.5);
     if (f.hp > 0) {
       if (f.hp < f.cap) f.hp = Math.min(f.cap, f.hp + 0.045);
-      f.mp = Math.min(500, f.mp + (practice ? 4 : 0.21 + 0.22 * (1 - f.hp / f.max)));
+      gain(f, practice ? 4 : 0.21 + 0.22 * (1 - f.hp / f.max));
       if (practice && !f.human && S.t % 3 === 0 && f.st === 'free') { f.hp = Math.min(f.max, f.hp + 3); f.cap = f.max; }
     }
     f.t++;
@@ -371,7 +372,7 @@ function create(opt) {
         if (I.atk > 0 && !(f.kneeT > 0)) {
           I.atk = 0;
           if (far || f.knees >= 3) { const p = f.c.armour ? [10.5, 5.6, 62] : [8, 5.2, 42]; toss(f, Math.abs(I.mx) > 0.3 ? sgn(I.mx) : f.face, I.mz, p[0], p[1], p[2]); set(f, 'hurl'); }
-          else { f.knees++; f.kneeT = 15; hurt(f, o, 16 * (o.human && !f.human ? lvl.dmg : 1)); o.hs = 0; o.jolt = 8; f.jolt = 10; say('hit', { x: o.x, y: 48, z: o.z, dir: f.face }); if (o.hp <= 0) { toss(f, f.face, 0, 5, 5.5, 0); set(f, 'hurl'); } }
+          else { f.knees++; f.kneeT = 15; hurt(f, o, 16 * (o.human && !f.human ? bite : 1)); o.hs = 0; o.jolt = 8; f.jolt = 10; say('hit', { x: o.x, y: 48, z: o.z, dir: f.face }); if (o.hp <= 0) { toss(f, f.face, 0, 5, 5.5, 0); set(f, 'hurl'); } }
         } else if (I.sp === 'hold' && f.c.armour && f.mp >= f.c.specials.hold.cost && f.cd <= 0) {
           I.sp = null; if (!practice) f.mp -= f.c.specials.hold.cost; f.cd = 32; set(f, 'clinch');
         }
@@ -382,7 +383,7 @@ function create(opt) {
       case 'clinch': { // three body blows up close, then hurl them across the roof
         const o = f.vic; if (!o) { free(f); break; } f.inv = Math.max(f.inv, 1); f.vx = f.vz = 0;
         if (f.t === 10 || f.t === 19 || f.t === 28) {
-          hurt(f, o, 16 * (o.human && !f.human ? lvl.dmg : 1)); o.jolt = 8; f.jolt = 7; f.blow = (f.blow || 0) + 1; say('hit', { x: o.x, y: 50, z: o.z, dir: f.face });
+          hurt(f, o, 16 * (o.human && !f.human ? bite : 1)); o.jolt = 8; f.jolt = 7; f.blow = (f.blow || 0) + 1; say('hit', { x: o.x, y: 50, z: o.z, dir: f.face });
           if (o.hp <= 0) { toss(f, f.face, 0, 7, 6, 0); set(f, 'hurl'); break; }
         }
         if (f.t > 40) { toss(f, Math.abs(I.mx) > 0.2 ? sgn(I.mx) : f.face, I.mz, 12, 5.4, 66); set(f, 'hurl'); }
@@ -415,7 +416,7 @@ function create(opt) {
         if (f.y <= 0) {
           f.y = 0; const v = f.vy; f.vy = 0;
           if (f.st === 'fall') {
-            if (f.thrown) { const T = f.thrown; f.thrown = null; if (T.dmg && alive(f)) hurt(T.by, f, T.dmg * (f.human && !T.by.human ? lvl.dmg : 1)); }
+            if (f.thrown) { const T = f.thrown; f.thrown = null; if (T.dmg && alive(f)) hurt(T.by, f, T.dmg * (f.human && !T.by.human ? bite : 1)); }
             say('land', { x: f.x, z: f.z, big: v < -5 });
             if (!f.bounced && v < -4.5) { f.bounced = true; f.vy = -v * 0.36; f.y = 0.5; f.vx *= 0.6; f.vz = 0; }
             else if (f.hp <= 0) { set(f, 'ko'); f.vz = 0; f.outT = S.t; S.place.unshift(f); if (f.last && f.last !== f) f.last.kos++; say('ko', { x: f.x, z: f.z, id: f.id, human: f.human }); }

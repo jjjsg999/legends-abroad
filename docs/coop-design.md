@@ -44,11 +44,39 @@ Black and white clothes and a beaked mask, so nobody mistakes them for a player.
 - Someone who scans the code in the middle of a stage joins it at once. If a phone drops out, the computer stands in until it is back.
 - Players can change fighter between stages. Everyone starts each stage with full health.
 - Alone, a player takes 28% less damage, because nobody can help them up.
-- On Hard the Strongbox has 30% more health.
-- Tested with computer players: a chapter takes about 7 minutes on Easy and Normal, almost without restarts. On Hard expect to try again a few times, most of all with two players on the pier.
+- Tested with computer players: a chapter takes about 7 minutes on Easy and Normal, almost without restarts.
+
+## Hard, as asked by the owner after the co-op playtest, 24 December 2026
+Easy stays as it is, because this is a family game. Normal is unchanged too. Hard replaces the old co-op Hard:
+- **Every hit from a Magpie, and from traffic, does five times the damage it does on Easy.**
+- **Energy starts empty and comes only from beaten Magpies.** It does not refill by itself, from hitting or from being hit. A Runner is worth 45 (about a third of a special move), a Slinger 60, a Bruiser 130. Every player still standing gets it. With more players each Magpie gives each of them a little less, because there are more Magpies.
+- Energy is kept for the next stage. After a loss, players get back what they had at the checkpoint.
+- During the boss fight, small Magpies climb in four times, so there is energy to earn there. Each time is also a checkpoint: after a loss the boss comes back with the health he had then.
+- The Magpies think as on Easy. Tested with smarter ones as well: even the strongest computer player could not finish.
+- With computer players a strong team tries again up to about twice in each stage, a weaker one five times or more.
+- The free-for-all and the cup keep their own Hard.
 
 ## Kept out of this chapter
 Pick-up weapons, levelling up, shops, saved progress, computer team-mates, voices.
 
-## Next chapter, not in this build
-The mystical place moves here. An idea to keep, which may change when chapter 2 is designed: a temple above the clouds at dawn, where drifting cloud hides part of the fight until someone rings the bell. The boss there would be Madam Magpie, the gang's leader, who steals one player's special move and uses it herself.
+# Chapter 2, Hong Kong: draft, not agreed yet
+
+The owner chose the three places on 24 December 2026 and will send photos of Tsim Sha Tsui. The twists and endings below are suggestions to settle together. Nothing is built.
+
+**Link from chapter 1:** the map in the safe is torn in half. The Magpies in Tsim Sha Tsui have the other half. (Chapter 1's last line then changes from "a map to the mountains" to "half a map".)
+
+| | Place | Twist | Ends with |
+|---|---|---|---|
+| 1 | **Tsim Sha Tsui, night.** Neon signs over a busy street. The exact spot follows the owner's photos | **Blackout.** The signs buzz, then the street goes dark for a few seconds. Only the white masks, the players' rings and the sparks can be seen. No flashing | A big Magpie swings a stolen neon sign, the only light left. Beat him, the street lights up again, and he drops the other half of the map: the Peak |
+| 2 | **Peak Tram station.** The platform, then on board as the tram leaves | **The slope.** The tram climbs, the floor tilts, and everyone slides towards the back. Suitcases roll down the aisle. A Magpie who slides out of the open end is out | Where the two trams pass each other, a second gang jumps across, led by two big Magpies |
+| 3 | **The Peak.** The viewing terrace above the city lights, just before dawn | **The wind.** Flags show which way it blows. A gust pushes everyone, carries jumps further, and bends arrows and firecrackers | **Second boss: the Kite** |
+
+### The Kite
+The opposite of the Strongbox: thin, quick and up in the air on a big pair of kite wings.
+- **Three attacks:** a swoop along one lane (his shadow shows which), firecrackers dropped from above, and a beat of his wings that blows everyone back.
+- **How to beat him:** he has to land for a moment after each swoop. A jump attack, an arrow or a special move while he swoops brings him down, tangled in his own strings.
+- **When he falls:** he really had the cup, but throws it up to a waiting airship. The chase leaves Hong Kong.
+
+# Later chapters: ideas only
+- **Chapter 3, another world city.** For example Singapore: a hawker centre, the giant garden trees at night, a boat on the river.
+- **Last chapter, the temple above the clouds** at dawn, where drifting cloud hides part of the fight until someone rings the bell. The boss would be Madam Magpie, the gang's leader, who steals one player's special move and uses it herself.

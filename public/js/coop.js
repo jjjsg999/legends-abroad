@@ -25,18 +25,22 @@ const CHAPTER = [
     waves: [{ at: 0, lo: 0, hi: 1000, squads: [{ strongbox: 1 }] }] }
 ];
 const MORE = { runner: [1, 1.7, 2.5, 3.3], slinger: [1, 1.6, 2, 3], bruiser: [1, 1.5, 2, 2.5], strongbox: [1, 1, 1, 1] }, BOSS_HP = [1700, 3300, 4900, 6400], CROWD = [3, 5, 8, 10]; // CROWD: most Magpies on screen at once
+/* Hard: the Magpies think as on Easy but hit five times as hard, and energy comes only from beating them. (Smarter ones as well made it unbeatable.) ENERGY = what one is worth to every player.
+   It is divided like MORE, so a bigger team is not flooded with it. CALLS = at which shares of the boss's health a few more climb in.
+   Each is also a checkpoint: after a loss he comes back with that share, not all of it. */
+const HARD = 5, ENERGY = { runner: 45, slinger: 60, bruiser: 130 }, CALLS = [.8, .6, .4, .2];
 
-function start(o) { // o: { stage, men: [{ cls, human, seat }], level, seed }
-  const d = CHAPTER[o.stage], level = o.level === 'practice' ? 'easy' : o.level;
-  const S = R.create({ fighters: o.men.map(m => ({ cls: m.cls, human: m.human, team: 0 })), level, seed: o.seed, w: d.w, d: d.d, coop: true });
-  S.f.forEach((f, i) => { f.seat = o.men[i].seat; place(S, f, i, d.w === 1000 ? 120 : 110, d.d); });
+function start(o) { // o: { stage, men: [{ cls, human, seat, mp }], level, seed }. mp = energy saved from the stage before, for Hard
+  const d = CHAPTER[o.stage], level = o.level === 'practice' ? 'easy' : o.level, hard = level === 'hard';
+  const S = R.create({ fighters: o.men.map(m => ({ cls: m.cls, human: m.human, team: 0 })), level: hard ? 'easy' : level, seed: o.seed, w: d.w, d: d.d, coop: true, bite: hard ? HARD * R.LEVELS.easy.dmg : 0, earn: hard });
+  S.f.forEach((f, i) => { f.seat = o.men[i].seat; if (hard) f.mp = o.men[i].mp || 0; place(S, f, i, d.w === 1000 ? 120 : 110, d.d); });
   S.edge = !!d.edge; S.hi = Math.min(d.w, VIEW); S.soft = o.men.length === 1 ? .72 : 1; // alone, nobody can help you up
-  S.co = { d, stage: o.stage, wave: -1, phase: 'walk', t: 0, queue: [], squads: [], next: 0, side: 0, cars: [], light: 0, lamp: 'red', lane: 0, helps: {}, boss: null, tries: 0, floor: 0, seed: (o.seed || 1) >>> 0 };
+  S.co = { d, stage: o.stage, wave: -1, phase: 'walk', t: 0, queue: [], squads: [], next: 0, side: 0, cars: [], light: 0, lamp: 'red', lane: 0, helps: {}, boss: null, tries: 0, calls: 0, bank: {}, floor: 0, seed: (o.seed || 1) >>> 0 };
   return S;
 }
 function place(S, f, i, x, d) { f.x = x + (i % 2) * 46 + (i > 1 ? 24 : 0); f.z = d * [.3, .7, .5, .9][i % 4]; f.face = 1; }
 const say = (S, k, o) => S.ev.push(Object.assign({ k }, o));
-const level = S => S.level, heroes = S => S.f.filter(f => f.team === 0), standing = S => heroes(S).filter(f => f.hp > 0 && f.st !== 'ko'), gang = S => S.f.filter(f => f.team === 1 && f.hp > 0);
+const heroes = S => S.f.filter(f => f.team === 0), standing = S => heroes(S).filter(f => f.hp > 0 && f.st !== 'ko'), gang = S => S.f.filter(f => f.team === 1 && f.hp > 0);
 const rnd = C => { C.seed = C.seed * 48271 % 2147483647 || 7; return C.seed / 2147483647; };
 function expand(squad, n) { const out = []; for (const k in squad) for (let i = 0, m = Math.round(squad[k] * MORE[k][n - 1]); i < m; i++) out.push(k); return out; }
 
@@ -50,31 +54,36 @@ function step(S) {
     f.help = by ? (f.help || 0) + 1 : Math.max(0, (f.help || 0) - 2); if (by && f.help >= HELP) { f.help = 0; C.helps[by.id] = (C.helps[by.id] || 0) + 1; S.revive(f, .45); }
   }
 
+  /* Hard: a beaten Magpie's energy goes to everyone still standing */
+  if (S.earn) for (const f of S.f) if (f.team === 1 && !f.paid && ENERGY[f.cls] && (f.st === 'ko' || f.st === 'splash')) {
+    f.paid = true; const m = ENERGY[f.cls] / MORE[f.cls][n - 1], to = up.filter(o => o.hp > 0); for (const o of to) o.mp = Math.min(500, o.mp + m); say(S, 'energy', { x: f.x, z: f.z, to: to.map(o => o.id) });
+  }
+
   /* everyone down: start this wave again */
   if (C.phase !== 'wipe' && C.phase !== 'clear' && all.length && all.every(f => f.st === 'ko' || f.hp <= 0)) { C.phase = 'wipe'; C.t = 0; C.tries++; say(S, 'wipe', {}); }
   if (C.phase === 'wipe') {
     if (C.t < 170) return;
-    S.f = all; S.shots.length = S.fields.length = 0; C.cars.length = 0; C.squads = []; C.queue = []; C.boss = C.van = null; C.half = false; if (C.wave >= 0) C.wave--;
-    all.forEach((f, i) => { S.revive(f, 1); place(S, f, i, S.lo + 110, d.d); f.help = 0; }); C.phase = 'walk'; C.t = 0; return;
+    S.f = all; S.shots.length = S.fields.length = 0; C.cars.length = 0; C.squads = []; C.queue = []; C.boss = C.van = null; if (!S.earn) C.calls = 0; if (C.wave >= 0) C.wave--;
+    all.forEach((f, i) => { S.revive(f, 1); if (S.earn) f.mp = C.bank[f.id] || 0; place(S, f, i, S.lo + 110, d.d); f.help = 0; }); C.phase = 'walk'; C.t = 0; return;
   }
 
   /* moving along, and starting a wave */
   const w = d.waves[C.wave + 1], lead = up.length ? Math.max(...up.map(f => f.x)) : S.lo;
   if (C.phase === 'walk') {
     S.hi = w ? w.hi : d.w; C.floor = Math.max(C.floor, lead - VIEW + 140);
-    if (w && lead >= w.at && C.t > 30) { C.wave++; C.phase = 'fight'; C.t = 0; C.floor = Math.max(C.floor, w.lo); C.squads = w.squads.map(q => expand(q, n)); C.next = 20; say(S, 'wave', { n: C.wave }); }
+    if (w && lead >= w.at && C.t > 30) { C.wave++; C.phase = 'fight'; C.t = 0; C.floor = Math.max(C.floor, w.lo); C.squads = w.squads.map(q => expand(q, n)); C.next = 20; for (const f of all) C.bank[f.id] = f.mp; say(S, 'wave', { n: C.wave }); }
   }
   if (S.lo < C.floor) S.lo = Math.min(C.floor, S.lo + 9); // brings anyone left behind along
 
   if (C.phase === 'fight') {
     if (!C.queue.length && C.squads.length && foes.length <= (n > 2 ? 2 : n > 1 ? 1 : 0)) { C.queue = C.squads.shift(); if (d.van && C.queue.includes('bruiser')) { C.van = { x: S.hi + 300, stop: S.hi - 170, z: -6 }; say(S, 'horn', { z: 0, x: S.hi }); } }
     if (C.queue.length && --C.next <= 0 && foes.length < CROWD[n - 1] && !(C.van && C.van.x !== C.van.stop)) {
-      const cls = C.queue.shift(), boss = R.CLASSES[cls].boss, right = boss || S.lo < 10 || C.side++ % 3 !== 2, f = S.add({ cls, team: 1, x: right ? S.hi + 60 : S.lo - 60, z: d.d * (.15 + rnd(C) * .7), face: right ? -1 : 1, enter: !boss, hp: boss ? BOSS_HP[n - 1] * (level(S) === 'hard' ? 1.3 : 1) : 0 });
+      const cls = C.queue.shift(), boss = R.CLASSES[cls].boss, right = boss || S.lo < 10 || C.side++ % 3 !== 2, f = S.add({ cls, team: 1, x: right ? S.hi + 60 : S.lo - 60, z: d.d * (.15 + rnd(C) * .7), face: right ? -1 : 1, enter: !boss, hp: boss ? BOSS_HP[n - 1] : 0 });
       if (C.van && cls === 'bruiser') { f.x = C.van.x - 70; f.z = 12; f.enter = false; } // out of the minibus
-      if (n === 1 && level(S) === 'hard') f.lv = { think: 16, block: .35, spec: .55, hit: .8 };
+      if (boss && S.earn && C.calls) f.hp = f.max * CALLS[C.calls - 1];
       if (boss) { f.x = S.hi - 150; f.z = d.d / 2; f.ai.rest = 90; C.boss = f; } C.next = boss ? 60 : 34 - n * 3;
     }
-    if (C.boss && !C.half && C.boss.hp < C.boss.max / 2 && C.boss.hp > 0) { C.half = true; C.queue = expand({ runner: 1 }, n); C.next = 10; } // a little help climbs in at half time
+    const calls = S.earn ? CALLS : [.5]; if (C.boss && C.boss.hp > 0 && C.boss.hp < C.boss.max * calls[C.calls]) { C.calls++; for (const f of all) C.bank[f.id] = f.mp; C.queue = C.queue.concat(expand({ runner: S.earn ? 2 : 1 }, n)); C.next = 10; } // a little help climbs in
     if (!foes.length && !C.queue.length && !C.squads.length && C.t > 60) {
       C.t = 0; for (const f of up) { f.cap = Math.min(f.max, f.cap + 90); f.hp = Math.min(f.cap, f.hp + 90); } // catch your breath
       if (C.wave === d.waves.length - 1) { C.phase = 'clear'; for (const f of all) if (f.st === 'ko') S.revive(f, .3); S.shots.length = 0; say(S, 'clear', {}); } else { C.phase = 'walk'; say(S, 'go', {}); }
@@ -98,7 +107,7 @@ function step(S) {
   if (C.cars.length) C.cars = C.cars.filter(c => c.x > T.from - 300 && c.x < T.to + 300);
 }
 function join(S, m) { // someone picks up a phone in the middle of a stage
-  const f = S.add({ cls: m.cls, human: m.human, team: 0, x: S.lo + 80, z: S.D / 2, face: 1 }); f.seat = m.seat; f.inv = 120; say(S, 'revive', { x: f.x, z: f.z, id: f.id }); return f;
+  const f = S.add({ cls: m.cls, human: m.human, team: 0, x: S.lo + 80, z: S.D / 2, face: 1 }); f.seat = m.seat; if (S.earn) f.mp = 0; f.inv = 120; say(S, 'revive', { x: f.x, z: f.z, id: f.id }); return f;
 }
 root.COOP = { CHAPTER, VIEW, HELP, start, step, join, heroes, standing, gang };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

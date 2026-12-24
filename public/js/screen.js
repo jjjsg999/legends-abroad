@@ -93,7 +93,7 @@ function stageNow() { // co-op: everyone here, on one team, in the next stage
   S = COOP.start({ stage: game.i, men: game.men.filter(Boolean), level: set.level, seed: Math.random() * 1e9 | 0 }); dress();
   P.arena({ w: d.w, d: d.d, m: ARENA.m, big: true, stage: d.key }); start(STORY);
 }
-function cleared() { for (const f of COOP.heroes(S)) { const m = game.men[f.seat]; if (!m) continue; m.k = f.kos; m.h = S.co.helps[f.id] || 0; m.d = Math.round(f.dealt); m.kos += m.k; m.helps += m.h; m.dealt += m.d; m.alt = f.alt; } game.tries = (game.tries || 0) + S.co.tries; game.i++; go(game.i < game.n ? 'board' : 'podium'); }
+function cleared() { for (const f of COOP.heroes(S)) { const m = game.men[f.seat]; if (!m) continue; m.k = f.kos; m.h = S.co.helps[f.id] || 0; m.d = Math.round(f.dealt); m.mp = f.mp; m.kos += m.k; m.helps += m.h; m.dealt += m.d; m.alt = f.alt; } game.tries = (game.tries || 0) + S.co.tries; game.i++; go(game.i < game.n ? 'board' : 'podium'); }
 function finish() {
   R.ranking(S).forEach(({ f, place }) => { const m = game.men[f.seat]; m.place = place; m.got = POINTS[place - 1]; m.points += m.got; m.kos += f.kos; m.dealt += f.dealt; m.k = f.kos; m.alt = f.alt; });
   game.i++; go(game.i < game.n ? 'board' : 'podium');
@@ -124,7 +124,7 @@ function draw() {
     [...$('seats').children].forEach((el, i) => seats[i] && portrait(el.querySelector('canvas'), seats[i].cls, { alt: seats.findIndex(s => s && s.cls === seats[i].cls) < i }));
     $('fight').disabled = !people().length; $('fight').textContent = people().length ? (coop() ? 'Start' : 'Fight') : 'Join first'; $('scan').textContent = online ? 'Scan to play' : 'Connecting';
   }
-  if (phase === 'fight' && S.co) { const d = S.co.d; $('st-when').textContent = `Stage ${game.i + 1} of ${game.n}. ${d.when}`; $('st-name').textContent = d.name; $('st-text').textContent = d.intro.join(' '); $('st-tip').textContent = d.tip; }
+  if (phase === 'fight' && S.co) { const d = S.co.d; $('st-when').textContent = `Stage ${game.i + 1} of ${game.n}. ${d.when}`; $('st-name').textContent = d.name; $('st-text').textContent = d.intro.join(' '); $('st-tip').textContent = d.tip + (S.earn ? ' Hard: hits hurt five times as much, and energy comes only from beaten Magpies.' : ''); }
   if (phase === 'board') { $('b-head').innerHTML = (game.coop ? ['Fighter', 'Knockouts', 'Helped up', 'Damage'] : ['Fighter', 'Place', 'Knockouts', 'This fight', 'Points']).map(t => `<th>${t}</th>`).join(''); $('b-story').hidden = !game.coop; $('next').textContent = game.coop ? 'Next stage' : 'Next fight'; }
   if (phase === 'board' && game.coop) {
     const was = COOP.CHAPTER[game.i - 1]; $('b-title').textContent = `${was.name} is clear`; $('b-story').textContent = was.outro;
