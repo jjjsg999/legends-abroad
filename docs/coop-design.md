@@ -61,15 +61,20 @@ Pick-up weapons, levelling up, shops, saved progress, computer team-mates, voice
 
 # Chapter 2, Hong Kong: draft, not agreed yet
 
-The owner chose the three places on 24 December 2026 and will send photos of Tsim Sha Tsui. The twists and endings below are suggestions to settle together. Nothing is built.
+The owner chose the three places on 24 December 2026, and sent photos of the promenade and the tram station on 25 December. The twists and endings below are suggestions to settle together. Nothing is built.
 
 **Link from chapter 1:** the map in the safe is torn in half. The Magpies in Tsim Sha Tsui have the other half. (Chapter 1's last line then changes from "a map to the mountains" to "half a map".)
 
 | | Place | Twist | Ends with |
 |---|---|---|---|
-| 1 | **Tsim Sha Tsui, night.** Neon signs over a busy street. The exact spot follows the owner's photos | **Blackout.** The signs buzz, then the street goes dark for a few seconds. Only the white masks, the players' rings and the sparks can be seen. No flashing | A big Magpie swings a stolen neon sign, the only light left. Beat him, the street lights up again, and he drops the other half of the map: the Peak |
-| 2 | **Peak Tram station.** The platform, then on board as the tram leaves | **The slope.** The tram climbs, the floor tilts, and everyone slides towards the back. Suitcases roll down the aisle. A Magpie who slides out of the open end is out | Where the two trams pass each other, a second gang jumps across, led by two big Magpies |
-| 3 | **The Peak.** The viewing terrace above the city lights, just before dawn | **The wind.** Flags show which way it blows. A gust pushes everyone, carries jumps further, and bends arrows and firecrackers | **Second boss: the Kite** |
+| 1 | **Tsim Sha Tsui promenade, nightfall.** The whole skyline across the water under a deep blue sky | **The light show.** Beams from the towers sweep slowly along the promenade. Magpies love shiny things, so any caught in a beam stop and stare, wide open | **Blackout.** A big Magpie pulls the plug and the skyline goes dark. He swings a stolen spotlight, the only light left. Beat him, the city lights up again, and he drops the other half of the map: the Peak |
+| 2 | **Peak Tram station, night.** The curved stone front with glowing letters, the red ticket office, the queue posts, the black pool that mirrors the fight. Then on board | **The slope.** Once the tram leaves, the floor tilts and everyone slides towards the back. Suitcases roll down the aisle. A Magpie who slides out of the open end is out | Where the two trams pass each other, a second gang jumps across, led by two big Magpies |
+| 3 | **The Peak.** The viewing terrace above the city lights, just before dawn. No photo yet | **The wind.** Flags show which way it blows. A gust pushes everyone, carries jumps further, and bends arrows and firecrackers | **Second boss: the Kite** |
+
+**From the photos**
+- The promenade must not feel like the pier again. There the water was at the front and people could fall in. Here it lies behind a railing at the back, and the skyline is the show.
+- Beams move slowly and lights fade in and out. Nothing flashes, for people who are sensitive to it.
+- Left out: the wax museum's name and its figures of real people. The red office only says TICKETS. The stone front carries our own words, such as TO THE PEAK.
 
 ### The Kite
 The opposite of the Strongbox: thin, quick and up in the air on a big pair of kite wings.
