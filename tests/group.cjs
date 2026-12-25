@@ -1,7 +1,7 @@
 // A group's permanent room, opened by the links of the J Games Library: phones first, no codes, two big screens, a new tab, a fifth person. Against "npm run dev".
 const { chromium } = require('playwright'), assert = require('assert'), at = process.argv[2] || 'http://127.0.0.1:8787', out = __dirname + '/out/';
 require('fs').mkdirSync(out, { recursive: true }); const G = Array.from({ length: 24 }, () => '0123456789abcdef'[Math.random() * 16 | 0]).join('');
-const wait = ms => new Promise(r => setTimeout(r, ms)), until = async (f, what, ms = 12000) => { const t = Date.now(); for (;;) { if (await f()) return; if (Date.now() - t > ms) throw Error('Waited too long for: ' + what); await wait(60); } };
+const wait = ms => new Promise(r => setTimeout(r, ms)), until = async (f, what, ms = 12000) => { const t = Date.now(); for (;;) { if (await f().catch(e => { if (!/context was destroyed|navigat/i.test(e.message)) throw e; })) return; /* asked while the page was reloading: ask again */ if (Date.now() - t > ms) throw Error('Waited too long for: ' + what); await wait(60); } };
 (async () => {
   const b = await chromium.launch(), errs = [], asked = [], watch = p => { p.on('pageerror', e => errs.push(e.message)); p.on('websocket', w => asked.push(w.url())); p.on('request', q => asked.push(q.url())); return p; };
   const pcs = () => b.newContext({ viewport: { width: 1280, height: 720 } }), phones = () => b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
