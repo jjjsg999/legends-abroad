@@ -51,8 +51,8 @@ const CLASSES = {
       hold: { name: 'One-inch punch', cost: 125, len: 50, next: 99, on: { 16: s => s.burst() }, hits: [box(16, 19, 0, 56, 92, 70, 12.5, 5, { zr: 20, guard: 60, crack: 1 })] }
     }
   },
-  archer: {
-    name: 'Kai', style: 'Olympic archer', line: 'Keeps everyone at a distance', hp: 455, walk: 2.4, run: 4.6, jump: 7.9, size: 0.98, armour: 0, reach: 44, like: 215,
+  archer: { // coop = his damage in co-op, times this. The same in the free-for-all would win him two fights in three
+    name: 'Kai', style: 'Olympic archer', line: 'Keeps everyone at a distance', coop: 2, hp: 455, walk: 2.4, run: 4.6, jump: 7.9, size: 0.98, armour: 0, reach: 44, like: 215,
     moves: {
       shoot: { len: 33, next: 25, on: { 14: s => s.shot('arrow', 26, 66, 9.5, 34, box(0, 0, 0, 0, 17, 18, 1.6, 0)) } },
       a1: { len: 20, next: 12, hits: [box(6, 8, 0, 52, 13, 25, 1.6, 0)] },
@@ -244,6 +244,7 @@ function create(opt) {
     return true;
   }
   function hurt(a, o, dmg) {
+    if (opt.coop && a && a.c && a.c.coop) dmg *= a.c.coop;
     if (practice && o.human) dmg *= 0.5;
     o.hp -= dmg; o.cap = Math.max(1, o.cap - dmg / 3); a.dealt += dmg; o.last = a;
     if (practice && o.hp < 1) o.hp = 1;

@@ -50,7 +50,16 @@ function heard(id, m) {
 }
 const MOVES = ['atk', 'jump', 'tap', 'up', 'down', 'hold'];
 function press(i, k) { if (phase !== 'fight' || paused || !MOVES.includes(k)) return; if (pre > 0) { if (S.co && pre < STORY - 40) pre = Math.min(pre, 34); return; } const f = S.f.find(q => q.seat === i); if (f && f.human && !f.auto) S.press(f, k); }
-function act(i, m) { // a choice made on a phone or the keyboard
+/* ---------- keep the TV awake ----------
+   While this page is in view the PC does not dim, sleep or start a screen saver. After half an hour without anyone touching anything it may again. */
+let wake = null, asking = false, used = Date.now(); const AWAKE = 30 * 60e3;
+async function stayAwake() {
+  const want = !document.hidden && Date.now() - used < AWAKE; if (asking || !navigator.wakeLock || want === !!wake) return; asking = true;
+  try { if (want) { const w = wake = await navigator.wakeLock.request('screen'); w.addEventListener('release', () => { if (wake === w) wake = null; }); } else { const w = wake; wake = null; await w.release(); } } catch (e) { /* refused for now, for example on a low battery: asked again in a few seconds */ }
+  asking = false;
+}
+setInterval(stayAwake, 5000); document.addEventListener('visibilitychange', stayAwake); for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { used = Date.now(); stayAwake(); }); stayAwake();
+function act(i, m) { used = Date.now(); // a choice made on a phone or the keyboard
   const s = seats[i];
   if (m.k === 'turn' && phase !== 'fight') turn(s, m.d < 0 ? -1 : 1); else if (m.k === 'ready') { s.ready = !!m.on; if (phase === 'board' && allReady()) return next(); if (pre > 40 && m.on) pre = 40; }
   else if (m.k === 'set' && phase === 'lobby') return choose(m.key, m.v);
@@ -239,5 +248,5 @@ P.arena(ARENA); const calm = matchMedia('(prefers-reduced-motion:reduce)'); P.ca
 size(); layers(); open(); draw(); addEventListener('resize', size);
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px "Dela Gothic One"'), document.fonts.load('700 12px "Barlow Semi Condensed"')]).then(() => P.resize(fit.w, fit.h, fit.k)).catch(() => {});
 R.ORDER.forEach(F.load); requestAnimationFrame(frame);
-window.__screen = { get S() { return S; }, get phase() { return phase; }, get game() { return game; }, seats, room, set, begin, skip(n) { pre = 0; layers(); for (let i = 0; i < n && !S.over && !(S.co && S.co.phase === 'clear'); i++) advance(); }, get paused() { return paused; } }; // for testing
+window.__screen = { get S() { return S; }, get phase() { return phase; }, get game() { return game; }, seats, room, set, begin, skip(n) { pre = 0; layers(); for (let i = 0; i < n && !S.over && !(S.co && S.co.phase === 'clear'); i++) advance(); }, get paused() { return paused; }, idle(ms) { used = Date.now() - ms; return stayAwake(); } }; // for testing
 }
