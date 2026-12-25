@@ -80,7 +80,7 @@ The owner chose the three places on 24 December 2026, and sent photos of the pro
 The opposite of the Strongbox: thin, quick and up in the air on a big pair of kite wings.
 - **Three attacks:** a swoop along one lane (his shadow shows which), firecrackers dropped from above, and a beat of his wings that blows everyone back.
 - **How to beat him:** he has to land for a moment after each swoop. A jump attack, an arrow or a special move while he swoops brings him down, tangled in his own strings.
-- **When he falls:** he really had the cup, but throws it up to a waiting airship. The chase leaves Hong Kong.
+- **When he falls:** he really had the cup, but throws it up to a waiting airship, which turns towards the tallest tower, where chapter 3 begins.
 
 ### How it works
 - **Light show:** two beams move along the promenade. A Magpie who walks into one stands still for about two seconds, a big one for a little less. After that he is used to it for seven seconds. Players are not affected.
@@ -92,6 +92,32 @@ The opposite of the Strongbox: thin, quick and up in the air on a big pair of ki
 - Computer players finish the chapter in about 6 to 8 minutes on Easy and Normal, almost without restarts. On Hard a strong player tries again up to twice in most stages and up to about four times against the Kite.
 - After chapter 1 the last page offers chapter 2. The lobby has a chapter and a stage choice.
 
+# Chapter 3, Hong Kong: built and published 25 December 2026
+
+The owner chose the three places (the tallest tower with a restaurant on floor 130, Tsing Ma Bridge, the airport), sent photos of each, named the restaurant 天龍軒 and asked for the colours of the third bridge photo. The twists and endings are suggestions. The owner approved publishing them, and has **not yet given feedback** on them. Scenery: `public/js/stages3.js`. Pictures from the game: `art/reference/coop-lift.png`, `coop-dimsum.png`, `coop-bridge.png`, `coop-airport.png` and `coop-gate.png`.
+
+**Link from chapter 2:** the airship turns towards the tallest tower in the city and moors there.
+
+| | Place | Twist | Ends with |
+|---|---|---|---|
+| 1 | **The tower.** A glass lift up to floor 130, then 天龍軒 high above the harbour | **The lift** brakes now and then, and everyone floats. In the restaurant, **dim sum trolleys**: hit one and it shoots down the room, bowling over every Magpie in its way | **The Head Chef.** Punches bounce off his giant wok. A trolley knocks it away |
+| 2 | **Tsing Ma Bridge, night.** On the roofs of two lorries at full speed | **The gap** between the lorries opens and closes. A Magpie who falls in is out, a player climbs back a little weaker | A third lorry pulls alongside with tyres and two big Magpies |
+| 3 | **The airport.** The hall with its white roof and old biplane, then the last gate | **The departures board** changes the rules for a few seconds: DELAYED, NOW BOARDING, LOST LUGGAGE | **Third boss: the Smuggler** |
+
+**Ending:** the team wins the cup back. The plane behind him is full of trophies stolen from all over the world, which can lead to a chapter in any city.
+
+### How it works
+- **The lift:** a bell, a second of warning, then gravity at a quarter for a little over two seconds. Two fights, up to floor 66 and to floor 130. It goes straight on into the restaurant.
+- **Trolleys:** the kitchen keeps two in the room, three with three or four players. A trolley steers a little towards a Magpie ahead. After three goes it falls apart and leaves a basket that gives 70 health. Trolleys never hurt players.
+- **The Head Chef:** from the front the wok lets a tenth of a hit through, except while he swings. From behind everything counts. After a trolley he fights without it for nearly nine seconds. On Hard he keeps the health he had when the team lost, down to about a third.
+- **The bridge:** a horn, then about a second later the gap opens for some six seconds. Whoever stands on a lorry moves with it. Magpies who fall open a small parachute.
+- **Tyres** roll along one lane, marked like the suitcases on the tram.
+- **The board** goes round DELAYED (half speed), LOST LUGGAGE (rings on the floor first) and NOW BOARDING (one and a half times the speed), always after a second and a half of spinning letters. Nothing flashes.
+- **The Smuggler** throws firecrackers and kicks, then whistles for three trunks (four when he is below half), hides in one and shuffles them. The right trunk leaves him dizzy for about four seconds, a wrong one goes bang. He peeps out now and then. If nobody finds him in eight seconds he jumps out with firecrackers. He does not heal while he hides. On Hard: five swaps or more, faster, two firecrackers at a time, and he waits only four seconds.
+- **Computer players** finish the chapter in about 6 to 9 minutes on Easy and Normal, almost without restarts.
+
+**From the photos:** no real shop names, airline or restaurant logo. The quilted shop says BIG BAG, the plane MAGPIE AIR. 天龍軒 is also the name of a real restaurant in that building; the lettering here is a plain open font (`dela-hk.woff2`, three characters), not their logo.
+
 # Later chapters: ideas only
-- **Chapter 3, another world city.** For example Singapore: a hawker centre, the giant garden trees at night, a boat on the river.
+- **Chapter 4, another world city,** taking the stolen trophies home. For example Singapore: a hawker centre, the giant garden trees at night, a boat on the river.
 - **Last chapter, the temple above the clouds** at dawn, where drifting cloud hides part of the fight until someone rings the bell. The boss would be Madam Magpie, the gang's leader, who steals one player's special move and uses it herself.

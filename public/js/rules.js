@@ -51,8 +51,8 @@ const CLASSES = {
       hold: { name: 'One-inch punch', cost: 125, len: 50, next: 99, on: { 16: s => s.burst() }, hits: [box(16, 19, 0, 56, 92, 70, 12.5, 5, { zr: 20, guard: 60, crack: 1 })] }
     }
   },
-  archer: {
-    name: 'Kai', style: 'Olympic archer', line: 'Keeps everyone at a distance', hp: 455, walk: 2.4, run: 4.6, jump: 7.9, size: 0.98, armour: 0, reach: 44, like: 215,
+  archer: { // coop = his damage in co-op, times this. The same in the free-for-all would win him two fights in three
+    name: 'Kai', style: 'Olympic archer', line: 'Keeps everyone at a distance', coop: 2, hp: 455, walk: 2.4, run: 4.6, jump: 7.9, size: 0.98, armour: 0, reach: 44, like: 215,
     moves: {
       shoot: { len: 33, next: 25, on: { 14: s => s.shot('arrow', 26, 66, 9.5, 34, box(0, 0, 0, 0, 17, 18, 1.6, 0)) } },
       a1: { len: 20, next: 12, hits: [box(6, 8, 0, 52, 13, 25, 1.6, 0)] },
@@ -105,6 +105,11 @@ const GANG = {
 GANG.lamp = Object.assign({}, GANG.bruiser, { name: 'Spotlight', hp: 600, size: 1.42, armour: 30, specials: { tap: { name: 'Glare', cost: 100, len: 100, next: 99, armour: [0, 60], on: { 54: s => s.glare() } } } });
 // The second boss. He flies: out of reach up high, open to any hit while he swoops, and after he lands.
 GANG.kite = { name: 'The Kite', style: 'Boss', hp: 1000, walk: 0, run: 0, jump: 0, size: 1.3, armour: 0, reach: 60, like: 60, boss: true, flies: true, specials: {}, moves: { flap: { len: 86, next: 999, on: { 50: s => s.gust() } } } };
+// Chapter 3: a cook behind a giant wok. Nothing gets through from the front unless he is swinging, or a trolley has knocked it away.
+GANG.chef = Object.assign({}, GANG.bruiser, { name: 'Head Chef', hp: 600, size: 1.46, armour: 30, wok: true });
+// The third boss. Quick and cheeky: throws firecrackers, then hides in one of three trunks and shuffles them.
+GANG.smuggler = { name: 'The Smuggler', style: 'Boss', hp: 900, walk: 2.3, run: 4.4, jump: 8, size: 1.06, armour: 0, reach: 44, like: 190, boss: true, tricks: true, specials: {}, moves: { shoot: { len: 40, next: 999, on: { 18: s => { for (const v of s.earn ? [3.2, 5.8] : [4.4]) s.shot('cracker', 20, 92, v, 200, box(0, 0, 0, 0, 14, 60, 4, 3.4), { vy: 4.4, g: .2, bang: 1 }); } } }, kick: { len: 34, next: 999, hits: [box(8, 13, 0, 60, 18, 70, 7, 4)] } } };
+GANG.strongbox.safe = true;
 Object.assign(CLASSES, GANG);
 const ORDER = ['boxer', 'striker', 'archer', 'wizard'];
 const LEVELS = {
@@ -122,7 +127,7 @@ function create(opt) {
   const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const lvl = LEVELS[opt.level] || LEVELS.normal, practice = opt.level === 'practice', bite = opt.bite || lvl.dmg; // bite = how hard computer fighters hit people
   const n = opt.fighters.length;
-  const S = { t: 0, W, D, ev: [], f: [], shots: [], fields: [], over: false, winner: null, practice, level: opt.level, earn: !!opt.earn, place: [], lo: 0, hi: W, edge: false };
+  const S = { t: 0, W, D, ev: [], f: [], shots: [], fields: [], over: false, winner: null, practice, level: opt.level, earn: !!opt.earn, place: [], lo: 0, hi: W, edge: false, props: [], grav: 1, gap: null };
   const say = (k, o) => S.ev.push(Object.assign({ k }, o));
 
   let made = 0;
@@ -132,7 +137,7 @@ function create(opt) {
       id: made++, team: o.team === undefined ? made - 1 : o.team, cls: o.cls, c, human: !!o.human, auto: false, name: o.name || c.name, x, z, y: 0, vx: 0, vy: 0, vz: 0,
       face: x < W / 2 ? 1 : -1, hp, cap: hp, max: hp, mp: practice ? 500 : 230, st: 'free', t: 0, mv: null, mk: '', hit: {}, landed: false,
       fall: 0, guard: 0, poise: c.armour, poiseT: 0, inv: 0, hs: 0, cd: 0, chain: 0, chainT: 0, chill: 0, running: false, ph: 0,
-      vic: null, by: null, knees: 0, thrown: null, juggle: 0, flash: 0, last: null, dealt: 0, kos: 0, used: {},
+      vic: null, by: null, knees: 0, thrown: null, juggle: 0, flash: 0, last: null, dealt: 0, kos: 0, used: {}, wok: !!c.wok, wokT: 0,
       in: { mx: 0, mz: 0, run: false, def: false, atk: 0, jump: 0, sp: null, spT: 0 },
       ai: { t: Math.floor(rnd() * 20) + 40, mx: 0, mz: 0, run: false, def: 0, tgt: null, stuck: 0, side: rnd() < .5 ? 1 : -1 }
     };
@@ -153,7 +158,7 @@ function create(opt) {
 
   /* ---------- helpers that moves use ---------- */
   const api = f => ({
-    f,
+    f, earn: S.earn,
     shot(kind, dx, y, v, life, h, o) {
       S.shots.push(Object.assign({ kind, o: f, x: f.x + f.face * dx, y: f.y + y * f.c.size, z: f.z, vx: f.face * v, vy: 0, vz: 0, t: 0, life, h, seen: {} }, o));
       say('shoot', { kind, x: f.x, z: f.z });
@@ -200,6 +205,10 @@ function create(opt) {
     let dmg = h.dmg * (a.human || S.level === 'practice' ? 1 : (o.human ? bite * (S.soft || 1) : 1));
     const front = (fromX >= o.x ? 1 : -1) === o.face, away = fromX <= o.x ? 1 : -1, shot = !!(o2 && o2.shot);
     const heavy = h.stun >= 46;
+    if (o.wok) { // the Head Chef's wok: only a trolley knocks it away
+      if (h.cart) { o.wok = false; o.wokT = 520; say('wok', { x: o.x, y: 90, z: o.z, dir: away }); }
+      else if (front && (o.st === 'free' || o.st === 'block' || o.st === 'hurt')) { hurt(a, o, dmg * .1); o.vx = away * .8; if (!shot) a.hs = 4; say('clang', { x: o.x - away * 30, y: 74, z: o.z + 1 }); if (o.hp <= 0) knock(o, away * 4, 4); return true; }
+    }
     if (o.st === 'block' && front) {
       hurt(a, o, dmg * 0.1); o.guard += h.guard; o.vx = away * (heavy ? 3 : 1.4);
       if (o.guard > 42) { set(o, 'dizzy'); o.fall = 45; o.guard = 0; say('break', { x: o.x, y: 60, z: o.z }); }
@@ -237,13 +246,14 @@ function create(opt) {
       hurt(a, o, h.dmg * 1.5); set(o, 'dizzy'); o.daze = 230; o.vx *= .3; o.vy = 2; o.flash = 4; if (!(o2 && o2.shot)) a.hs = 6; say('caught', { x: o.x, y: o.y + 60, z: o.z, id: o.id });
       if (o.hp <= 0) { set(o, 'ko'); if (a.kos !== undefined) a.kos++; say('ko', { x: o.x, z: o.z, id: o.id, boss: 1 }); } return true;
     }
-    const open = o.st === 'dizzy', clang = !open && !o.c.flies && (fromX >= o.x ? 1 : -1) !== o.face, big = h.stun >= 46, away = fromX <= o.x ? 1 : -1, dmg = h.dmg * (open ? 1.5 : clang ? 0.3 : 1);
+    const open = o.st === 'dizzy', clang = !open && o.c.safe && (fromX >= o.x ? 1 : -1) !== o.face, big = h.stun >= 46, away = fromX <= o.x ? 1 : -1, dmg = h.dmg * (open ? 1.5 : clang ? 0.3 : 1);
     hurt(a, o, dmg); gain(a, dmg * 0.4); o.flash = 4; if (!(o2 && o2.shot)) a.hs = big ? 6 : 4;
     say(clang ? 'clang' : 'hit', { x: o.x - away * 30, y: o.y + (h.sy || 74), z: o.z + 1, big: big && !clang, ko: o.hp <= 0, dir: away });
-    if (o.hp <= 0) { drop(o); set(o, 'ko'); o.vx = 0; o.outT = S.t; if (a.kos !== undefined) a.kos++; say('ko', { x: o.x, z: o.z, id: o.id, boss: 1 }); }
+    if (o.hp <= 0) { drop(o); set(o, 'ko'); o.vx = 0; o.outT = S.t; if (a.kos !== undefined) a.kos++; say('ko', { x: o.x, z: o.z, id: o.id, boss: 1 }); if (o.trick) { o.trick = null; o.hid = false; } }
     return true;
   }
   function hurt(a, o, dmg) {
+    if (opt.coop && a && a.c && a.c.coop) dmg *= a.c.coop;
     if (practice && o.human) dmg *= 0.5;
     o.hp -= dmg; o.cap = Math.max(1, o.cap - dmg / 3); a.dealt += dmg; o.last = a;
     if (practice && o.hp < 1) o.hp = 1;
@@ -298,6 +308,7 @@ function create(opt) {
   function step(f) {
     const I = f.in;
     if (f.flash > 0) f.flash--;
+    if (f.wokT > 0 && --f.wokT === 0) { f.wok = true; say('wokback', { x: f.x, z: f.z }); }
     if (f.hs > 0) { f.hs--; return; }
     if (I.atk > 0) I.atk--; if (I.jump > 0) I.jump--; if (I.spT > 0 && --I.spT === 0) I.sp = null;
     for (const k of ['inv', 'cd', 'chainT', 'chill']) if (f[k] > 0) f[k]--;
@@ -305,7 +316,7 @@ function create(opt) {
     if (f.guard > 0) f.guard = Math.max(0, f.guard - 0.25);
     if (f.poiseT > 0) f.poiseT--; else if (f.poise < f.c.armour) f.poise = Math.min(f.c.armour, f.poise + 1.5);
     if (f.hp > 0) {
-      if (f.hp < f.cap) f.hp = Math.min(f.cap, f.hp + 0.045);
+      if (f.hp < f.cap && !f.c.tricks) f.hp = Math.min(f.cap, f.hp + 0.045); // the Smuggler gets no better while he hides
       gain(f, practice ? 4 : 0.21 + 0.22 * (1 - f.hp / f.max));
       if (practice && !f.human && S.t % 3 === 0 && f.st === 'free') { f.hp = Math.min(f.max, f.hp + 3); f.cap = f.max; }
     }
@@ -354,6 +365,7 @@ function create(opt) {
               if (strike(f, o, g, f.x - f.face * 4)) { f.hit[key] = 1; f.landed = true; }
             }
           }
+          if (f.team === 0) for (const p of S.props) { const dx = (p.x - f.x) * f.face; if (!f.hit['p' + p.id] && dx > -14 && dx < h.x1 * f.c.size + p.w && Math.abs(p.z - f.z) < h.zr + 6 && f.y < p.h) { f.hit['p' + p.id] = 1; if (p.hit(f, f.face)) { f.landed = true; f.hs = 4; } } } // trolleys and trunks
           for (const w of S.fields) if (w.kind === 'wall' && w.o.team !== f.team && !f.hit['w' + turn] && (w.x - f.x) * f.face > -10 && (w.x - f.x) * f.face < h.x1 + 14 && Math.abs(w.z - f.z) < 38) { f.hit['w' + turn] = 1; chip(w, h.stun >= 46 ? 2 : 1); f.hs = 3; }
         });
         if (mv.seize && t >= mv.seize.a && t <= mv.seize.b) for (const o of foes(f)) if (!o.c.boss) {
@@ -416,9 +428,9 @@ function create(opt) {
       case 'rise': f.vx = 0; if (f.t > 20) { free(f); f.inv = 26; } break;
       case 'ko': f.vx *= 0.85; if (opt.coop && f.team !== 0 && !f.c.boss && f.t > 40) { set(f, 'flee'); f.face = f.x > (S.lo + S.hi) / 2 ? 1 : -1; } break;
       case 'flee': f.vx = f.t < 24 ? 0 : f.face * 5; f.ph += 0.26; if (f.t > 220 || f.x < S.lo - 70 || f.x > S.hi + 70) f.gone = true; break; // beaten Magpies pick themselves up and run
-      case 'splash': f.vx = f.vz = 0; if (f.team !== 0) { if (f.t > 60) f.gone = true; } else if (f.t > 84) { f.z = D - 28; hurt(WORLD, f, Math.min(40, f.hp - 1)); set(f, 'rise'); f.inv = 80; } break;
+      case 'splash': f.vx = f.vz = 0; if (f.team !== 0) { if (f.t > 60) f.gone = true; } else if (f.t > 84) { if (f.pit) { f.x = S.gap.x + f.pit * (S.gap.w / 2 + 46); f.pit = 0; } else f.z = D - 28; hurt(WORLD, f, Math.min(40, f.hp - 1)); set(f, 'rise'); f.inv = 80; } break;
       case 'win': f.vx = f.vz = 0; break;
-      case 'off': f.vx = -5; if (f.t > 50) f.gone = true; break;
+      case 'off': f.vx = f.pit ? 0 : -5; if (f.t > 50) f.gone = true; break;
       case 'fly': f.vx = f.vz = f.vy = 0; break; // kiteThink moves him
     }
 
@@ -430,7 +442,7 @@ function create(opt) {
     } else {
       f.x += f.vx; f.z += f.vz;
       if (f.st !== 'fly' && (f.y > 0 || f.vy > 0)) {
-        f.y += f.vy; f.vy -= G;
+        f.y += f.vy; f.vy -= G * S.grav;
         if (f.y <= 0) {
           f.y = 0; const v = f.vy; f.vy = 0;
           if (f.st === 'fall') {
@@ -444,6 +456,8 @@ function create(opt) {
         }
       }
     }
+    if (S.gap && f.y <= 0 && !f.enter && !f.c.boss && Math.abs(f.x - S.gap.x) < S.gap.w / 2 - 7 && !['splash', 'off', 'flee', 'held'].includes(f.st) && !(f.st === 'ko' && f.team === 0)) { // between the lorries
+      f.pit = f.x < S.gap.x ? -1 : 1; f.thrown = null; f.vy = 0; if (f.team !== 0) S.tip(f); else { drop(f); set(f, 'splash'); say('pit', { x: f.x, z: f.z, id: f.id }); } }
     if (S.edge && f.st === 'fall' && f.z > D - 16) { f.vz = Math.max(f.vz, 1); if (f.z >= D) { set(f, 'splash'); f.y = f.vy = 0; f.thrown = null; say('splash', { x: f.x, z: D, id: f.id }); if (f.team !== 0) { f.hp = 0; if (f.last && f.last.kos !== undefined) f.last.kos++; } } } // over the edge of the pier
     const wide = f.c.boss ? 58 : 26, away = f.enter || f.st === 'flee' || f.st === 'off' || f.st === 'fly', lo = away ? -999 : S.lo + wide, hi = away ? 99999 : S.hi - wide; if (f.enter && f.x > S.lo + 40 && f.x < S.hi - 40) f.enter = false;
     if (f.x < lo || f.x > hi) { const left = f.x < lo; if (f.mk === 'charge' && f.t > 62) { set(f, 'dizzy'); f.daze = 230; say('crash', { x: left ? lo - 30 : hi + 30, z: f.z }); } f.x = left ? lo : hi; if (f.st === 'fall') f.vx = (left ? 1 : -1) * Math.abs(f.vx) * 0.5; }
@@ -453,12 +467,13 @@ function create(opt) {
   function seize(f, o) { drop(o); if (o.st === 'frozen') say('shatter', { x: o.x, y: 50, z: o.z }); f.vic = o; o.by = f; set(o, 'held'); o.vx = o.vy = o.vz = 0; f.z = clamp(f.z, 0, D); }
   function chip(w, n2) { w.hp -= n2; say('chip', { x: w.x, y: 40, z: w.z }); if (w.hp <= 0) { w.life = 0; say('shatter', { x: w.x, y: 40, z: w.z, big: 1 }); } }
 
-  function bang(p) { say('bang', { x: p.x, y: Math.max(10, p.y), z: p.z }); for (const o of foes(p.o)) if (Math.abs(o.x - p.x) < 44 && Math.abs(o.z - p.z) < 26 && o.y < 70) strike(p.o, o, p.h, p.x, { shot: 1 }); }
+  function bang(p) { say(p.thud ? 'thud' : 'bang', { x: p.x, y: Math.max(10, p.y), z: p.z }); for (const o of foes(p.o)) if (Math.abs(o.x - p.x) < 44 && Math.abs(o.z - p.z) < 26 && o.y < 70) strike(p.o, o, p.h, p.x, { shot: 1 }); }
   function stepShots() {
     for (const p of S.shots) {
       p.t++; p.x += p.vx; p.y += p.vy; p.z += p.vz; if (p.g) p.vy -= p.g; if (p.y < 4) { if (p.bang) bang(p); p.life = 0; continue; }
       if (p.z < -6 || p.z > D + 6 || p.x < 0 || p.x > W) p.life = 0;
       for (const w of S.fields) if (w.kind === 'wall' && w.o.team !== p.o.team && Math.abs(p.x - w.x) < 14 && Math.abs(p.z - w.z) < 34) { chip(w, p.pierce ? 2 : 1); p.life = 0; }
+      if (p.o.team === 0) for (const q of S.props) if (p.life > 0 && Math.abs(q.x - p.x) < q.w + Math.abs(p.vx) / 2 && Math.abs(q.z - p.z) < p.h.zr + 8 && p.y < q.h && !p.seen['p' + q.id]) { p.seen['p' + q.id] = 1; if (q.hit(p.o, sgn(p.vx)) && !p.pierce) p.life = 0; }
       for (const o of foes(p.o)) {
         if (p.life <= 0) break;
         if (p.seen[o.id] || Math.abs(o.x - p.x) > 15 * o.c.size + Math.abs(p.vx) / 2 || Math.abs(o.z - p.z) > p.h.zr || p.y < o.y - 6 || p.y > o.y + 108 * o.c.size) continue;
@@ -525,6 +540,40 @@ function create(opt) {
       if (f.y <= 0) { f.y = 0; f.x = clamp(f.x, S.lo + 60, S.hi - 60); set(f, 'free'); K.mode = 'rest'; A.rest = (S.level === 'easy' ? 190 : S.level === 'normal' ? 165 : 130) - (f.hp < f.max / 2 ? 30 : 0); say('land', { x: f.x, z: f.z, big: true }); }
     }
   }
+  function trickThink(f) { // run about and throw things, whistle for the trunks, hide in one, shuffle, wait to be found
+    const A = f.ai, I = f.in, K = f.trick = f.trick || { mode: 'run', t: 0, n: 0 }, near = () => foes(f).sort((a, b) => Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z))[0], to = m => { K.mode = m; K.t = 0; };
+    Object.assign(I, { mx: 0, mz: 0, run: false, def: false, atk: 0, sp: null }); K.t++;
+    if (K.mode === 'run') {
+      if (f.st !== 'free') return; const o = near(); if (!o) return; const dx = o.x - f.x, ax = Math.abs(dx); K.wait = (K.wait || 60) - 1;
+      if (K.t > (S.level === 'easy' ? 420 : 340) && f.x > S.lo + 90 && f.x < S.hi - 90) { to('call'); set(f, 'win'); say('whistle', { x: f.x, z: f.z }); return; }
+      if (K.wait <= 0) { f.face = sgn(dx); K.wait = S.earn ? 48 : S.level === 'easy' ? 110 : 80; begin(f, ax < 62 ? f.c.moves.kick : f.c.moves.shoot, ax < 62 ? 'kick' : 'shoot'); return; }
+      if (K.t % 34 === 1 || !K.go) { const away = f.x < S.lo + 150 ? 1 : f.x > S.hi - 150 ? -1 : -sgn(dx); K.go = [ax < 170 ? away : ax > 330 ? sgn(dx) : rnd() < .5 ? 0 : away, clamp((rnd() * D - f.z) / 40, -1, 1), ax < 120]; }
+      I.mx = K.go[0]; I.mz = K.go[1]; I.run = K.go[2]; return;
+    }
+    if (K.mode === 'call') { // the trunks drop from above, and he hops into one
+      if (K.t === 26) { const n = f.hp < f.max / 2 ? 4 : 3, w = (S.hi - S.lo - 260) / (n - 1); K.trunks = Array.from({ length: n }, (_, i) => ({ id: 'T' + K.n + i, x: S.lo + 130 + i * w, z: D * .5, y: 320 + i * 40, w: 34, h: 74, trunk: true, in: false, hit: (a, dir) => open(f, K, i, a) })); say('trunks', {}); }
+      if (K.t > 26) for (const q of K.trunks) q.y = Math.max(0, q.y - 13);
+      if (K.t === 74) { const q = K.trunks.slice().sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0]; q.in = true; K.home = q; set(f, 'fly'); f.vy = 0; K.from = [f.x, f.z]; }
+      if (K.t > 74) { const k = clamp((K.t - 74) / 24, 0, 1); f.inv = 3; f.x = K.from[0] + (K.home.x - K.from[0]) * k; f.z = K.from[1] + (K.home.z - K.from[1]) * k; f.y = Math.sin(k * Math.PI) * 90 + 30 * k; if (k >= 1) { f.hid = true; f.y = 0; say('lid', { x: f.x, z: f.z }); K.swaps = (S.earn ? 5 : S.level === 'easy' ? 3 : S.level === 'normal' ? 4 : 5) + (f.hp < f.max / 2 ? 1 : 0); K.sw = null; to('shuffle'); } }
+      return;
+    }
+    f.inv = 3; f.x = K.home.x; f.z = clamp(K.home.z, 0, D);
+    if (K.mode === 'shuffle') {
+      if (!K.sw) { if (K.swaps-- <= 0) { S.props.push(...K.trunks); to('wait'); say('ready', {}); return; } const l = K.trunks, a = l[Math.floor(rnd() * l.length)]; let b = a; while (b === a) b = l[Math.floor(rnd() * l.length)]; K.sw = { a, b, ax: a.x, bx: b.x, t: 0, n: S.earn ? 32 : S.level === 'easy' ? 46 : 36 }; say('slide', { x: (a.x + b.x) / 2 }); }
+      const s = K.sw, k = clamp(++s.t / s.n, 0, 1), e = k * k * (3 - 2 * k); s.a.x = s.ax + (s.bx - s.ax) * e; s.b.x = s.bx + (s.ax - s.bx) * e; s.a.z = D * .5 + Math.sin(k * Math.PI) * D * .36; s.b.z = D * .5 - Math.sin(k * Math.PI) * D * .36; if (k >= 1) K.sw = null; return;
+    }
+    if (K.mode === 'wait') { K.home.shake = K.t % (S.level === 'easy' ? 90 : 150) < 14 ? 1 : 0; if (K.t > (S.earn ? 260 : 480)) { burst(f, K); out(f, K); f.inv = 30; free(f); } } // nobody found him: he pops out laughing
+  }
+  const out = (f, K) => { S.props = S.props.filter(p => !K.trunks.includes(p)); K.trunks = null; K.home = null; f.hid = false; f.y = 0; K.mode = 'run'; K.t = 0; K.wait = 70; K.n++; };
+  function burst(f, K) { say('surprise', { x: f.x, z: f.z }); for (const v of [-4.4, -2.2, 2.2, 4.4]) S.shots.push({ kind: 'cracker', o: f, x: f.x, y: 70, z: f.z, vx: v, vy: 4.6, vz: 0, t: 0, life: 200, g: .2, bang: 1, h: box(0, 0, 0, 0, 14, 60, 4, 3.4), seen: {} }); }
+  function open(f, K, i, a) { // a player hits a trunk
+    const q = K.trunks && K.trunks[i]; if (!q || K.mode !== 'wait' || q.gone) return false;
+    if (q.in) { const x = q.x, z = q.z; out(f, K); f.x = x; f.z = z; f.inv = 0; set(f, 'dizzy'); f.daze = S.earn ? 190 : S.level === 'easy' ? 270 : 230; say('found', { x, z, y: 80 }); return true; }
+    q.gone = true; S.props = S.props.filter(p => p !== q); bang({ x: q.x, y: 30, z: q.z, o: f, h: box(0, 0, 0, 0, 16, 60, 4, 4) }); say('wrong', { x: q.x, z: q.z }); return true;
+  }
+  function overGap(f) { // the computer jumps the gap between the lorries
+    const I = f.in, g = S.gap, d = g.x - f.x, near = Math.abs(d) - g.w / 2; if (f.y > 0 || f.st !== 'free' || near > 130) return; if (Math.abs(I.mx) > .2 && sgn(I.mx) === sgn(d)) { if (g.w > 18) { I.run = true; I.mx = sgn(d); if (near < 30) I.jump = 3; } } else if (near < 14) I.mx = -sgn(d);
+  }
   function think(f) {
     const A = f.ai, I = f.in, lv = f.lv || lvl;
     if (f.enter) { const right = f.x < S.lo + 40; f.face = right ? 1 : -1; Object.assign(I, { mx: f.face, mz: 0, run: true, def: false }); return; } // coming in from off screen
@@ -589,12 +638,18 @@ function create(opt) {
     if (f.st === 'air' && A.tgt && Math.abs(A.tgt.x - f.x) < 60 && f.vy < 1) I.atk = 4;
     if (S.t % 30 === 0) { if (f.st === 'free' && (A.mx || A.mz) && Math.abs(f.x - (A.px || 0)) + Math.abs(f.z - (A.pz || 0)) < 5) { A.side = -A.side; A.mz = A.side; A.t = 24; if (rnd() < 0.6) I.atk = 8; } A.px = f.x; A.pz = f.z; }
     I.mx = A.mx; I.mz = A.mz; I.run = A.run; I.def = A.def > 0;
+    if (S.gap) overGap(f); if (f.team === 0 && S.props.length && f.st === 'free') useProp(f);
+  }
+  function useProp(f) { // a computer team-mate looks for the Smuggler in the trunks, and sends trolleys into Magpies
+    const A = f.ai, I = f.in, go = (x, z, face, r) => { const dx = x - f.x, dz = z - f.z; if (Math.abs(dx) < r && Math.abs(dz) < 10) { f.face = face; I.mx = I.mz = 0; I.run = false; if (S.t % 20 === 0) I.atk = 8; } else { I.mx = Math.abs(dx) < r ? 0 : clamp(dx / 20, -1, 1); I.mz = clamp(dz / 10, -1, 1); I.run = Math.abs(dx) > 180; } I.def = false; };
+    const T = S.props.filter(p => p.trunk); if (T.length) { let q = T.find(p => p.id === A.pick); if (!q) { q = T[Math.floor(rnd() * T.length)]; A.pick = q.id; } const s = f.x < q.x ? 1 : -1; go(q.x - s * 38, clamp(q.z, 4, D - 4), s, 14); return; }
+    const o = A.tgt; if (!o || !o.hp || o.hp <= 0) return; const p = S.props.find(q => q.cart && !q.v && Math.abs(q.x - f.x) < (o.wok ? 260 : 70) && Math.abs(q.z - o.z) < 26 && Math.abs(o.x - q.x) > 50 && Math.abs(o.x - q.x) < 420); if (p) { const s = sgn(o.x - p.x); go(p.x - s * 34, p.z, s, 12); }
   }
 
   S.press = (f, k) => { if (k === 'atk') f.in.atk = 12; else if (k === 'jump') f.in.jump = 10; else { f.in.sp = k; f.in.spT = 16; } };
   S.step = () => {
     S.t++;
-    for (const f of S.f) if ((!f.human || f.auto) && !S.over && alive(f)) (f.c.flies ? kiteThink : f.c.boss ? bossThink : think)(f);
+    for (const f of S.f) if ((!f.human || f.auto) && !S.over && alive(f)) (f.c.flies ? kiteThink : f.c.tricks ? trickThink : f.c.boss ? bossThink : think)(f);
     for (const f of S.f) step(f);
     for (const a of S.f) for (const b of S.f) if (a.id < b.id && SOLID[a.st] && SOLID[b.st] && a.y < 20 && b.y < 20 && a.hs <= 0 && b.hs <= 0) { const dx = b.x - a.x, gap = 19 * (a.c.size + b.c.size) + (a.c.armour || b.c.armour ? 5 : 0); if (Math.abs(dx) < gap && Math.abs(a.z - b.z) < 12) { const p = (gap - Math.abs(dx)) * 0.16 * (dx < 0 ? -1 : 1); if (!a.c.boss && !a.enter) a.x = clamp(a.x - p, S.lo + 26, S.hi - 26); if (!b.c.boss && !b.enter) b.x = clamp(b.x + p, S.lo + 26, S.hi - 26); } }
     stepShots(); stepFields();

@@ -1,5 +1,6 @@
 /* Shared by the solo game, the big screen and the phone controller. --u is one stage unit: the stage is 360 units tall. */
 @font-face{font-family:"Dela Gothic One";src:url(/fonts/dela.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Dela Gothic One";src:url(/fonts/dela-hk.woff2) format("woff2");unicode-range:U+5929,U+9F8D,U+8ED2;font-display:swap}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:500;src:url(/fonts/barlow-500.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:700;src:url(/fonts/barlow-700.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--ink:#221a33;--cream:#fff6e4;--sun:#ffd23f;--red:#e5343f;--night:#3b2947}

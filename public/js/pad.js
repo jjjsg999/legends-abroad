@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id), stage = document.getElementById('stage'), canvas = $('c'), x = canvas.getContext('2d');
 const R = RULES, P = PICTURE, C = CONTROLS, CARD = ['#e0a800', '#d9483c', '#3f9fcf', '#7fb53c'];
 const GEST = { tap: 'Tap', up: 'Flick up', down: 'Flick down', hold: 'Hold' };
-const CHOICES = { mode: [['coop', 'Co-op'], ['cup', 'Cup of 3'], ['single', 'One fight']], chap: [[1, '1'], [2, '2']], no: [[1, '1'], [2, '2'], [3, '3']], size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
+const CHOICES = { mode: [['coop', 'Co-op'], ['cup', 'Cup of 3'], ['single', 'One fight']], chap: [[1, '1'], [2, '2'], [3, '3']], no: [[1, '1'], [2, '2'], [3, '3']], size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
 const group = NET.group(), known = !!group && group.m !== null; // opened from the library: a group's room, and whose phone this is
 let id = null; try { id = sessionStorage.getItem('la-pad'); } catch (e) { /* private mode */ } if (!/^[a-z0-9]{16}$/.test(id || '')) { id = NET.id(); try { sessionStorage.setItem('la-pad', id); } catch (e) { /* private mode */ } }
 if (known) try { const k = 'la-pad-' + group.m, old = localStorage.getItem(k); id = /^[a-z0-9]{16}$/.test(old || '') ? old : NET.id(); localStorage.setItem(k, id); } catch (e) { /* private mode */ } // the same person on this phone gets the same place back, in a new tab too

@@ -102,6 +102,11 @@ function event(e, S) {
   if (e.k === 'energy') for (const id of e.to) { const f = S.f.find(q => q.id === id); if (f) for (let i = 0; i < 4; i++) add({ k: 'orb', x: e.x, y: 40, z: e.z, to: f, t: -i * 4, life: 34, r: 6 - i, a: 30 + i * 9 }); } // energy flies to the players
   if (e.k === 'revive') { for (const r of [26, 46]) add({ k: 'ring', x: e.x, y: 40, z: e.z, r, life: 22, c: '#b7f06a' }); }
   if (e.k === 'splash') h(3);
+  if (e.k === 'push') { add({ k: 'star', x: e.x, y: 40, z: e.z + 1, life: 12, r: 26, c: '#ffd23f', a: .5 }); h(3); } if (e.k === 'thud') { puff(e.x, e.z, 7, 6); h(4); }
+  if (e.k === 'wok') { add({ k: 'pan', x: e.x, y: 90, z: e.z + 1, vx: e.dir * 5, vy: 9, g: .34, life: 60 }); add({ k: 'text', x: e.x, y: 176, z: e.z, s: 'No more wok', life: 60, c: '#ffd23f' }); h(8); } if (e.k === 'wokback') add({ k: 'ring', x: e.x, y: 70, z: e.z, r: 40, life: 18, c: '#dfe8f4' });
+  if (e.k === 'spill') { puff(e.x, e.z, 12, 8, '#ffffff'); for (let i = 0; i < 6; i++) add({ k: 'bun', x: e.x, y: 40, z: e.z, vx: (Math.random() - .5) * 9, vy: 4 + Math.random() * 5, g: .4, life: 46, r: 5 }); h(4); } if (e.k === 'eat') { add({ k: 'text', x: e.x, y: 130, z: e.z, s: 'Yum', life: 46, c: '#b7f06a' }); add({ k: 'ring', x: e.x, y: 40, z: e.z, r: 34, life: 20, c: '#b7f06a' }); }
+  if (e.k === 'found') { add({ k: 'star', x: e.x, y: 70, z: e.z + 1, life: 24, r: 64, c: '#ffd23f', a: .4 }); add({ k: 'text', x: e.x, y: 170, z: e.z, s: 'Found him', life: 64, c: '#ffd23f' }); h(10); } if (e.k === 'wrong') { add({ k: 'text', x: e.x, y: 150, z: e.z, s: 'Wrong trunk', life: 50, c: '#ff8a5c' }); h(6); }
+  if (e.k === 'surprise') { add({ k: 'text', x: e.x, y: 170, z: e.z, s: 'Surprise', life: 54, c: '#ff8a5c' }); puff(e.x, e.z, 14, 9); h(7); } if (e.k === 'lid') puff(e.x, e.z, 6, 4); if (e.k === 'ding' || e.k === 'float') h(3);
   if (e.k === 'ko' && e.boss) { for (let i = 0; i < 46; i++) add({ k: 'coin', x: e.x + (Math.random() - .5) * 60, y: 90 + Math.random() * 60, z: e.z + (Math.random() - .5) * 30, vx: (Math.random() - .5) * 13, vy: 3 + Math.random() * 8, g: .38, life: 70 + Math.random() * 40, r: 4 + Math.random() * 3, a: Math.random() * 6 }); h(16); }
   else if (e.k === 'ko' && S.co && S.f.some(f => f.id === e.id && f.team)) { for (let i = 0; i < 3; i++) add({ k: 'coin', x: e.x, y: 20, z: e.z, vx: (Math.random() - .5) * 6, vy: 4 + Math.random() * 3, g: .38, life: 46, r: 4, a: Math.random() * 6 }); return; }
   if (e.k === 'ko') add({ k: 'ko', x: e.x, y: 84, z: e.z, life: 64 });
@@ -133,18 +138,22 @@ function tick(S) {
   cam.shake *= .86; if (cam.shake < .3) cam.shake = 0;
   for (const p of fx) { p.t++; p.x += p.vx; p.y += p.vy; if (p.g) p.vy -= p.g; if (p.k === 'dust') { p.vx *= .9; p.vy *= .9; } if (p.f) p.x = p.f.x; } fx = fx.filter(p => p.t < p.life);
 }
+const env = (cx, T, top, z) => ({ cx, T, top, u: 1 / z, X: v => v - cx, y0: FY + view.oy, dy: BG.dy, w: cam.w, H: view.tall, s: view.s, BG, ST, calm, layer, label, airship }); // what a stage needs to draw its own moving parts
+let EV = null;
 function scene(x, S, T) {
   const cx = cam.x, oy = view.oy, sh = cam.shake, dx = sh ? (Math.random() - .5) * sh : 0, dy = sh ? (Math.random() - .5) * sh : 0, vw = cam.w, z = view.w / vw, top = big ? view.tall - view.h / z : 0;
   x.save(); x.scale(z, z); x.translate(0, -top);
-  if (ST && ST.lean) outside(x, S, cx, T);
+  if (ST) EV = env(cx, T, top, z);
+  if (ST && ST.back) ST.back(x, S, EV);
+  else if (ST && ST.lean) outside(x, S, cx, T);
   else if (ST) { const sail = ST.drift ? (BG.far - full) * (.5 - .5 * Math.cos(T * .0007)) : 0; x.save(); if (ST.drift) x.translate(0, calm ? 0 : S2(T * .018) * 5); put(x, BG.sky, (cx + M) * BG.P.sky + sail); x.restore(); } // aboard the ferry, the harbour slides past and rocks
   else { put(x, BG.sky, (cx + M) * BG.P.sky); put(x, BG.mid, (cx + M) * BG.P.mid); }
   x.save(); x.translate(dx, dy); put(x, BG.floor, cx + M); if (ST && S && S.co) behind(x, S, cx, T);
   const X = v => v - cx, Y = (z, y) => FY + oy + z - y, on = (v, m) => v > cx - m && v < cx + vw + m;
   if (!S) { x.restore(); x.restore(); return; }
-  if (ST && ST.pool) mirror(x, S, X, Y);
+  ctx = x; if (ST && ST.pool) mirror(x, S, X, Y);
   for (const p of S.shots) if (p.mark) { const k = clamp(p.y / 178, 0, 1); x.strokeStyle = 'rgba(255,90,74,.9)'; x.lineWidth = 2.4; x.beginPath(); x.ellipse(X(p.x), Y(p.z, 0), 14 + 26 * k, 5 + 9 * k, 0, 0, 7); x.stroke(); x.fillStyle = 'rgba(255,90,74,.28)'; x.beginPath(); x.ellipse(X(p.x), Y(p.z, 0), 14, 5, 0, 0, 7); x.fill(); } // where a dropped firecracker will land
-  for (const f of S.f) if (on(f.x, 60) && f.st !== 'splash' && f.st !== 'off') { // shadow and ring
+  for (const f of S.f) if (on(f.x, 60) && f.st !== 'splash' && f.st !== 'off' && !f.hid) { // shadow and ring
     const k = 1 - clamp(f.y / 150, 0, .6), w = (f.st === 'down' || f.st === 'ko' ? 40 : 23) * f.c.size; x.fillStyle = 'rgba(28,18,52,.42)'; x.beginPath(); x.ellipse(X(f.x), Y(f.z, -1), w * k, 7 * k, 0, 0, 7); x.fill();
     if (f.human && f.st !== 'ko') { x.strokeStyle = PLAYER[f.tint]; x.lineWidth = 2.6; x.beginPath(); x.ellipse(X(f.x), Y(f.z, -1), 27 * f.c.size, 9.4, 0, 0, 7); x.stroke(); }
   }
@@ -152,17 +161,20 @@ function scene(x, S, T) {
     if (w.kind === 'rain') for (const d of w.drops) if (w.t < d.t + 26) { x.strokeStyle = 'rgba(217,47,58,.8)'; x.lineWidth = 1.8; if (w.t < d.t) { x.beginPath(); x.ellipse(X(d.x), Y(d.z, 0), 15, 6, 0, 0, 7); x.stroke(); } }
     if (w.kind === 'blizzard') { x.fillStyle = 'rgba(214,244,255,.34)'; x.beginPath(); x.ellipse(X(w.x), Y(w.z, 0), w.r, 38, 0, 0, 7); x.fill(); }
   }
-  const cars = S.co ? S.co.cars.map(c => ({ z: c.z + 9, car: c })) : [], items = cars.concat(S.f.map(f => ({ z: f.z + (f.st === 'held' ? -.1 : f.st === 'move' || f.st === 'hurl' ? 5 : f.human ? 2 : 0), f }))).concat(S.shots.map(p => ({ z: p.z + .2, p })), S.fields.filter(w => w.kind === 'wall').map(w => ({ z: w.z, w })), ...S.fields.filter(w => w.kind === 'spikes').map(w => w.list.map(s => ({ z: w.z + .1, s, w }))));
+  const cars = S.co ? S.co.cars.map(c => ({ z: c.z + 9, car: c })).concat(extras(S)) : [], items = cars.concat(S.f.map(f => ({ z: f.z + (f.st === 'held' ? -.1 : f.st === 'move' || f.st === 'hurl' ? 5 : f.human ? 2 : 0), f }))).concat(S.shots.map(p => ({ z: p.z + .2, p })), S.fields.filter(w => w.kind === 'wall').map(w => ({ z: w.z, w })), ...S.fields.filter(w => w.kind === 'spikes').map(w => w.list.map(s => ({ z: w.z + .1, s, w }))));
   items.sort((a, b) => a.z - b.z);
   for (const it of items) {
-    if (it.car) { if (it.car.kind === 'case') root.STAGE_ART.suitcase(x, X(it.car.x), Y(it.car.z, 0), -it.car.x * .034, ['#b5563a', '#3f7f9c', '#8a5fae'][Math.round(it.car.z) % 3]); else if (on(it.car.x, 220)) root.STAGE_ART.vehicle(x, it.car.kind, X(it.car.x), Y(it.car.z, -12), Math.sign(it.car.v), 2.05); continue; }
+    if (it.art) { if (on(it.x, 120)) it.art(X(it.x), Y(it.z0, 0)); continue; }
+    if (it.car) { if (it.car.kind === 'tyre') { const j = Math.abs(S2(it.car.x * .03)) * 7, b = Y(it.car.z, 0); x.fillStyle = 'rgba(28,18,52,.42)'; x.beginPath(); x.ellipse(X(it.car.x), b, 26, 7, 0, 0, 7); x.fill(); root.STAGE_ART.tyre(x, X(it.car.x), b - 27 - j, it.car.x * .038, 1.08); } else if (it.car.kind === 'case') root.STAGE_ART.suitcase(x, X(it.car.x), Y(it.car.z, 0), -it.car.x * .034, ['#b5563a', '#3f7f9c', '#8a5fae'][Math.round(it.car.z) % 3]); else if (on(it.car.x, 220)) root.STAGE_ART.vehicle(x, it.car.kind, X(it.car.x), Y(it.car.z, -12), Math.sign(it.car.v), 2.05); continue; }
+    if (it.f && it.f.hid) continue;
+    if (it.f && it.f.pit) { pit(x, it.f, X(it.f.x), Y(it.f.z, 0), T); continue; }
     if (it.f && it.f.st === 'splash') { splash(x, it.f, X(it.f.x), Y(D, 0), T); continue; }
     if (it.f) {
       const f = it.f; if (!on(f.x, 110)) continue; if (f.inv > 0 && f.st === 'free' && T % 6 < 3) x.globalAlpha = .55; if (f.st === 'ko' && !f.c.boss) x.globalAlpha = S.co ? 1 : clamp(1.6 - f.t / 150, .28, 1); if (f.st === 'flee') x.globalAlpha = clamp(1.4 - Math.max(0, f.t - 60) / 60, 0, 1);
       const face = f.face;
       const jx = f.hs > 0 && f.flash > 0 ? (T % 2 ? 2 : -2) : 0;
       x.save(); x.translate(X(f.x) + jx, Y(f.z, f.y) + (f.st === 'off' ? f.t * f.t * .05 : 0));
-      const hand = figure(x, f.cls, f.v.p, { face, size: f.c.size, air: f.y > 2 && f.st !== 'fall' && f.st !== 'held', wing: f.c.flies && wing(f, T), flash: f.flash > 1 && !f.c.boss, frozen: f.st === 'frozen', grey: f.st === 'ko' && !(S.co && f.team), tail: f.v.tail, mood: f.st === 'ko' || f.st === 'down' || f.st === 'flee' ? 'x' : f.st === 'dizzy' && f.stare ? '*' : ['hurt', 'fall', 'dizzy', 'frozen', 'held'].includes(f.st) ? 'o' : f.st === 'win' || f.st === 'clinch' || f.st === 'move' && !/^a[12]$|shoot/.test(f.mk) ? '!' : '', alt: f.alt, draw: f.cls === 'archer' && f.st === 'move' && /shoot|sp_tap|sp_up|sp_hold|air/.test(f.mk) && f.t < (f.mk === 'sp_hold' ? 22 : f.mk === 'sp_up' ? 20 : f.mk === 'air' ? 9 : 14) ? (f.mk === 'sp_hold' ? 2 : 1) : 0 });
+      const hand = figure(x, f.cls, f.v.p, { face, size: f.c.size, air: f.y > 2 && f.st !== 'fall' && f.st !== 'held', wing: f.c.flies && wing(f, T), wok: f.wok, flash: f.flash > 1 && !f.c.boss, frozen: f.st === 'frozen', grey: f.st === 'ko' && !(S.co && f.team), tail: f.v.tail, mood: f.st === 'ko' || f.st === 'down' || f.st === 'flee' ? 'x' : f.st === 'dizzy' && f.stare ? '*' : ['hurt', 'fall', 'dizzy', 'frozen', 'held'].includes(f.st) ? 'o' : f.st === 'win' || f.st === 'clinch' || f.st === 'move' && !/^a[12]$|shoot/.test(f.mk) ? '!' : '', alt: f.alt, draw: f.cls === 'archer' && f.st === 'move' && /shoot|sp_tap|sp_up|sp_hold|air/.test(f.mk) && f.t < (f.mk === 'sp_hold' ? 22 : f.mk === 'sp_up' ? 20 : f.mk === 'air' ? 9 : 14) ? (f.mk === 'sp_hold' ? 2 : 1) : 0 });
       if (f.st === 'frozen') { const q = f.t > 60 && T % 4 < 2 ? 2 : 0; x.translate(q, 0); iceblock(x, f.c.size); }
       if (f.st === 'move') glow(x, f, hand, face);
       if (ST && ST.pool && inPool(f)) keep(f);
@@ -179,7 +191,7 @@ function scene(x, S, T) {
     else if (it.s) { const a = it.w.t - it.s.t; if (a > 0) { const h = a < 6 ? a / 6 : a > 34 ? clamp(1 - (a - 34) / 14, 0, 1) : 1; if (h > 0) { crystal(x, X(it.s.x) - 9, Y(it.z, -4), 7, 40 * h, -6, 1); crystal(x, X(it.s.x) + 9, Y(it.z, -4), 7, 46 * h, 7, 1); crystal(x, X(it.s.x), Y(it.z, -6), 10, 70 * h, 2, 1); } } }
     else { const w = it.w, h = Math.min(1, w.t / 7) * clamp(w.life / 16, 0, 1); for (const [a, z, q, l] of [[-8, -26, 70, -4], [6, -14, 84, 3], [-6, 0, 78, -3], [8, 14, 66, 4], [-3, 26, 52, 0]]) crystal(x, X(w.x) + a, Y(w.z + z, 0), 12, q * h * (w.hp < 2 ? .7 : 1), l, .94); }
   }
-  if (S.co && ST) night(x, S, X, Y, cx, T);
+  if (S.co && ST) night(x, S, X, Y, cx, T); if (S.co && ST && ST.over) ST.over(x, S, EV);
   if (BG.front) put(x, BG.front, cx + M);
   if (S.co && S.co.phase !== 'wipe') for (const f of S.f) if (f.team === 0 && f.st === 'ko' && f.t > 30) help(x, f, X(f.x), Y(f.z, 0), T);
   for (const w of S.fields) {
@@ -196,6 +208,8 @@ function scene(x, S, T) {
     else if (p.k === 'shard') { x.save(); x.translate(px, Math.min(py, Y(p.z, 0))); x.rotate(p.a + p.t * .2); ice(x, [[-p.r, 0], [0, -p.r * .6], [p.r, 0], [0, p.r * .6]], '#d3f5ff', 1.2); x.restore(); }
     else if (p.k === 'orb') { if (p.t < 0) continue; const q = k * k * (3 - 2 * k), ox = px + (X(p.to.x) - px) * q, oy = py + (Y(p.to.z, p.to.y + 58) - py) * q - S2(k * 3.14) * p.a; for (const [m, c] of [[1.9, 'rgba(98,196,255,.35)'], [1, '#62c4ff'], [.5, '#ffffff']]) { x.fillStyle = c; x.beginPath(); x.arc(ox, oy, p.r * m, 0, 7); x.fill(); } }
     else if (p.k === 'coin') { const w = Math.abs(Math.cos(p.a + p.t * .3)), y = Math.min(py, Y(p.z, 2)); x.globalAlpha = k > .7 ? (1 - k) / .3 : 1; x.fillStyle = '#8a5a1c'; x.beginPath(); x.ellipse(px, y, p.r * w + 1.4, p.r + 1.2, 0, 0, 7); x.fill(); x.fillStyle = '#ffd23f'; x.beginPath(); x.ellipse(px, y, p.r * w, p.r, 0, 0, 7); x.fill(); x.fillStyle = '#fff6c8'; x.beginPath(); x.ellipse(px - p.r * w * .3, y - p.r * .3, p.r * w * .3, p.r * .4, 0, 0, 7); x.fill(); x.globalAlpha = 1; }
+    else if (p.k === 'pan') { x.save(); x.translate(px, py); x.rotate(p.t * .22); for (const [a, b, c] of [[31, 31, '#1c1b26'], [28, 28, '#4a4c5e'], [21, 21, '#6b6f86']]) { x.fillStyle = c; x.beginPath(); x.ellipse(0, 0, a, b * (.35 + .65 * Math.abs(Math.cos(p.t * .15))), 0, 0, 7); x.fill(); } x.fillStyle = '#8a5a30'; x.fillRect(28, -4, 18, 8); x.restore(); }
+    else if (p.k === 'bun') { const y = Math.min(py, Y(p.z, 3)); x.globalAlpha = k > .7 ? (1 - k) / .3 : 1; for (const [r, c] of [[p.r + 1.4, '#8a5a30'], [p.r, '#fff8ea']]) { x.fillStyle = c; x.beginPath(); x.arc(px, y, r, 0, 7); x.fill(); } x.globalAlpha = 1; }
     else if (p.k === 'text') { x.globalAlpha = k > .7 ? (1 - k) / .3 : 1; label(x, p.s, clamp(px, 80, vw - 80), Math.max(top + 62 / z, py - k * 12), big ? 15 : 13, p.c); x.globalAlpha = 1; }
     else if (p.k === 'ko') { const s = k < .12 ? k / .12 * 1.25 : k < .2 ? 1.25 - (k - .12) * 3 : 1; x.globalAlpha = k > .75 ? (1 - k) * 4 : 1; label(x, 'KO', clamp(px, 50, vw - 50), Math.max(top + 100 / z, py), 40 * s, '#ff5247'); x.globalAlpha = 1; }
   }
@@ -207,13 +221,25 @@ function scene(x, S, T) {
 function behind(x, S, cx, T) { // co-op: things on the ground or at the back of the stage that change
   const C = S.co, X = v => v - cx, y0 = FY + view.oy;
   if (ST.lamps) for (const a of ST.lamps) { const i = { red: 0, amber: 1, green: 2 }[C.lamp], c = ['#ff5a4a', '#ffc24a', '#5fe08a'][i], px = X(a) + 1, py = y0 - 77 + i * 9; if (C.lamp === 'amber' && T % 16 < 6) continue; x.fillStyle = c; x.beginPath(); x.arc(px, py, 3.4, 0, 7); x.fill(); x.globalAlpha = .35; x.beginPath(); x.arc(px, py, 9, 0, 7); x.fill(); x.globalAlpha = 1; }
-  const D2 = C.d.traffic || C.d.cases, wind = C.wind || 0;
+  const wind = C.wind || 0; if (ST.live) ST.live(x, S, EV);
   if (ST.tops) show(x, C, X, cx, y0, T); if (ST.flags) flags(x, C, cx, y0, T, wind); if (ST.lean) straps(x, C, cx, y0, T);
   { const b = C.boss, K = b && b.fly; if (K && b.st === 'fly' && (K.mode === 'warn' || K.mode === 'swoop')) lane(x, X(S.lo), X(S.hi), y0 + K.z, K.dir, T, K.mode === 'warn' ? 1 : .5); }
   if (C.phase === 'clear' && C.d.boss === 'kite') airship(x, 0, C.t, T);
-  if (C.lamp === 'amber' && C.d.cases) lane(x, X(0), X(1000), y0 + C.lane, C.dir, T, 1);
+  if (C.lamp === 'amber' && (C.d.cases || C.d.tyres)) lane(x, X(S.lo), X(S.hi), y0 + C.lane, C.dir, T, 1);
   else if (C.lamp === 'amber') { const y = y0 + C.lane, k = .3 + .3 * Math.abs(S2(T * .16)), d = C.dir; x.fillStyle = `rgba(255,90,74,${k})`; x.fillRect(X(C.d.traffic.from) - 60, y - 20, C.d.traffic.to - C.d.traffic.from + 120, 40); x.fillStyle = `rgba(255,236,190,${k + .25})`; for (let i = 0; i < 12; i++) { const a = X(C.d.traffic.from) + ((i * 96 + T * 5 * d) % 1152 + 1152) % 1152 - 60; x.beginPath(); x.moveTo(a, y - 11); x.lineTo(a + 20 * d, y); x.lineTo(a, y + 11); x.lineTo(a + 9 * d, y); x.fill(); } } // which lane, and from which side
   if (C.van) root.STAGE_ART.vehicle(x, 'minibus', X(C.van.x), y0 + 6, C.phase === 'clear' ? 1 : -1, 2.05);
+}
+/* ---------- chapter 3: trolleys, trunks, lunch, lost luggage, and falling between the lorries ---------- */
+function extras(S) {
+  const A = root.STAGE_ART, C = S.co, l = [], b = C.boss, K = b && b.trick, add2 = (x, z, up, art) => l.push({ x, z: z + up, z0: z, art }); let c = null; const T = S.t;
+  for (const q of S.props) if (q.cart) add2(q.x, q.z, 1, (u, v) => { ctx.fillStyle = 'rgba(28,18,52,.42)'; ctx.beginPath(); ctx.ellipse(u, v, 40, 8, 0, 0, 7); ctx.fill(); A.cart(ctx, u, v, q, T); });
+  if (K && K.trunks) for (const q of K.trunks) if (!q.gone) add2(q.x, q.z, 1, (u, v) => A.trunk(ctx, u, v, q, T));
+  for (const m of C.food) add2(m.x, m.z, -1, (u, v) => A.meal(ctx, u, v, m, T)); for (const q of C.drops) add2(q.x, q.z, q.done ? 1 : 40, (u, v) => A.drop(ctx, u, v, q, T)); return l;
+}
+let ctx = null; // the picture being drawn, for the things above
+function pit(x, f, X, Y, T) { // down between the lorries. A Magpie pops a little parachute and sails off; a player climbs back up
+  const t = f.t, off = f.st === 'off'; if (off) { const y = Y + 40 + t * 1.5 - S2(Math.min(1, t / 20) * 1.57) * 74, u = X - t * t * .13; x.globalAlpha = clamp((52 - t) / 12, 0, 1); if (t > 7) { const w = 34 * Math.min(1, (t - 7) / 9); x.strokeStyle = '#f4f1e8'; x.lineWidth = 1.4; for (const q of [-1, -.35, .35, 1]) { x.beginPath(); x.moveTo(u, y - 84); x.lineTo(u + q * w, y - 134); x.stroke(); } for (const [q, c] of [[1.08, INK], [1, '#ff8a5c']]) { x.fillStyle = c; x.beginPath(); x.ellipse(u, y - 132, w * q, 27 * q, 0, Math.PI, 0); x.fill(); } x.fillStyle = '#fff3d8'; x.beginPath(); x.ellipse(u, y - 132, w * .4, 27, 0, Math.PI, 0); x.fill(); } x.save(); x.translate(u, y); figure(x, f.cls, f.v.p, { face: f.face, size: f.c.size, air: true, mood: 'o' }); x.restore(); x.globalAlpha = 1; return; }
+  if (t < 26) { x.save(); x.translate(X, Y + t * t * .34); figure(x, f.cls, f.v.p, { face: f.face, size: f.c.size, air: true, mood: 'o', alt: f.alt }); x.restore(); } else if (t > 56) { const e = X + f.pit * 24, y = Y + 34 - (t - 56) * .9; x.save(); x.beginPath(); x.rect(X - 90, Y - 220, 180, 226); x.clip(); x.translate(e, y + 40); figure(x, f.cls, f.v.p, { face: f.pit, size: f.c.size, air: true, alt: f.alt }); x.restore(); }
 }
 /* ---------- chapter 2: what moves in the scenery ---------- */
 function lane(x, a, b, y, d, T, k) { const q = (.24 + .14 * S2(T * .1)) * k; x.fillStyle = `rgba(255,90,74,${q})`; x.fillRect(a, y - 19, b - a, 38); x.fillStyle = `rgba(255,236,190,${q + .25 * k})`; const w = b - a + 90; for (let i = 0; i < 11; i++) { const u = a + ((i * w / 11 + T * 5 * d) % w + w) % w - 45; if (u < a || u > b - 20) continue; x.beginPath(); x.moveTo(u, y - 11); x.lineTo(u + 20 * d, y); x.lineTo(u, y + 11); x.lineTo(u + 9 * d, y); x.fill(); } } // which lane, and from which side

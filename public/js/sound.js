@@ -49,6 +49,17 @@ S.event = e => {
     case 'takeoff': hiss('bandpass', 300, 1200, .5, .5); break;
     case 'swoop': hiss('bandpass', 1500, 260, .7, .8); tone('sawtooth', 620, 170, .6, .12); break;
     case 'caught': tone('square', 240, 60, .22, .5); hiss('lowpass', 2600, 300, .3, .8); [784, 1047].forEach((q, i) => tone('triangle', q, q, .18, .24, .1 + i * .09)); break;
+    case 'push': hiss('bandpass', 700, 2200, .35, .5); tone('triangle', 520, 300, .12, .3); [.08, .18, .3].forEach(w => tone('sine', 1500, 1450, .05, .1, w)); break;
+    case 'thud': tone('sine', 110, 40, .2, .8); hiss('lowpass', 1200, 200, .16, .5); break;
+    case 'spill': hiss('highpass', 2600, 1200, .3, .4); [900, 700, 1100, 600].forEach((q, i) => tone('triangle', q, q * .8, .07, .2, i * .07)); break;
+    case 'wok': [620, 930, 1390].forEach(q => tone('triangle', q, q * .97, .9, .2)); tone('sine', 150, 50, .3, .7); break; case 'wokback': tone('triangle', 640, 660, .3, .2); break;
+    case 'eat': [660, 880].forEach((q, i) => tone('sine', q, q * 1.04, .12, .24, i * .09)); break;
+    case 'ding': [1319, 1047].forEach((q, i) => tone('sine', q, q, .5, .3, i * .22)); break; case 'float': tone('sine', 200, 760, 1.1, .22); hiss('bandpass', 300, 900, 1, .16); break;
+    case 'pit': tone('sine', 700, 120, .7, .3); break;
+    case 'flip': for (let i = 0; i < 16; i++) hiss('highpass', 3000, 2400, .03, .26, i * .085); break;
+    case 'sign': [784, 659, 1047].forEach((q, i) => tone('sine', q, q, .42, .26, i * .16)); break; case 'signoff': tone('sine', 660, 520, .2, .14); break;
+    case 'whistle': tone('sine', 1300, 2100, .2, .26); tone('sine', 2100, 1500, .24, .26, .22); break; case 'slide': hiss('bandpass', 400, 900, .4, .4); break; case 'lid': case 'ready': tone('triangle', 240, 150, .1, .5); hiss('lowpass', 1200, 300, .1, .4); break;
+    case 'found': [523, 784, 1047, 1319].forEach((q, i) => tone('triangle', q, q, .16, .28, i * .06)); hiss('lowpass', 2600, 300, .2, .6); break; case 'wrong': tone('square', 200, 120, .3, .2); break; case 'surprise': [392, 523, 440, 587].forEach((q, i) => tone('triangle', q, q, .1, .24, i * .08)); break;
     case 'energy': tone('sine', 660, 1180, .16, .14); break;
     case 'revive': [523, 659, 880].forEach((q, i) => tone('triangle', q, q, .2, .26, i * .08)); break;
     case 'go': [784, 1047].forEach((q, i) => tone('triangle', q, q, .16, .26, i * .12)); break;

@@ -19,11 +19,12 @@ const LOOK = {
   wizard: { ua: 13, fa: 12, th: 16, sh: 15, to: 25, hd: 12.5, hr: 5.8, arm: 6, leg: 6.6, chest: 14, hip: 10.5, skin: '#e8b890', top: '#64489a', low: '#393643', boot: '#2f2c38', hand: '#e8b890', trim: '#cfd6e2', hair: '#b9c2da' }
 };
 // The Magpies wear a beaked mask and share the heroes' skeletons. BASE = whose clothes and poses they borrow.
-const BASE = { runner: 'striker', slinger: 'striker', bruiser: 'boxer', strongbox: 'boxer', lamp: 'boxer', kite: 'striker' }, base = c => BASE[c] || c;
+const BASE = { runner: 'striker', slinger: 'striker', bruiser: 'boxer', strongbox: 'boxer', lamp: 'boxer', kite: 'striker', chef: 'boxer', smuggler: 'striker' }, base = c => BASE[c] || c;
 const gangster = (from, o) => Object.assign({}, LOOK[from], { skin: '#3a3654', top: '#35324a', low: '#26243a', boot: '#e4e1ec', hand: '#3a3654', trim: '#e9e6f2', cuff: '#e9e6f2', hair: '#211f33', mask: '#f1eef6' }, o);
 LOOK.runner = gangster('striker', {}); LOOK.slinger = gangster('striker', { top: '#6e2f3f', trim: '#f0b13c', cuff: '#f0b13c', mask: '#ffe9c8' });
 LOOK.bruiser = gangster('boxer', { top: '#d8d3e2', trim: '#8f8aa6', chest: 23, hip: 17, arm: 8.8, leg: 9 }); LOOK.strongbox = gangster('boxer', { safe: true, top: '#d8d3e2', trim: '#8f8aa6', chest: 25, hip: 23, arm: 9.4, leg: 9.4, th: 15, sh: 14 });
 LOOK.lamp = gangster('boxer', { lamp: true, top: '#b04a5c', low: '#2b2440', trim: '#ffd23f', chest: 24, hip: 18, arm: 9, leg: 9.2, mask: '#fff3d8' }); LOOK.kite = gangster('striker', { wings: true, top: '#2f4a8c', low: '#1d2a55', trim: '#ffb13c', cuff: '#ffb13c', hair: '#1a2145', skin: '#2f3a68', hand: '#2f3a68', mask: '#ffffff' });
+LOOK.chef = gangster('boxer', { wok: true, hat: 'toque', top: '#f4f2ec', low: '#4a5a78', trim: '#c2503a', chest: 24, hip: 20, arm: 9.2, leg: 9.2, mask: '#fff3e0' }); LOOK.smuggler = gangster('striker', { hat: 'bowler', scarf: '#ff6b5e', top: '#2f6b5c', low: '#4a3a5c', trim: '#ffd23f', cuff: '#ffd23f', boot: '#8a4a34', mask: '#ffffff' });
 // A second set of colours, used when two players pick the same fighter.
 const ALT = {
   boxer: { top: '#8fb2d6', low: '#5a5f6e', boot: '#2b2a33', trim: '#5f82a8' }, striker: { top: '#46587c', low: '#3a3742', trim: '#f1ece0', cuff: '#f1ece0' }, archer: { top: '#b5472f', low: '#3a4256', trim: '#e2dccb', bow: '#3fa9e0', guard: '#f0c93a', cap: '#2b2a33' }, wizard: { top: '#2f7a5c', low: '#4a3f38', trim: '#e6d9b0', hair: '#6d4a33' }
@@ -36,7 +37,7 @@ const IDLE = {
   boxer: [0, 6, 0, 2, 118, 30, 132, -20, -26, 24, 4, 0], striker: [0, 5, 0, -6, 88, 46, 100, -22, -34, 28, 6, 0],
   archer: [0, 2, 0, -14, 12, 22, 44, -12, -16, 16, 6, 0], wizard: [0, 2, 0, -8, 66, 14, 34, -12, -16, 16, 4, 0]
 };
-Object.assign(IDLE, { runner: [0, 12, 4, -10, 70, 40, 84, -26, -44, 32, 4, 0], slinger: [0, 6, 0, -20, 40, 30, 96, -18, -28, 24, 4, 0], bruiser: [0, 8, 0, -16, 60, 38, 104, -22, -26, 26, 4, 0], strongbox: [0, 4, 0, -34, 34, 46, 92, -24, -20, 26, 2, 0], lamp: [0, 6, 0, 24, 70, 44, 96, -24, -28, 28, 4, 0], kite: [0, 14, 0, -40, -10, 52, 96, -22, -44, 34, 2, 0] });
+Object.assign(IDLE, { chef: [0, 4, 0, 34, 88, 30, 96, -22, -26, 26, 4, 0], smuggler: [0, 10, 0, -30, 60, 40, 110, -24, -40, 32, 4, 0], runner: [0, 12, 4, -10, 70, 40, 84, -26, -44, 32, 4, 0], slinger: [0, 6, 0, -20, 40, 30, 96, -18, -28, 24, 4, 0], bruiser: [0, 8, 0, -16, 60, 38, 104, -22, -26, 26, 4, 0], strongbox: [0, 4, 0, -34, 34, 46, 92, -24, -20, 26, 2, 0], lamp: [0, 6, 0, 24, 70, 44, 96, -24, -28, 28, 4, 0], kite: [0, 14, 0, -40, -10, 52, 96, -22, -44, 34, 2, 0] });
 const GUARD = [-3, 6, 8, 62, 162, 74, 168, -28, -54, 36, 10, 0];
 const HURT = [-6, -18, -14, 6, 50, 34, 74, -8, -26, 36, 18, 0], LIE = [0, 0, 0, -30, 20, 30, 60, 10, -6, 24, 4, -90], LIEF = [0, 0, 0, 120, 160, 150, 170, -4, -10, 8, 0, 90];
 const JUMP = [0, 8, 0, 40, 110, 70, 130, -6, -70, 58, -20, 0], TUCK = [0, 50, 30, 60, 130, 70, 140, 80, -40, 95, -30, 0];
@@ -90,7 +91,7 @@ function target(f, T) { // which pose a fighter should be moving towards
       else { p = [6, 44, -24, 36, 110, 64, 130, 0, 0, 0, 0, 0]; if (t < 62) { p = [-10 + sh * 1.4, 34, -18, -30, 60, 20, 96, -34, -60, 40, -4, 0]; k = 0.14; } else legs(p, t * 0.36, 44, 48, 16); }
     } else if (m === 'shoot' && c === 'striker') p = q([-7, -16, 4, -150, -172, 62, 96, -10, -40, 30, -8, 0], [10, 26, 0, 84, 62, -20, 40, -40, -64, 42, 4, 0], 23);
     else if (f.cls === 'lamp' && m === 'sp_tap') { p = q([-8, -10, -6, 60, 128, 72, 140, -14, -44, 34, -6, 0], [8, 20, 0, 82, 90, 66, 98, -36, -60, 44, 4, 0], 50); k = t < 50 ? .14 : .6; }
-    else if ((f.cls === 'bruiser' || f.cls === 'lamp') && m !== 'air' && m !== 'sp_tap') p = q(WIND, m === 'a1' ? J1 : m === 'a2' ? J2 : BIG, first - 3);
+    else if ((f.cls === 'bruiser' || f.cls === 'lamp' || f.cls === 'chef') && m !== 'air' && m !== 'sp_tap') p = q(WIND, m === 'a1' ? J1 : m === 'a2' ? J2 : BIG, first - 3);
     else if (f.cls === 'runner' || f.cls === 'slinger') p = m === 'a1' ? q(idle, J1, first - 3) : m === 'a2' ? q(idle, J2, first - 3) : m === 'air' ? [2, -14, 4, -20, 50, 50, 116, 74, 70, 62, -50, 0] : q(KICK0, m === 'a3' ? KICK : [4, -26, 12, -40, 20, 50, 100, 92, 90, 30, -50, 0], m === 'a3' ? first - 4 : 5);
     else
     if (c === 'striker') {
@@ -227,6 +228,13 @@ function mask(x, L, mood, big) { // black hood with feather tufts, pale face, or
   if (mood === '*') { x.fillStyle = '#211f33'; x.beginPath(); x.arc(5, -1.4, 5.4, 0, 7); x.fill(); path(x, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const r = i % 2 ? 2 : 4.8, a = i * .628 - 1.57; return [5 + Math.cos(a) * r, -1.4 + S2(a) * r]; })); x.fillStyle = '#ffd23f'; x.fill(); } // star-struck
   else if (mood === 'x' || mood === 'o') { line(x, [[1.4, -4], [7.4, 2]], 1.8, '#211f33'); line(x, [[7.4, -4], [1.4, 2]], 1.8, '#211f33'); } else { path(x, [[0, -5], [9.6, -1.8], [8.6, 2.4], [1.6, 1.8]]); x.fillStyle = '#211f33'; x.fill(); path(x, [[3.6, -2.6], [7.4, -1.2], [6.8, 1.2], [4, .8]]); x.fillStyle = '#ff6b5e'; x.fill(); }
 }
+function hat(x, L) { // a cook's tall hat, or the Smuggler's bowler
+  if (L.hat === 'toque') { shape(x, [[-13, -10], [13, -12], [12, -24], [18, -32], [13, -42], [4, -40], [-3, -46], [-11, -40], [-18, -36], [-17, -26], [-12, -22]], '#ffffff', 5); path(x, [[-13, -10], [13, -12], [12.6, -17], [-12.6, -15.4]]); x.fillStyle = '#d9dfe8'; x.fill(); line(x, [[-5, -22], [-6, -36]], 1.2, '#c3ccd8'); line(x, [[4, -23], [5, -36]], 1.2, '#c3ccd8'); }
+  else { shape(x, [[-18, -9], [19, -11], [18, -14.6], [12, -15], [11, -25], [4, -30], [-6, -29], [-12, -23], [-12.6, -13.4], [-18, -12.6]], '#33283f', 4); path(x, [[-12.6, -13.4], [12, -15], [11.6, -19], [-12.4, -17.6]]); x.fillStyle = '#ffd23f'; x.fill(); line(x, [[-6, -26], [2, -27]], 1.6, '#6a5a80'); }
+}
+function wok(x, h) { // a pan as big as he is, held out in front
+  const [a, b] = h, E = (u, v, r, q, c) => { x.fillStyle = c; x.beginPath(); x.ellipse(a + u, b + v, r, q, 0, 0, 7); x.fill(); }; line(x, [[a - 6, b + 2], [a + 6, b]], 7, '#8a5a30'); E(12, -2, 17, 33, '#1c1b26'); E(13, -2, 15, 30.6, '#4a4c5e'); E(15, -3, 11, 25, '#6b6f86'); E(17, -8, 6, 14, '#a9afc6'); E(18, -13, 2.6, 6, '#e8ecf8');
+}
 function safe(x, a, b, tilt) { // the Strongbox's back: a steel safe stuffed with loot
   x.save(); x.translate(a, b); x.rotate(tilt); const Q = (u, v, w, h, c) => { x.fillStyle = c; x.fillRect(u, v, w, h); }; Q(-16, -35, 8, 5, '#ffd23f'); Q(-6, -37, 5, 7, '#ffe58a'); Q(5, -35, 10, 5, '#ffd23f'); Q(-24, -31, 48, 60, '#7c8aa0'); Q(-24, -31, 12, 60, '#55617a'); Q(16, -31, 8, 60, '#a9b6c8'); Q(-18, -25, 35, 47, '#5f6d86'); Q(-16.6, -23.6, 32, 44, '#8896ac');
   for (const [r, c] of [[8, '#3a4258'], [6.4, '#cfa24a'], [2.6, '#8a6424']]) { x.fillStyle = c; x.beginPath(); x.arc(0, -2, r, 0, 7); x.fill(); } for (let i = 0; i < 3; i++) line(x, [[Math.cos(i * 1.05) * 6.4, -2 + S2(i * 1.05) * 6.4], [-Math.cos(i * 1.05) * 6.4, -2 - S2(i * 1.05) * 6.4]], 1.4, '#8a6424'); for (const [u, v] of [[-22, -29], [19, -29], [-22, 24], [19, 24]]) Q(u, v, 3, 3, '#d8e0ea'); x.restore();
@@ -314,8 +322,9 @@ P2([[-5, -2], [9.6, -2], [8, 5], [5, 12], [-1, 6]], L.skin, 2); P2([[-9.4, -3], 
   } }
   if (show('skirt')) { if (art.skirt) part(x, art.skirt, J.hip, E); else if (cls === 'wizard' && (!art.torso || o.only)) { const M = [J.hip[0] + knees[0] / kl * 22, J.hip[1] + knees[1] / kl * 22], at = (q, k, w) => [q[0] + qx * k + (w || 0), q[1] + qy * k]; shape(x, [at(J.hip, 1), at(M, -3, wv * .4), at(M, -8, wv * .6), at(M, -19, wv), at(J.hip, -12)], L.top, 4, 1.8); line(x, [at(J.hip, 1), at(M, -3, wv * .4)], 1.4, L.trim); line(x, [at(J.hip, -6), at(M, -12, wv * .8)], 1, dk(L.top, .5)); } }
   if (cls === 'wizard' && show('back')) { const q = [J.hip[0] - 9 + wv * .4, J.hip[1] + 5]; if (art.back) part(x, art.back, q, [q[0], q[1] + 12]); else { shape(x, [[q[0] - 9, q[1] - 5], [q[0] + 7, q[1] - 5], [q[0] + 8, q[1] + 6], [q[0] - 10, q[1] + 6]], '#4a3026', 2.6, 1.7); line(x, [[q[0] - 9, q[1] - 1], [q[0] + 7.4, q[1] - 1]], 1, '#2a1a14'); line(x, [[q[0] - 4, q[1] - 5], [q[0] - 3, q[1] - 8], [q[0] + 2, q[1] - 8], [q[0] + 3, q[1] - 5]], 1.4, '#2a1a14'); for (const a of [0, 1.05, 2.1]) line(x, [[q[0] - 1 - Math.cos(a) * 2.6, q[1] + 2.4 - S2(a) * 2.6], [q[0] - 1 + Math.cos(a) * 2.6, q[1] + 2.4 + S2(a) * 2.6]], .9, '#bfeaff'); } } // snowflake clasp
-  if (show('head')) { const hp = art[{ x: 'headOut', o: 'headHurt', '!': 'headShout' }[o.mood]] || art.head; if (hp) part(x, hp, J.neck, J.head); else { x.save(); x.translate(J.head[0], J.head[1]); x.rotate(J.tilt); if (L.mask) mask(x, L, o.mood, cls === 'boxer'); else head(x, cls, L, o.mood, o.tail); x.restore(); if (L.safe) line(x, [B(-13, -1), B(12, 27)], 3.6, '#7a4a2c'); } }
+  if (show('head')) { const hp = art[{ x: 'headOut', o: 'headHurt', '!': 'headShout' }[o.mood]] || art.head; if (hp) part(x, hp, J.neck, J.head); else { x.save(); x.translate(J.head[0], J.head[1]); x.rotate(J.tilt); if (L.mask) mask(x, L, o.mood, cls === 'boxer'); else head(x, cls, L, o.mood, o.tail); if (L.hat) hat(x, L); x.restore(); if (L.scarf) { line(x, [B(-8, -1), B(9, 0)], 6, dk(L.scarf, .25)); line(x, [B(-8, -2), B(9, -1.4)], 3.6, L.scarf); line(x, [B(-7, 0), B(-19, 5), B(-27, 1 + (o.tail || 0) * 6)], 4.6, L.scarf); } if (L.safe) line(x, [B(-13, -1), B(12, 27)], 3.6, '#7a4a2c'); } }
   arm(J.nS, J.nE, J.nH, J.nP, false);
+  if (L.wok && o.wok !== false) wok(x, J.nP);
   if (L.lamp) spotlight(x, J.nP, clamp(Math.atan2(J.nP[1] - J.nE[1], J.nP[0] - J.nE[0]), -1.2, .9));
 }
 
@@ -340,7 +349,7 @@ function figure(x, cls, p, o) { // origin = the floor point under the fighter
 }
 function face(x, cls, o) { // just the head, centred on 0,0, for name plates
   const art = ART[cls] || {}, L = o.alt ? Object.assign({}, LOOK[cls], ALT[cls]) : LOOK[cls], hp = o.mood === 'x' && art.headOut || art.head; x.save(); if (o.grey) x.globalAlpha *= .5;
-  if (L.mask) mask(x, L, o.mood, base(cls) === 'boxer'); else if (hp) part(x, hp, [0, L.hd], [0, 0]); else head(x, cls, L, o.mood, 0); x.restore();
+  if (L.mask) { mask(x, L, o.mood, base(cls) === 'boxer'); if (L.hat) hat(x, L); } else if (hp) part(x, hp, [0, L.hd], [0, 0]); else head(x, cls, L, o.mood, 0); x.restore();
 }
 const last = () => ({ c: edge, b: edgeBox }); // the sprite that was just drawn
 root.FIGURE = { last, base, face, LOOK, ALT, IDLE, SHEET, PARTS, ART, load, animate, skeleton, figure, head, poly, line, limb, mix, INK };
