@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id), stage = document.getElementById('stage'), canvas = $('c'), x = canvas.getContext('2d');
 const R = RULES, P = PICTURE, C = CONTROLS, CARD = ['#e0a800', '#d9483c', '#3f9fcf', '#7fb53c'];
 const GEST = { tap: 'Tap', up: 'Flick up', down: 'Flick down', hold: 'Hold' };
-const CHOICES = { mode: [['coop', 'Co-op'], ['cup', 'Cup of 3'], ['single', 'One fight']], chap: [[1, '1'], [2, '2']], no: [[1, '1'], [2, '2'], [3, '3']], size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
+const CHOICES = { mode: [['coop', 'Co-op'], ['cup', 'Cup of 3'], ['single', 'One fight']], chap: [[1, '1'], [2, '2'], [3, '3']], no: [[1, '1'], [2, '2'], [3, '3']], size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
 let id = null; try { id = sessionStorage.getItem('la-pad'); } catch (e) { /* private mode */ } if (!/^[a-z0-9]{16}$/.test(id || '')) { id = NET.id(); try { sessionStorage.setItem('la-pad', id); } catch (e) { /* private mode */ } }
 let code = (new URLSearchParams(location.search).get('c') || '').toUpperCase(), net = null, st = null, asked = false, screenOn = true, fit = { w: 0 }, T = 0, wake = null;
 const me = { c: R.CLASSES.striker, hp: 100, mp: 230 }; C.fighter = me; C.style = 'flick';

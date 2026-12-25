@@ -34,7 +34,13 @@ It ends at a second playtest.
 ### After the co-op playtest, 24 December 2026
 The owner played co-op alone on a TV with a phone: "it's wonderful". Asked for a punishing Hard, with Easy kept for family play. Built and live since 25 December 2026, see `docs/coop-design.md`. Not tested yet by the owner: co-op with two or more people.
 
-**Chapter 2** (Tsim Sha Tsui promenade, Peak Tram, the Peak) was built on 25 December 2026 and published to `main` with the owner's approval. The version before it is commit `5a566ba`. Next: a playtest, then agree chapter 3.
+**Chapter 2** (Tsim Sha Tsui promenade, Peak Tram, the Peak) was built on 25 December 2026 and published to `main` with the owner's approval. The version before it is commit `5a566ba`.
+
+**After the playtest of 25 December 2026** (branch `coop`):
+- Kai hits twice as hard in co-op, as the owner asked. Not in the free-for-all, the cup or the solo phone game: there the four are even (each wins 21 to 28% of fights), and doubling him would win him 68%.
+- The big screen keeps the PC awake while the game is in view, and lets it sleep again after 30 minutes without a touch. It cannot stop a manual lock, a closed laptop lid, a work policy or the TV's own timer.
+
+**Chapter 3** (the tower and 天龍軒, Tsing Ma Bridge, the airport) is a test version on branch `chapter3`. Next: the owner's playtest, then agree the twists. Design: `docs/coop-design.md`.
 
 ## Frozen requirement
 **A PC is always present.** Decided by the owner on 24 December 2026. Design for the big screen with phones as controllers. The solo phone game that is already live stays as it is, and gets no new features.

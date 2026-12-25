@@ -19,7 +19,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms)), until = async (f, what, 
   }
   // joining and leaving in the middle of a stage
   if (N && N < 3) { const p = await phone(); await until(() => pc.evaluate(n => __screen.S.f.filter(f => f.team === 0).length === n, N + 2), 'joining in'); await until(() => p.evaluate(() => __pad.st.in), 'the new phone to play'); await shot(p, 'c5_pad_play'); await p.evaluate(() => 0); await p.context().close(); pads.pop(); await until(() => pc.evaluate(n => { const s = __screen.seats[n + 1]; return s && s.away; }, N), 'the lost phone', 8000); }
-  // the computer plays the rest: both chapters
+  // the computer plays the rest: every chapter
   const rooms = await pc.evaluate(() => COOP.CHAPTER.map(d => [d.key, d.ch, d.on ? 1 : 0]));
   for (let i = 0; i < rooms.length; i++) { const [key, ch, on] = rooms[i], end = !rooms[i + 1] || rooms[i + 1][1] !== ch;
     assert.equal(await pc.evaluate(() => __screen.S.co.d.key), key); await until(async () => { await pc.evaluate(() => { const S = __screen.S; if (!S || !S.co) return; for (const f of S.f) if (f.team === 0) { f.human = false; if (S.co.phase === 'walk' && f.st === 'free') Object.assign(f.ai, { t: 60, mx: 1, mz: 0, run: true }); } __screen.skip(90); }); return pc.evaluate(() => __screen.S.co.phase === 'clear'); }, key + ' to be cleared', 200000);
@@ -27,9 +27,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms)), until = async (f, what, 
     await until(() => pc.evaluate(() => __screen.phase !== 'fight'), 'the results', 14000); await wait(300); await shot(pc, 'c7_after_' + key); console.log(key, JSON.stringify(await pc.evaluate(() => [__screen.phase, __screen.game.men.filter(Boolean).map(m => [m.seat, m.k, m.h, m.d])])));
     assert.equal(await pc.evaluate(() => __screen.phase), end ? 'podium' : 'board');
     if (!end) { if (!i && N) { await shot(pads[0], 'c8_pad_board'); await pads[0].tap('#nextf'); } for (const p of pads) await p.tap('#ready'); await pc.keyboard.press('j'); }
-    else if (rooms[i + 1]) { if (N) { assert.equal(await pads[0].textContent('#s-title'), 'Chapter 1 complete'); assert.equal(await pads[0].textContent('#s-go'), 'Chapter 2'); await pads[0].tap('#s-go'); } else { assert.equal(await pc.textContent('#again'), 'Chapter 2'); await pc.click('#again'); } }
+    else if (rooms[i + 1]) { if (N) { assert.equal(await pads[0].textContent('#s-title'), 'Chapter ' + ch + ' complete'); assert.equal(await pads[0].textContent('#s-go'), 'Chapter ' + (ch + 1)); await pads[0].tap('#s-go'); } else { assert.equal(await pc.textContent('#again'), 'Chapter ' + (ch + 1)); await pc.click('#again'); } }
     if (rooms[i + 1]) { await until(() => pc.evaluate(() => { const g = __screen.seats.filter(Boolean); return __screen.phase === 'fight' || (__screen.phase === 'board' && g.some(s => s.away) && document.getElementById('next').click(), 0); }), 'the next stage'); await wait(500); await shot(pc, 'c9_story_' + rooms[i + 1][0]); }
   }
-  assert.equal(await pc.evaluate(() => __screen.phase), 'podium'); if (N) { assert.equal(await pads[0].textContent('#s-title'), 'Chapter 2 complete'); await pads[0].tap('#s-other'); } else await pc.click('#lobby-go'); await until(() => pc.evaluate(() => __screen.phase === 'lobby'), 'lobby'); await wait(200); await shot(pc, 'ca_lobby');
+  assert.equal(await pc.evaluate(() => __screen.phase), 'podium'); if (N) { assert.equal(await pads[0].textContent('#s-title'), 'Chapter ' + rooms[rooms.length - 1][1] + ' complete'); await pads[0].tap('#s-other'); } else await pc.click('#lobby-go'); await until(() => pc.evaluate(() => __screen.phase === 'lobby'), 'lobby'); await wait(200); await shot(pc, 'ca_lobby');
   console.log('errors:', errs); await b.close(); if (errs.length) process.exit(1); console.log('ok');
 })().catch(e => { console.error('FAILED', e.message); process.exit(1); });

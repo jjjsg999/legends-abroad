@@ -6,7 +6,7 @@ const R = RULES, P = PICTURE, C = CONTROLS, A = SOUND, F = FIGURE;
 const ARENA = { w: 1000, d: 130, m: 40, big: true }, POINTS = [5, 3, 2, 1], CUP = 3, KEYS = 'keys';
 const CARD = ['#e0a800', '#d9483c', '#3f9fcf', '#7fb53c'];
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
-const CHOICES = { mode: [['coop', 'Co-op'], ['cup', 'Cup of 3'], ['single', 'One fight']], chap: [[1, '1'], [2, '2']], no: [[1, '1'], [2, '2'], [3, '3']], size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
+const CHOICES = { mode: [['coop', 'Co-op'], ['cup', 'Cup of 3'], ['single', 'One fight']], chap: [[1, '1'], [2, '2'], [3, '3']], no: [[1, '1'], [2, '2'], [3, '3']], size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
 const set = { mode: 'coop', chap: 1, no: 1, size: 4, level: 'easy' }, coop = () => set.mode === 'coop'; // chap, no = the chapter and stage where a co-op game starts
 const fits = (k, v) => !(coop() && (k === 'size' || v === 'practice') || !coop() && (k === 'chap' || k === 'no')); // which choices belong to this kind of game
 { const old = store('la-set') || {}; for (const k in CHOICES) if (CHOICES[k].some(c => c[0] === old[k])) set[k] = old[k]; }
