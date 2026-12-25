@@ -64,3 +64,22 @@ How it differs from the first idea: phones talk to the PC through the Cloudflare
 ## Known limits
 - In computer-only duels the Boxer beats the Striker about 86% of the time. With four fighters they are even.
 - Balance is tuned with computer players, not people.
+
+## Group rooms, for the J Games Library
+
+The owner's library page links straight into a group's own permanent room, so nobody types or scans a code. The library lives in its own repo and is changed only in its own chat. **The game never calls it and works fully without it.**
+
+| Link | Opens |
+|---|---|
+| `/screen#r.<room>` | the big screen, in the group's room |
+| `/pad#r.<room>.<number>.<name>` | that person's phone. It takes a free place by itself |
+| `/pad#r.<room>` | a guest's phone. The QR code holds this link. It asks before it joins, like a four-letter code |
+
+- `<room>` is 24 characters, 0-9 and a-f. It is the group's key: never write a real one in this repo (it is public) or on the big screen. The part after `#` is not sent to the server by the browser. The room's name travels in the game's own connection, the person's number and name only in a message after connecting.
+- **One big screen at a time.** A second one is told so and can take over with "Use this screen instead". The phones move with it, and the first screen's fight stands still. It can take the room back the same way.
+- **No big screen:** phones stay connected and wait, then join by themselves when it opens.
+- **The same person in a new tab** on the same phone gets the same place back.
+- **`Library`** in `src/worker.js` is what the library may ask: `table(room)` tells who is connected and whether a big screen is open. It only reads. Keep helpers outside that class, because the library can call every method in it.
+- Four-letter codes, `/solo` and the keyboard are unchanged: compared side by side with the version before.
+- Checks: `npm run test:room` (the relay, with a stand-in library from `tests/library`) and `node tests/group.cjs [address]` (real pages).
+- The version before group rooms is on branch `backup-before-library-room`.

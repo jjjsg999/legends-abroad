@@ -1,0 +1,11 @@
+{
+  // A stand-in for the J Games Library, for tests only. Never published. Bound to the game the way the real one is.
+  "name": "pretend-library",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "services": [
+    { "binding": "LEGENDS", "service": "legends-abroad", "entrypoint": "Library" },
+    { "binding": "GAME", "service": "legends-abroad" }
+  ]
+}

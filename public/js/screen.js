@@ -30,13 +30,18 @@ const turn = (s, d) => { s.cls = R.ORDER[(R.ORDER.indexOf(s.cls) + d + R.ORDER.l
 function choose(k, v) { if (!CHOICES[k] || !CHOICES[k].some(c => c[0] === v)) return; set[k] = v; if (!fits('level', set.level)) set.level = 'easy'; store('la-set', set); changed(); }
 
 /* ---------- phones ---------- */
-const room = store('la-room') || { code: NET.code(), id: NET.id() }; let net = null, online = false;
-function open() {
-  store('la-room', room); drawCode();
-  net = NET.connect({ role: 'screen', room: room.code, id: room.id, open() { online = true; changed(); },
+const group = NET.group(), KEEP = group ? 'la-group' : 'la-room', kept = store(KEEP); // group: opened from the library, in a room that keeps its name
+const room = group ? { code: group.room, id: kept && kept.code === group.room ? kept.id : NET.id() } : kept || { code: NET.code(), id: NET.id() }; let net = null, online = false;
+function open(take) {
+  store(KEEP, room); drawCode();
+  net = NET.connect({ role: 'screen', room: room.code, id: room.id, take, open() { online = true; changed(); },
     message(m) { if (Array.isArray(m)) heard(m[0], m[1]); else if (m.k === 'join') { pads.set(m.id, true); const s = seats.find(q => q && q.who === m.id); if (s) { s.away = false; s.seen = performance.now(); s.seq = s.n = 0; } changed(); } else if (m.k === 'left') { pads.delete(m.id); const s = seats.find(q => q && q.who === m.id); if (s) lost(s); changed(); } },
-    down(code) { online = false; if (code === 4001) { room.code = NET.code(); setTimeout(open, 50); return false; } if (code === 4002) { why('This game was opened in another tab.'); return false; } changed(); } });
+    down(code) { online = false; if (group && (code === 4001 || code === 4002)) { taken(code === 4001); return false; } if (code === 4001) { room.code = NET.code(); setTimeout(open, 50); return false; } if (code === 4002) { why('This game was opened in another tab.'); return false; } changed(); } });
 }
+function taken(first) { // a group's room is on one screen at a time. first: this screen came second
+  pads.clear(); pause('The room was open on another screen.'); $('taken-why').textContent = first ? 'This room is already open on another screen.' : 'This room has moved to another screen.'; $('taken').hidden = false; changed();
+}
+function take() { $('taken').hidden = true; open(true); }
 function lost(s) { s.away = true; s.awayAt = performance.now(); s.m = [0, 0, 0, 0]; }
 function heard(id, m) {
   if (!m || typeof m !== 'object') return; pads.set(id, true); const now = performance.now(); let i = seats.findIndex(s => s && s.who === id), s = seats[i];
@@ -162,16 +167,17 @@ function drawFaces() {
 }
 for (const k in CHOICES) $(k).onclick = e => { const b = e.target.closest('button'); if (b) { A.event({ k: 'tap' }); choose(k, k === 'size' || k === 'chap' || k === 'no' ? +b.dataset.v : b.dataset.v); } };
 $('fight').onclick = begin; $('next').onclick = next; $('again').onclick = again; $('lobby-go').onclick = lobby; $('resume').onclick = resume; $('quit').onclick = quit;
-$('how-open').onclick = () => $('how').hidden = false; $('how-go').onclick = () => $('how').hidden = true;
+$('take').onclick = take; $('how-open').onclick = () => $('how').hidden = false; $('how-go').onclick = () => $('how').hidden = true;
 function drawCode() {
-  $('code').textContent = room.code; const q = qrcode(0, 'M'); q.addData(`${location.origin}/pad?c=${room.code}`); q.make(); const n = q.getModuleCount(), c = $('qr'), s = 12; c.width = c.height = n * s; const y = c.getContext('2d'); y.fillStyle = '#fff6e4'; y.fillRect(0, 0, n * s, n * s); y.fillStyle = '#221a33'; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (q.isDark(a, b)) y.fillRect(b * s, a * s, s, s);
+  if (group) { $('code').previousSibling.data = ''; $('code').textContent = 'Group room'; $('code').className = 'group'; } else $('code').textContent = room.code; // a group's room name stays off the screen: it is their key
+  const q = qrcode(0, 'M'); q.addData(location.origin + (group ? '/pad#r.' + group.room : '/pad?c=' + room.code)); q.make(); const n = q.getModuleCount(), c = $('qr'), s = 12; c.width = c.height = n * s; const y = c.getContext('2d'); y.fillStyle = '#fff6e4'; y.fillRect(0, 0, n * s, n * s); y.fillStyle = '#221a33'; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (q.isDark(a, b)) y.fillRect(b * s, a * s, s, s);
 }
 
 /* ---------- keyboard ---------- */
 const mine = () => seats.findIndex(s => s && s.who === KEYS);
 C.press = k => press(mine(), k);
 addEventListener('keydown', e => {
-  A.wake(); if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(), i = mine();
+  A.wake(); if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(), i = mine(); if (!$('taken').hidden) return;
   if (!$('how').hidden) { if (k === 'escape' || k === 'enter') { e.preventDefault(); $('how').hidden = true; } return; }
   if (k === 'escape') { if (paused) resume(); else if (phase === 'fight') pause('Press Escape to carry on.'); else if (phase === 'lobby' && i >= 0) leave(i); return; }
   if (phase === 'fight') { if (!paused && i >= 0 && C.key(e, true)) e.preventDefault(); return; }
@@ -236,7 +242,7 @@ setInterval(() => { // once every 200 ms in a fight, once a second otherwise
 }, 200); let T200 = 0;
 
 P.arena(ARENA); const calm = matchMedia('(prefers-reduced-motion:reduce)'); P.calm = calm.matches;
-size(); layers(); open(); draw(); addEventListener('resize', size);
+size(); layers(); open(); draw(); addEventListener('resize', size); addEventListener('hashchange', () => { const g = NET.group(); if ((g && g.room) !== (group && group.room)) location.reload(); });
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px "Dela Gothic One"'), document.fonts.load('700 12px "Barlow Semi Condensed"')]).then(() => P.resize(fit.w, fit.h, fit.k)).catch(() => {});
 R.ORDER.forEach(F.load); requestAnimationFrame(frame);
 window.__screen = { get S() { return S; }, get phase() { return phase; }, get game() { return game; }, seats, room, set, begin, skip(n) { pre = 0; layers(); for (let i = 0; i < n && !S.over && !(S.co && S.co.phase === 'clear'); i++) advance(); }, get paused() { return paused; } }; // for testing

@@ -5,25 +5,28 @@ const $ = id => document.getElementById(id), stage = document.getElementById('st
 const R = RULES, P = PICTURE, C = CONTROLS, CARD = ['#e0a800', '#d9483c', '#3f9fcf', '#7fb53c'];
 const GEST = { tap: 'Tap', up: 'Flick up', down: 'Flick down', hold: 'Hold' };
 const CHOICES = { mode: [['coop', 'Co-op'], ['cup', 'Cup of 3'], ['single', 'One fight']], chap: [[1, '1'], [2, '2']], no: [[1, '1'], [2, '2'], [3, '3']], size: [[2, '2'], [3, '3'], [4, '4']], level: [['practice', 'Practice'], ['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']] };
+const group = NET.group(), known = !!group && group.m !== null; // opened from the library: a group's room, and whose phone this is
 let id = null; try { id = sessionStorage.getItem('la-pad'); } catch (e) { /* private mode */ } if (!/^[a-z0-9]{16}$/.test(id || '')) { id = NET.id(); try { sessionStorage.setItem('la-pad', id); } catch (e) { /* private mode */ } }
-let code = (new URLSearchParams(location.search).get('c') || '').toUpperCase(), net = null, st = null, asked = false, screenOn = true, fit = { w: 0 }, T = 0, wake = null;
+if (known) try { const k = 'la-pad-' + group.m, old = localStorage.getItem(k); id = /^[a-z0-9]{16}$/.test(old || '') ? old : NET.id(); localStorage.setItem(k, id); } catch (e) { /* private mode */ } // the same person on this phone gets the same place back, in a new tab too
+let code = (new URLSearchParams(location.search).get('c') || '').toUpperCase(), net = null, st = null, asked = known, screenOn = true, fit = { w: 0 }, T = 0, wake = null;
 const me = { c: R.CLASSES.striker, hp: 100, mp: 230 }; C.fighter = me; C.style = 'flick';
 
 /* ---------- connection ---------- */
 function connect() {
-  if (!/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/.test(code)) { code = ''; return show(); }
+  if (!group && !/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/.test(code)) { code = ''; return show(); }
   if (net) net.stop(); st = null; screenOn = true; problem = '';
-  net = NET.connect({ role: 'pad', room: code, id, open() { problem = ''; if (asked) net.send({ k: 'want' }); show(); }, message: heard, down(c) { st = null; if (c === 4002) { problem = 'other'; show(); return false; } if (c === 4003) { problem = 'full'; show(); return false; } if (c === 4004) problem = 'none'; show(); } });
+  net = NET.connect({ role: 'pad', room: group ? group.room : code, id, open() { problem = ''; if (group) net.send({ k: 'me', m: group.m, name: group.name }); if (asked) want(); show(); }, message: heard, down(c) { st = null; if (c === 4002) { problem = 'other'; show(); return false; } if (c === 4003) { problem = 'full'; show(); return false; } if (c === 4004) problem = 'none'; show(); } });
   show();
 }
 let problem = '', q = 0, n = 0, sent = '', sentAt = 0, recent = [], hurt = 0;
 function heard(m) {
-  if (m.k === 'screen') { screenOn = m.on; if (m.on && asked) net.send({ k: 'want' }); if (!m.on) st = null; show(); return; }
+  if (m.k === 'screen') { screenOn = m.on; if (m.on && asked) want(); if (!m.on) st = null; show(); return; }
   if (m.k === 'hud') { if (m.hp < me.hp && navigator.vibrate) navigator.vibrate(m.hp < me.hp - 9 ? 60 : 25); me.hp = m.hp; me.mp = m.mp; if (m.e) rtt = rtt ? rtt * .7 + .3 * (performance.now() - m.e - m.w) : performance.now() - m.e - m.w; return; }
   if (m.k !== 'state') return;
   const was = st; st = m; if (st.now) me.c = R.CLASSES[st.now] || me.c; if (st.phase === 'fight' && (!was || was.phase !== 'fight' && was.phase !== 'paused')) { me.hp = 100; me.mp = 230; C.clear(); } show();
 }
-let rtt = 0;
+let rtt = 0, asking = 0;
+function want() { net.send({ k: 'want' }); if (known && !(st && st.seat >= 0)) { clearTimeout(asking); asking = setTimeout(() => { asking = 0; show(); }, 1200); } } // give the big screen a moment before saying that all places are taken
 const act = m => { if (net) net.send(m); };
 C.press = k => { if (!playing()) return; recent.push([++n, k]); if (recent.length > 5) recent.shift(); thumbs(true); };
 const input = { mx: 0, mz: 0, run: false, def: false };
@@ -39,12 +42,13 @@ const playing = () => !!st && st.phase === 'fight' && st.in && !st.out;
 function say(title, text, go, other, codeBox) { $('say').hidden = false; $('s-title').textContent = title; $('s-text').textContent = text || ''; $('s-go').hidden = !go; $('s-other').hidden = !other; if (go) $('s-go').textContent = go; if (other) $('s-other').textContent = other; $('s-code').hidden = !codeBox; }
 function show() {
   const seated = st && st.seat >= 0, picking = seated && (st.phase === 'lobby' || st.phase === 'board'); $('say').hidden = true; $('pick').hidden = !picking; $('pause-open').hidden = !(seated && st.phase === 'fight'); if (!picking || st.phase !== 'lobby') $('sets').hidden = true; C.on = playing(); if (!C.on) C.clear();
-  if (!code) return say('Join a game', 'Type the four letters shown on the big screen.', 'Join', '', true);
+  if (group && !screenOn) return say('Waiting for the big screen', 'Open J Games on the PC and tap Legends Abroad.', '', 'Play alone'); // stays connected, and joins by itself when the screen opens
+  if (!code && !group) return say('Join a game', 'Type the four letters shown on the big screen.', 'Join', '', true);
   if (problem === 'other') return say('Open in another tab', 'This phone is already playing in another tab.', 'Play here instead');
   if (problem === 'full') return say('Room full', 'Eight phones are already connected.', 'Try again');
   if (problem === 'none') return say('No game found', `There is no big screen open with the code ${code}. Still looking.`, '', 'Type another code');
   if (!screenOn) return say('Big screen closed', 'Waiting for it to come back.');
-  if (!st) return say('Connecting', '');
+  if (!st || asking && st.seat < 0) return say('Connecting', '');
   if (!seated) return asked ? say('All four places are taken', 'You can join when someone leaves.', 'Try again') : say('Legends Abroad', 'This phone is your controller. Hold it sideways and watch the big screen.', 'Join');
   if (picking) {
     const c = R.CLASSES[st.cls], lobby = st.phase === 'lobby', others = st.seats.filter(s => s && !s.r && !s.a).length; $('pick').style.setProperty('--c', P.PLAYER[st.seat]); $('pick').style.setProperty('--card', CARD[st.seat]);
@@ -61,12 +65,12 @@ function show() {
 }
 $('s-go').onclick = () => {
   awake();
-  if (!code) { code = $('s-code').value.trim().toUpperCase(); if (code.length !== 4) { code = ''; return; } asked = true; return connect(); }
+  if (!code && !group) { code = $('s-code').value.trim().toUpperCase(); if (code.length !== 4) { code = ''; return; } asked = true; return connect(); }
   if (problem) { asked = true; return connect(); }
   if (st && st.phase === 'paused') return act({ k: 'resume' }); if (st && st.seat >= 0 && st.phase === 'podium') return act({ k: 'go' });
   asked = true; act({ k: 'want' });
 };
-$('s-other').onclick = () => { if (problem === 'none') { if (net) net.stop(); net = null; code = ''; problem = ''; return show(); } if (st && st.phase === 'paused') act({ k: 'quit' }); else act({ k: 'lobby' }); };
+$('s-other').onclick = () => { if (group && !screenOn) return location.assign('/solo'); if (problem === 'none') { if (net) net.stop(); net = null; code = ''; problem = ''; return show(); } if (st && st.phase === 'paused') act({ k: 'quit' }); else act({ k: 'lobby' }); };
 $('prev').onclick = () => act({ k: 'turn', d: -1 }); $('nextf').onclick = () => act({ k: 'turn', d: 1 });
 $('ready').onclick = () => { awake(); act(st.ready ? { k: 'go' } : { k: 'ready', on: true }); }; $('unready').onclick = () => act({ k: 'ready', on: false });
 $('leave').onclick = () => { asked = false; act({ k: 'leave' }); }; $('pause-open').onclick = () => act({ k: 'pause' });
@@ -99,7 +103,7 @@ function frame(now) {
   x.font = '700 13px "Barlow Semi Condensed", sans-serif'; x.textBaseline = 'middle'; Object.keys(GEST).forEach((k, i) => { const s = me.c.specials[k], y = 152 + i * 21; x.globalAlpha = s.cost <= me.mp ? 1 : .4; x.textAlign = 'right'; x.fillStyle = '#ffd23f'; x.fillText(GEST[k], mid - 34, y); x.textAlign = 'left'; x.fillStyle = '#fff6e4'; x.fillText(s.name, mid - 24, y); x.globalAlpha = 1; });
   C.draw(x, now);
 }
-size(); connect(); addEventListener('resize', size); addEventListener('orientationchange', () => setTimeout(size, 120)); if (window.visualViewport) visualViewport.addEventListener('resize', size); requestAnimationFrame(frame);
+size(); connect(); addEventListener('resize', size); addEventListener('hashchange', () => { if (JSON.stringify(NET.group()) !== JSON.stringify(group)) location.reload(); }); addEventListener('orientationchange', () => setTimeout(size, 120)); if (window.visualViewport) visualViewport.addEventListener('resize', size); requestAnimationFrame(frame);
 R.ORDER.forEach(FIGURE.load);
 window.__pad = { get st() { return st; }, me, get rtt() { return rtt; }, get fit() { return fit; } }; // for testing
 }
